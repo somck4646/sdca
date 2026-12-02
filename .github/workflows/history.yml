@@ -1,0 +1,54 @@
+name: Research data (full history)
+
+# Downloads full daily price history (Binance spot incl. delisted pairs, Bybit HYPE/XMR + funding) and the 9
+# checkonchain SDCA charts, for backtests and walk-forward tests. Results go to the `data` branch only; the live
+# dashboard (main branch / GitHub Pages) is never touched. Weekly checkonchain snapshots are kept so the
+# amount checkonchain re-fits its past values can be measured over time.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 4 * * 0'   # Sundays 04:41 UTC
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download history
+        env:
+          OUT: out
+        run: node scripts/fetch-history.mjs
+      - name: Keep earlier checkonchain snapshots and add this week's
+        run: |
+          set -e
+          if git ls-remote --exit-code origin data >/dev/null 2>&1; then
+            git fetch --depth 1 origin data
+            git worktree add prev FETCH_HEAD
+            if [ -d prev/checkonchain_snapshots ]; then cp -r prev/checkonchain_snapshots out/; fi
+            git worktree remove --force prev
+          fi
+          mkdir -p "out/checkonchain_snapshots/$(date -u +%F)"
+          cp out/checkonchain/*.csv.gz "out/checkonchain_snapshots/$(date -u +%F)/" 2>/dev/null || true
+      - name: Publish to the data branch (single commit, replaces the previous one)
+        run: |
+          set -e
+          cd out
+          git init -q -b data
+          git config user.name "research-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '# Research data\nBuilt by .github/workflows/history.yml on the main branch. Not used by the live dashboard.\nSee manifest.json for coverage and failures. checkonchain files are as published on the build date and carry hindsight (re-fitted on all history).\n' > README.md
+          git add -A
+          git commit -q -m "Research data $(date -u +%F)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
