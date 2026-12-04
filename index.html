@@ -6870,8 +6870,8 @@ function rAnnVol(closes){
    the final (in-progress) bar closes at the latest value — exactly how TV
    renders a 2D-5D chart with a partial last bar. */
 // pair anchor day: TradingView builds multi-day bars from the start of the symbol's history
-function pairAnchor(A, B, fallbackDay){
-  if(CFG.barAnchor !== 'Listing') return fallbackDay;
+function pairAnchor(A, B, fallbackDay, mode){
+  if((mode || CFG.barAnchor) !== 'Listing') return fallbackDay;
   const a = LISTING[A] ? dayNum(LISTING[A]) : fallbackDay, b = LISTING[B] ? dayNum(LISTING[B]) : fallbackDay;
   return Math.max(a, b);
 }
@@ -7878,60 +7878,67 @@ function btPrepare(prices, mtpiRows){
    RSI is causal, so the value at aggregated position k equals the live
    engine's reading for a series ending on that bar — same math, no lookahead. */
 function btPrecompute(prep){
+  // pair entries are built on first use (btPair) with the settings in force now — the same numbers as building every pair
+  // up front, but a large (Dynamic) universe only pays for the pairs its tournaments actually compare
   const live = BT_UNIVERSE().filter(a=>prep.px[a]);
-  const T = prep.axis.length;
-  const LUT = {};   // LUT[pair][tf] = {s, warm, states:[{prev, aG, aL, ema}], seedG, seedL arrays}
-  for(let i=0;i<live.length;i++){
-    for(let j=i+1;j<live.length;j++){
-      const A=live[i], B=live[j];
-      const s = Math.max(prep.firstIdx[A], prep.firstIdx[B]);
-      const key = A+'/'+B;
-      LUT[key] = {s, tf:{}};
-      const anchor = pairAnchor(A, B, prep.dayNo[s]);
-      for(let n=1;n<=5;n++){
-        // anchored completed bars: first close at s0 = first t >= s with (day - anchor) mod n == n-1, then every n days
-        let s0 = s; while(s0 < T && ((((prep.dayNo[s0]-anchor) % n) + n) % n) !== n-1) s0++;
-        const closes=[];
-        const SA = (prep.pxSig||prep.px)[A], SB = (prep.pxSig||prep.px)[B]; for(let t=s0; t<T; t+=n) closes.push(SA[t]/SB[t]);
-        if(closes.length < CFG.rsiLen + CFG.sigLen + 2){ LUT[key].tf[n]=null; continue; }
-        // incremental Wilder RSI(rsiLen) + EMA(sigLen), storing state after every completed bar
-        const L = CFG.rsiLen, k2 = 2/(CFG.sigLen+1);
-        const states = new Array(closes.length).fill(null);
-        let sumG=0, sumL=0, aG=null, aL=null, ema=null;
-        for(let k=1;k<closes.length;k++){
-          const d = closes[k]-closes[k-1], g = Math.max(d,0), l = Math.max(-d,0);
-          if(k <= L){
-            sumG+=g; sumL+=l;
-            if(k === L){ aG=sumG/L; aL=sumL/L; }
-          } else {
-            aG = aG + (g-aG)/L; aL = aL + (l-aL)/L;
-          }
-          if(aG!==null){
-            const rsi = aL===0 ? 100 : 100 - 100/(1+aG/aL);
-            ema = (ema===null) ? rsi : rsi*k2 + ema*(1-k2);
-            states[k] = {prev: closes[k], aG, aL, ema};
-          }
-        }
-        LUT[key].tf[n] = {closes, states, s0};
+  const pos = {}; live.forEach((a,i) => { pos[a] = i; });
+  return {LUT: {}, live, pos, prep, rsiLen: CFG.rsiLen, sigLen: CFG.sigLen, barAnchor: CFG.barAnchor};
+}
+// LUT[pair].tf[n] = {s0, n, P, G, L, E}: Wilder RSI state after every completed anchored bar (prev ratio, avg gain, avg
+// loss, EMA of RSI; E = NaN before the RSI is warm), typed arrays to keep memory small
+function btPairBuild(pc, A, B){
+  const prep = pc.prep, T = prep.axis.length;
+  const s = Math.max(prep.firstIdx[A], prep.firstIdx[B]);
+  const e = {s, tf:{}};
+  const anchor = pairAnchor(A, B, prep.dayNo[s], pc.barAnchor);
+  for(let n=1;n<=5;n++){
+    // anchored completed bars: first close at s0 = first t >= s with (day - anchor) mod n == n-1, then every n days
+    let s0 = s; while(s0 < T && ((((prep.dayNo[s0]-anchor) % n) + n) % n) !== n-1) s0++;
+    const closes=[];
+    const SA = (prep.pxSig||prep.px)[A], SB = (prep.pxSig||prep.px)[B]; for(let t=s0; t<T; t+=n) closes.push(SA[t]/SB[t]);
+    if(closes.length < pc.rsiLen + pc.sigLen + 2){ e.tf[n]=null; continue; }
+    // incremental Wilder RSI(rsiLen) + EMA(sigLen), storing state after every completed bar
+    const L = pc.rsiLen, k2 = 2/(pc.sigLen+1), m = closes.length;
+    const Pv = new Float64Array(m), Gv = new Float64Array(m), Lv = new Float64Array(m), Ev = new Float64Array(m).fill(NaN);
+    let sumG=0, sumL=0, aG=null, aL=null, ema=null;
+    for(let k=1;k<m;k++){
+      const d = closes[k]-closes[k-1], g = Math.max(d,0), l = Math.max(-d,0);
+      if(k <= L){
+        sumG+=g; sumL+=l;
+        if(k === L){ aG=sumG/L; aL=sumL/L; }
+      } else {
+        aG = aG + (g-aG)/L; aL = aL + (l-aL)/L;
+      }
+      if(aG!==null){
+        const rsi = aL===0 ? 100 : 100 - 100/(1+aG/aL);
+        ema = (ema===null) ? rsi : rsi*k2 + ema*(1-k2);
+        Pv[k] = closes[k]; Gv[k] = aG; Lv[k] = aL; Ev[k] = ema;
       }
     }
+    e.tf[n] = {s0, n: m, P: Pv, G: Gv, L: Lv, E: Ev};
   }
-  return {LUT, live, prep};
+  return e;
+}
+// the pair entry in canonical (universe) order, built on first use; inv = the caller asked for the reverse ratio
+function btPair(pc, A, B){
+  const i = pc.pos[A], j = pc.pos[B]; if(i === undefined || j === undefined || i === j) return null;
+  const inv = i > j, key = inv ? B+'/'+A : A+'/'+B;
+  const P = pc.LUT[key] || (pc.LUT[key] = inv ? btPairBuild(pc, B, A) : btPairBuild(pc, A, B));
+  return {P, key, inv};
 }
 
 /* EMA(RSI) of the A/B ratio at master index t on timeframe tf — TV semantics:
    completed anchored bars, plus the in-progress partial bar closing at t. */
 function btLineAt(pc, A, B, tf, t){
-  let key = A+'/'+B, inv = false;
-  if(!pc.LUT[key]){ key = B+'/'+A; inv = true; }
-  const P = pc.LUT[key];
+  const pr = btPair(pc, A, B); if(!pr) return null;
+  const P = pr.P, key = pr.key, inv = pr.inv;
   if(!P || !P.tf[tf]) return null;
   const bucket = P.tf[tf], s0 = bucket.s0;
   if(t < s0) return null;
   const kDone = Math.floor((t - s0)/tf);
   const rem = (t - s0) % tf;
-  const st = bucket.states[kDone];
-  if(!st) return null;
+  if(kDone >= bucket.n || bucket.E[kDone] !== bucket.E[kDone]) return null;    // no completed, warmed-up bar yet
+  const st = {prev: bucket.P[kDone], aG: bucket.G[kDone], aL: bucket.L[kDone], ema: bucket.E[kDone]};
   let v;
   if(rem === 0){
     v = st.ema;                                    // t closes a completed bar
