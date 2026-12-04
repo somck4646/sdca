@@ -19,7 +19,7 @@ function fixture(o){
 }
 function dir(o){
   o = o || {}; const d = fs.mkdtempSync(path.join(os.tmpdir(), 'univdash-')); fs.symlinkSync(path.join(ROOT, 'index.html'), path.join(d, 'index.html'));
-  for(const f of ['sdca_data.js', 'sdca_data.json']) if(fs.existsSync(path.join(ROOT, f))) fs.symlinkSync(path.join(ROOT, f), path.join(d, f));
+  for(const f of ['sdca_data.js', 'sdca_data.json'].concat(o.noRob ? [] : ['universe_robustness.json'])) if(fs.existsSync(path.join(ROOT, f))) fs.symlinkSync(path.join(ROOT, f), path.join(d, f));
   const fx = fixture(o);
   if(o.noFile !== true) fs.writeFileSync(path.join(d, 'universe.json'), JSON.stringify(o.u || fx.u));
   if(o.noHist !== true) fs.writeFileSync(path.join(d, 'universe_history.json'), JSON.stringify(o.h || fx.h));

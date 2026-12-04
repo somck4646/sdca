@@ -6492,8 +6492,8 @@ async function univFetch(url){ const r = await Promise.race([fetch(url + (url.in
 async function univLoad(force){
   if(!force && UNIV.at && Date.now() - UNIV.at < 30*60e3) return;
   UNIV.at = Date.now(); UNIV.loadErr = null;
-  const [u, h] = await Promise.all([univFetch(UNIV_FILE).catch(e => { UNIV.loadErr = e.message; return null; }), univFetch(UNIV_HIST).catch(() => null)]);
-  if(u) UNIV.file = u; if(h) UNIV.hist = h;      // a failed reload keeps the last good copy (its age is still checked)
+  const [u, h, rb] = await Promise.all([univFetch(UNIV_FILE).catch(e => { UNIV.loadErr = e.message; return null; }), univFetch(UNIV_HIST).catch(() => null), univFetch('universe_robustness.json').catch(() => null)]);
+  if(u) UNIV.file = u; if(h) UNIV.hist = h; if(rb) UNIV.rob = rb;      // a failed reload keeps the last good copy (its age is still checked)
 }
 function univResolve(){
   const prev = UNIV.applied;
@@ -6608,8 +6608,39 @@ function univRender(){
       + '<tr><td class="l">High Beta slots</td><td>' + ((S.stat.res.hbSel || []).map(univDisp).join(', ') || '—') + '</td><td>' + ((S.dyn.res.hbSel || []).map(univDisp).join(', ') || '—') + '</td></tr></tbody></table></div>'
       + '<div style="font-size:10.5px;color:var(--text3);margin-top:6px">Portfolio % after the MTPI exposure, same prices (close of ' + E(S.at) + '), MTPI and settings; only the coin lists differ.' + (S.stat.missing.length || S.dyn.missing.length ? ' No price data for: ' + E(S.stat.missing.concat(S.dyn.missing).filter((a, i, x) => x.indexOf(a) === i).map(univDisp).join(', ')) + '.' : '') + '</div>';
   }
+  h += univRobHtml(u);
   h += '<div style="font-size:10.5px;color:var(--text3);margin-top:10px;line-height:1.55">Rule: ' + E(u.rule || '') + (u.configHash || (u.configLog && u.configLog.length) ? ' (settings #' + E(u.configHash || u.configLog[u.configLog.length-1].configHash) + ')' : '') + '. Built daily on GitHub\'s servers by scripts/universe.mjs (writes universe.json / universe_history.json; changes only at each quarter start). The dashboard uses the Dynamic universe only while the file is at most ' + UNIV_MAX_AGE + ' days old and has at least ' + UNIV_MIN + ' members.</div>';
   el.innerHTML = h;
+}
+// Robustness Factory results for the universe spec (universe_robustness.json, written from the research harness)
+function univRobHtml(u){
+  const R = UNIV.rob; if(!R || !Array.isArray(R.summary)) return '';
+  const E = hldEsc, f2 = x => x == null ? '—' : (+x).toFixed(2), pc = x => x == null ? '—' : (x*100).toFixed(0) + '%', pc1 = x => x == null ? '—' : (x*100).toFixed(1) + '%';
+  const col = {G: 'var(--green)', Y: 'var(--gold)', R: 'var(--red)'}, dot = m => '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:' + (col[m] || 'var(--text3)') + '"></span>';
+  const clsM = c => c === '1st' ? 'G' : c === '2nd' ? 'Y' : 'R', pf = b => b ? dot('G') + 'PASS' : dot('R') + '<b>FAIL</b>';
+  const fmtM = (k, x) => x == null ? '—' : k === 'mdd' || k === 'prof' ? pc1(x) : k === 'trades' ? Math.round(x) : f2(x);
+  let h = '<div class="card-title" style="margin-top:16px">ROBUSTNESS FACTORY — CURRENT UNIVERSE SPEC</div>';
+  const cfg = (u && u.config) || {}, diff = Object.keys(R.spec || {}).filter(k => k in cfg && JSON.stringify(cfg[k]) !== JSON.stringify(R.spec[k]));
+  h += '<div style="font-size:11px;color:var(--text3);margin-bottom:6px">Measured ' + E(R.date) + ' on spec #' + E(R.specHash) + ' · ' + E(R.source || '') + '</div>';
+  if(diff.length) h += '<div style="font-size:11.5px;color:var(--gold);margin-bottom:6px"><b>These results were measured on a different spec</b> (' + E(diff.map(k => k + ' ' + JSON.stringify(R.spec[k]) + ' vs ' + JSON.stringify(cfg[k])).join(', ')) + ').</div>';
+  h += '<div style="font-size:12.5px;font-weight:700;color:' + (/FAIL/.test(R.verdict) ? 'var(--red)' : 'var(--green)') + ';margin:6px 0">Verdict: ' + E(R.verdict) + '</div>';
+  h += '<div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Test</th><th>Score (C of V)</th><th>Class</th><th>Strict pass</th></tr></thead><tbody>'
+    + R.summary.map(x => '<tr><td class="l">' + E(x.test) + '</td><td>' + E(x.score) + '</td><td>' + dot(clsM(x.cls)) + E(x.cls) + '</td><td>' + pf(x.strictPass) + (x.note ? ' <span style="color:var(--text3)">(' + E(x.note) + ')</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+  const W = R.withoutTop; if(W){ const rows = Object.keys(W).filter(k => k !== 'coins');
+    h += '<div style="font-size:11.5px;color:var(--text2);margin:10px 0 4px"><b>Dependence on the top coins</b> (OOS)</div><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Run</th><th>Up / down capture vs BTC</th><th>Sharpe</th><th>Calmar</th><th>Days to recover max DD</th><th>Return / vol (ann.)</th><th>Max DD</th></tr></thead><tbody>'
+      + rows.map(k => { const m = W[k]; return '<tr><td class="l">' + E(k === 'all' ? 'All coins' : k) + '</td><td>' + pc(m.upCapture) + ' / ' + pc(m.downCapture) + '</td><td>' + f2(m.sharpe) + '</td><td>' + f2(m.calmar) + '</td><td>' + (m.recoverDays != null ? m.recoverDays : '—') + '</td><td>' + pc(m.cagr) + ' / ' + pc(m.vol) + '</td><td>' + pc1(m.maxDD) + '</td></tr>'; }).join('') + '</tbody></table></div>'; }
+  const D = R.deflatedSharpe; if(D) h += '<div style="font-size:11.5px;color:var(--text2);margin:6px 0">Deflated Sharpe ratio: <b>' + f2(D.dsr) + '</b> over ' + E(D.trials) + ' trials (' + f2(D.dsrWithAllHistory) + ' counting all ' + E(D.trialsWithAllHistory) + ' variants ever tried) · OOS Sharpe ' + f2(D.sharpeAnn) + ' vs ' + f2(D.sr0Ann) + ' expected from the best of the trials by luck.</div>';
+  const mat = (T, title) => { if(!T || !T.cols) return ''; const kOf = r => r.k === 'mdd' ? 'mdd' : /profitable/i.test(r.metric) ? 'prof' : /trades/i.test(r.metric) ? 'trades' : '';
+    return '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:11.5px;color:var(--text2)">' + E(title) + ' — avg C of V ' + pc1(T.avgCov) + '</summary><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Metric</th>' + T.cols.map(c => '<th>' + E(c) + '</th>').join('') + '<th>C of V</th></tr></thead><tbody>'
+      + T.rows.map(r => '<tr><td class="l">' + E(r.metric) + '</td>' + r.values.map((x, i) => '<td>' + dot(r.marks[i]) + fmtM(kOf(r), x) + '</td>').join('') + '<td>' + pc1(r.cov) + '</td></tr>').join('')
+      + (T.pass && T.pass.length ? '<tr><td class="l"><b>Result</b></td>' + T.pass.map(p => '<td>' + pf(p.pass) + ' <span style="color:var(--text3)">' + p.green + 'G/' + p.red + 'R</span></td>').join('') + '<td></td></tr>' : '') + '</tbody></table></div></details>'; };
+  h += mat(R.exchange, 'Exchange test (start ' + (R.exchange && R.exchange.start || '') + ', same strategy on other exchanges\' prices)') + mat(R.timeframe, 'Timeframe test (start dates)');
+  if(Array.isArray(R.stress)) h += '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:11.5px;color:var(--text2)">Stress test (backtest started earlier, one year at a time)</summary><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Start</th><th>Equity ×</th><th>BTC ×</th><th>Sharpe</th><th>Calmar</th><th>Max DD</th><th>Added year profitable</th></tr></thead><tbody>'
+    + R.stress.map(x => '<tr><td class="l">' + E(x.start) + '</td><td>' + f2(x.equityMultiple) + '</td><td>' + f2(x.btcMultiple) + '</td><td>' + f2(x.sharpe) + '</td><td>' + f2(x.calmar) + '</td><td>' + pc1(x.maxDD) + '</td><td>' + (x.addedYearProfitable == null ? '—' : x.addedYearProfitable ? dot('G') + 'yes' : dot('R') + 'no') + (x.wipeOut ? ' <b style="color:var(--red)">wipe-out</b>' : '') + '</td></tr>').join('') + '</tbody></table></div></details>';
+  if(Array.isArray(R.parameters)) h += '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:11.5px;color:var(--text2)">Parameter test — C of V per parameter</summary><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Parameter</th><th>C of V</th><th>Steps passing</th><th>Steps failing</th><th>Strict pass</th></tr></thead><tbody>'
+    + R.parameters.map(x => '<tr><td class="l">' + E(x.name) + '</td><td>' + dot(x.cov < 0.10 ? 'G' : x.cov < 0.20 ? 'Y' : 'R') + pc1(x.cov) + '</td><td>' + (x.passSteps != null ? x.passSteps + ' / ' + x.steps : '—') + '</td><td>' + x.failSteps + '</td><td>' + pf(x.pass) + '</td></tr>').join('') + '</tbody></table></div></details>';
+  h += '<div style="font-size:10.5px;color:var(--text3);margin-top:6px;line-height:1.55">Marks: ' + E(R.thresholds && R.thresholds.marks || '') + ' Classes: ' + E(R.thresholds && R.thresholds.cls || '') + '. ' + E(R.thresholds && R.thresholds.strict || '') + '. ' + E(R.note || '') + '</div>';
+  return h;
 }
 const UNIV_API = {srcHas: a => !!SRC[a], setMode: univSetMode, ensure: univEnsure, render: univRender, shadow: () => univShadow(), state: () => ({mode: UNIV.mode, eff: UNIV.eff, err: UNIV.err, asof: UNIV.file ? UNIV.file.asof : null, liveQ: UNIV.curEntry ? UNIV.curEntry.q : null, lists: UNIV.cur, sched: UNIV.sched, shadow: UNIV.shadow, btCoins: BT_UNIVERSE()})};
 

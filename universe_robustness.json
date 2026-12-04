@@ -1,0 +1,685 @@
+{
+ "v": 1,
+ "date": "2026-12-04",
+ "spec": {
+  "cad": "Q",
+  "N": 21,
+  "look": 90,
+  "stat": "median",
+  "minAge": 90,
+  "buf": 1.5,
+  "majors": "T3P",
+  "alts": 7,
+  "pegVol": 0.12,
+  "dupCorr": 0.98,
+  "dupTE": 0.15
+ },
+ "specHash": "ef339c06",
+ "source": "Robustness Factory (research harness, real Binance data incl. delisted, Balanced RSPS settings), OOS 2024-01-01 → 2026-12-02 unless stated",
+ "verdict": "FAIL (strict) — 1st class C of V on 3/4 tests",
+ "thresholds": {
+  "marks": "GREEN = equal/better or worse by <=10% relative (MDD deeper by <=10%); RED = worse by >30% relative; else YELLOW. Trades: green within ±25%, never red. PASS = >=5/7 green and no red.",
+  "cls": "C of V < 10% = 1st class, < 20% = 2nd, < 30% = 3rd, else Economy; stress: ≤ 1 unprofitable added year = 1st, 2 = 2nd, 3 = 3rd",
+  "strict": "strict pass = every step / column passes (≥ 5/7 green, no red)"
+ },
+ "summary": [
+  {
+   "test": "Parameter (9 universe parameters)",
+   "score": "5.4%",
+   "cls": "1st",
+   "strictPass": false
+  },
+  {
+   "test": "Parameter incl. RSPS context",
+   "score": "6.0%",
+   "cls": "1st",
+   "strictPass": false
+  },
+  {
+   "test": "Exchange (start 2021-10-01)",
+   "score": "1.7%",
+   "cls": "1st",
+   "strictPass": true
+  },
+  {
+   "test": "Timeframe (6 start dates)",
+   "score": "9.3%",
+   "cls": "1st",
+   "strictPass": false
+  },
+  {
+   "test": "Stress (profitable added years)",
+   "score": "3/5",
+   "cls": "2nd",
+   "strictPass": true,
+   "note": "pass = no wipe-out"
+  }
+ ],
+ "parameters": [
+  {
+   "k": "N",
+   "name": "Universe size N",
+   "cov": 0.05932,
+   "steps": 7,
+   "failSteps": 2,
+   "passSteps": 5,
+   "pass": false,
+   "context": false
+  },
+  {
+   "k": "buf",
+   "name": "Incumbent buffer multiple",
+   "cov": 0.0405,
+   "steps": 7,
+   "failSteps": 1,
+   "passSteps": 6,
+   "pass": false,
+   "context": false
+  },
+  {
+   "k": "look",
+   "name": "Volume lookback (days)",
+   "cov": 0.09476,
+   "steps": 7,
+   "failSteps": 3,
+   "passSteps": 4,
+   "pass": false,
+   "context": false
+  },
+  {
+   "k": "minAge",
+   "name": "Minimum age (days)",
+   "cov": 0.06524,
+   "steps": 7,
+   "failSteps": 3,
+   "passSteps": 4,
+   "pass": false,
+   "context": false
+  },
+  {
+   "k": "nAlts",
+   "name": "Alts count",
+   "cov": 0.06745,
+   "steps": 7,
+   "failSteps": 3,
+   "passSteps": 4,
+   "pass": false,
+   "context": false
+  },
+  {
+   "k": "majors",
+   "name": "Majors rule",
+   "cov": 0.04025,
+   "steps": 6,
+   "failSteps": 0,
+   "passSteps": 6,
+   "pass": true,
+   "context": false
+  },
+  {
+   "k": "cad",
+   "name": "Reconstitution cadence",
+   "cov": 0.1147,
+   "steps": 4,
+   "failSteps": 2,
+   "passSteps": 2,
+   "pass": false,
+   "context": false
+  },
+  {
+   "k": "peg",
+   "name": "Pegged-asset vol threshold",
+   "cov": 1.286e-16,
+   "steps": 7,
+   "failSteps": 0,
+   "passSteps": 7,
+   "pass": true,
+   "context": false
+  },
+  {
+   "k": "dupCorr",
+   "name": "Duplicate correlation threshold",
+   "cov": 1.286e-16,
+   "steps": 7,
+   "failSteps": 0,
+   "passSteps": 7,
+   "pass": true,
+   "context": false
+  },
+  {
+   "k": "rebalDays",
+   "name": "RSPS rebalance days (context)",
+   "cov": 0.1153,
+   "steps": 7,
+   "failSteps": 2,
+   "passSteps": 5,
+   "pass": false,
+   "context": true
+  },
+  {
+   "k": "capMajors",
+   "name": "Majors cap (context)",
+   "cov": 0.01136,
+   "steps": 7,
+   "failSteps": 0,
+   "passSteps": 7,
+   "pass": true,
+   "context": true
+  },
+  {
+   "k": "capAlts",
+   "name": "Alts cap (context)",
+   "cov": 0.05752,
+   "steps": 7,
+   "failSteps": 0,
+   "passSteps": 7,
+   "pass": true,
+   "context": true
+  },
+  {
+   "k": "capHB",
+   "name": "High-Beta cap (context)",
+   "cov": 0.1152,
+   "steps": 7,
+   "failSteps": 3,
+   "passSteps": 4,
+   "pass": false,
+   "context": true
+  }
+ ],
+ "stress": [
+  {
+   "start": "2023-01-01",
+   "equityMultiple": 10.9,
+   "maxDD": 0.2716,
+   "sharpe": 1.618,
+   "calmar": 3.089,
+   "btcMultiple": 3.547,
+   "addedYearProfitable": null,
+   "wipeOut": false
+  },
+  {
+   "start": "2022-01-01",
+   "equityMultiple": 8.872,
+   "maxDD": 0.2716,
+   "sharpe": 1.332,
+   "calmar": 2.056,
+   "btcMultiple": 1.235,
+   "addedYearProfitable": false,
+   "wipeOut": false
+  },
+  {
+   "start": "2021-01-01",
+   "equityMultiple": 55.32,
+   "maxDD": 0.2716,
+   "sharpe": 1.668,
+   "calmar": 3.57,
+   "btcMultiple": 2.009,
+   "addedYearProfitable": true,
+   "wipeOut": false
+  },
+  {
+   "start": "2020-01-01",
+   "equityMultiple": 81.43,
+   "maxDD": 0.2716,
+   "sharpe": 1.552,
+   "calmar": 3.269,
+   "btcMultiple": 8.184,
+   "addedYearProfitable": true,
+   "wipeOut": false
+  },
+  {
+   "start": "2019-01-01",
+   "equityMultiple": 148.3,
+   "maxDD": 0.2716,
+   "sharpe": 1.548,
+   "calmar": 3.238,
+   "btcMultiple": 15.52,
+   "addedYearProfitable": true,
+   "wipeOut": false
+  },
+  {
+   "start": "2018-01-01",
+   "equityMultiple": 107.1,
+   "maxDD": 0.4419,
+   "sharpe": 1.361,
+   "calmar": 1.558,
+   "btcMultiple": 4.405,
+   "addedYearProfitable": false,
+   "wipeOut": false
+  }
+ ],
+ "exchange": {
+  "start": "2021-10-01",
+  "cols": [
+   "binance (USDT) cov 100%",
+   "gate (USDT) cov 94%",
+   "kucoin (USDT) cov 92%",
+   "bitget (USDT) cov 91%",
+   "okx (USDT) cov 85%",
+   "coinbase (USD) cov 79%"
+  ],
+  "rows": [
+   {
+    "metric": "Max drawdown",
+    "k": "mdd",
+    "values": [
+     0.2716,
+     0.2843,
+     0.285,
+     0.2717,
+     0.2714,
+     0.3066
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "Y"
+    ],
+    "cov": 0.04882
+   },
+   {
+    "metric": "Sortino",
+    "k": "sortino",
+    "values": [
+     2.434,
+     2.45,
+     2.38,
+     2.451,
+     2.44,
+     2.379
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "G"
+    ],
+    "cov": 0.01391
+   },
+   {
+    "metric": "Sharpe",
+    "k": "sharpe",
+    "values": [
+     1.325,
+     1.332,
+     1.302,
+     1.323,
+     1.327,
+     1.295
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "G"
+    ],
+    "cov": 0.01162
+   },
+   {
+    "metric": "Profit factor",
+    "k": "pf",
+    "values": [
+     3.112,
+     3.141,
+     3.067,
+     3.096,
+     3.12,
+     3.092
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "G"
+    ],
+    "cov": 0.008172
+   },
+   {
+    "metric": "% profitable",
+    "k": "pctProf",
+    "values": [
+     0.3915,
+     0.3941,
+     0.3866,
+     0.3833,
+     0.3974,
+     0.4079
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "G"
+    ],
+    "cov": 0.02212
+   },
+   {
+    "metric": "Number of trades",
+    "k": "trades",
+    "values": [
+     1264,
+     1263,
+     1265,
+     1274,
+     1261,
+     1238
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "G"
+    ],
+    "cov": 0.009563
+   },
+   {
+    "metric": "Omega",
+    "k": "omega",
+    "values": [
+     1.353,
+     1.357,
+     1.346,
+     1.354,
+     1.354,
+     1.346
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "G"
+    ],
+    "cov": 0.003432
+   }
+  ],
+  "pass": [
+   {
+    "green": 7,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 7,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 7,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 7,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 7,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 6,
+    "red": 0,
+    "pass": true
+   }
+  ],
+  "avgCov": 0.0168
+ },
+ "timeframe": {
+  "cols": [
+   "2023-03-01",
+   "2021-01-01",
+   "2022-01-01",
+   "2023-09-01",
+   "2024-06-01",
+   "2025-01-01"
+  ],
+  "rows": [
+   {
+    "metric": "Max drawdown",
+    "k": "mdd",
+    "values": [
+     0.2716,
+     0.2716,
+     0.2716,
+     0.2716,
+     0.2716,
+     0.2716
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "G"
+    ],
+    "cov": 2.068e-15
+   },
+   {
+    "metric": "Sortino",
+    "k": "sortino",
+    "values": [
+     3.028,
+     3.403,
+     2.452,
+     3.375,
+     2.948,
+     1.856
+    ],
+    "marks": [
+     "G",
+     "G",
+     "Y",
+     "G",
+     "G",
+     "R"
+    ],
+    "cov": 0.2091
+   },
+   {
+    "metric": "Sharpe",
+    "k": "sharpe",
+    "values": [
+     1.608,
+     1.668,
+     1.332,
+     1.785,
+     1.57,
+     1.072
+    ],
+    "marks": [
+     "G",
+     "G",
+     "Y",
+     "G",
+     "G",
+     "R"
+    ],
+    "cov": 0.1725
+   },
+   {
+    "metric": "Profit factor",
+    "k": "pf",
+    "values": [
+     3.378,
+     3.254,
+     3.118,
+     3.496,
+     3.441,
+     2.815
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "Y"
+    ],
+    "cov": 0.07788
+   },
+   {
+    "metric": "% profitable",
+    "k": "pctProf",
+    "values": [
+     0.4167,
+     0.4307,
+     0.3991,
+     0.4305,
+     0.4017,
+     0.4302
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "G"
+    ],
+    "cov": 0.03532
+   },
+   {
+    "metric": "Number of trades",
+    "k": "trades",
+    "values": [
+     261.7,
+     245.1,
+     244.9,
+     263.5,
+     258.2,
+     254.6
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "G"
+    ],
+    "cov": 0.03178
+   },
+   {
+    "metric": "Omega",
+    "k": "omega",
+    "values": [
+     1.446,
+     1.502,
+     1.362,
+     1.495,
+     1.441,
+     1.279
+    ],
+    "marks": [
+     "G",
+     "G",
+     "G",
+     "G",
+     "G",
+     "Y"
+    ],
+    "cov": 0.06033
+   }
+  ],
+  "pass": [
+   {
+    "green": 7,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 7,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 5,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 7,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 7,
+    "red": 0,
+    "pass": true
+   },
+   {
+    "green": 3,
+    "red": 2,
+    "pass": false
+   }
+  ],
+  "avgCov": 0.09252
+ },
+ "withoutTop": {
+  "coins": [
+   "ZEC",
+   "DOGE"
+  ],
+  "all": {
+   "upCapture": 0.6773,
+   "downCapture": -0.117,
+   "sharpe": 1.537,
+   "calmar": 2.807,
+   "recoverDays": 16,
+   "cagr": 0.7623,
+   "vol": 0.426,
+   "maxDD": 0.2716,
+   "sortino": 2.847
+  },
+  "without ZEC": {
+   "upCapture": 0.5754,
+   "downCapture": 0.07454,
+   "sharpe": 1.245,
+   "calmar": 1.864,
+   "recoverDays": 126,
+   "cagr": 0.4668,
+   "vol": 0.3578,
+   "maxDD": 0.2505,
+   "sortino": 2.253
+  },
+  "without ZEC + DOGE": {
+   "upCapture": 0.2715,
+   "downCapture": 0.07805,
+   "sharpe": 0.6531,
+   "calmar": 0.6894,
+   "recoverDays": 126,
+   "cagr": 0.1727,
+   "vol": 0.3227,
+   "maxDD": 0.2505,
+   "sortino": 1.041
+  }
+ },
+ "deflatedSharpe": {
+  "dsr": 0.8735,
+  "trials": 337,
+  "dsrWithAllHistory": 0.78,
+  "trialsWithAllHistory": 3137,
+  "sharpeAnn": 1.537,
+  "sr0Ann": 0.9219
+ },
+ "note": "Measured before the relisting rule (CONFIG.relistGap = 7) was added; that rule changes one quarter (2022-07-01, before the OOS window)."
+}
