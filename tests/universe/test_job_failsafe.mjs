@@ -65,5 +65,10 @@ const cur = JSON.parse(REF[0]); const out = cur.highBeta[cur.highBeta.length - 1
 const WC = world(40, {boost: {[nameAt(39)]: {x: 400, before: today + DAY}}});
 globalThis.fetch = stub(WC); { const u = JSON.parse(REF[0]); u.configHash = 'stale'; fs.writeFileSync(FU, JSON.stringify(u)); }
 const tamp3 = read(); r = await runMain(); ok(/different membership than the published one|recomputed past quarter/.test(r), 'rebuilt current quarter with new membership → fails: ' + r); kept(tamp3, 'current quarter changed'); void out;
+// L5: a CONFIG change is logged with its date and the previous hash
+{ const {CONFIG} = await import('../../scripts/universe.mjs'); fs.writeFileSync(FU, REF[0]); fs.writeFileSync(FH, REF[1]); globalThis.fetch = stub(W40);
+  const l0 = JSON.parse(REF[0]).configLog; ok(Array.isArray(l0) && l0.length === 1 && l0[0].configHash === JSON.parse(REF[0]).configHash, 'first build starts the config log (1 entry)');
+  const keep = CONFIG.buf; CONFIG.buf = 1.3; r = await runMain({FORCE: '1'}); CONFIG.buf = keep; const u = JSON.parse(read()[0]);
+  ok(r === 0 && u.configLog.length === 2 && u.configLog[1].previous === l0[0].configHash && u.configLog[1].config.buf === 1.3 && /^\d{4}-\d\d-\d\d$/.test(u.configLog[1].date), 'CONFIG change (buf 1.5 → 1.3) logged: ' + JSON.stringify(u.configLog.map(x => [x.date, x.configHash, x.previous]))); }
 fs.rmSync(dir, {recursive: true, force: true});
 console.log((fail ? 'FAILED' : 'PASSED') + ' job fail-safe: ' + pass + ' ok, ' + fail + ' fail'); if(fail) process.exitCode = 1;

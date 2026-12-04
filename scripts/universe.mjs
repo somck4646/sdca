@@ -263,6 +263,10 @@ export async function main(){
   const hist = historyRows(builds);
   const hypeBin = hype && hype.bin && hypeSeriesAt(hype.hl, hype.bin, qNow, CONFIG.hypeBinDays) !== hype.hl;
   const uni = currentFile(builds, hist, CONFIG, {dataThrough: qPrev, hypeSrc: hypeBin ? 'HYPEUSDT' : 'hyperliquid:@107'});
+  // L5: every CONFIG change is logged with its date (the dashboard shows "settings changed on <date>")
+  const configLog = (prev && Array.isArray(prev.configLog)) ? prev.configLog.slice() : [];
+  if(!configLog.length || configLog[configLog.length - 1].configHash !== hash) configLog.push({date: day(todayStart), configHash: hash, previous: configLog.length ? configLog[configLog.length - 1].configHash : (prev && prev.configHash) || null, config: CONFIG});
+  uni.configLog = configLog;
   uni.configHash = hash; uni.candidates = want.length; uni.series = Object.keys(series).length + (hype && hype.hl ? 1 : 0); uni.failures = failures.length;
   const FORCE = !!process.env.FORCE, seeded = !!(prev && prev.seed);   // the committed seed (research snapshot) may be replaced once without FORCE
   const n = memberCount(uni);

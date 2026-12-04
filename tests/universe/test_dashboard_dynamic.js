@@ -50,5 +50,11 @@ const {page, CUR} = require('./lib.js'); const A = require('../review/assert.js'
   A.ok(A2.hbRows.length === 14 && A2.rows.some(r => r.asset === 'SUI') && !A2.rows.some(r => r.asset === 'TRX'), 'Static ranking unchanged (SUI in Alts, TRX not ranked)');
   await s.tick(4000); const sb = (s.__els['univ-body'] || {}).innerHTML || '';
   A.ok(/for comparison only/.test(sb) && /Static <span[^>]*>\(in force\)/.test(sb), 'Static mode panel shows the Dynamic universe for comparison + shadow book');
+  // L5: a logged settings change is shown with its date
+  const cfgA = {N: 21, buf: 1.5}, cfgB = {N: 21, buf: 1.3};
+  const c = await page({mode: 'Dynamic', extra: {configHash: 'bbbb2222', configLog: [{date: '2026-12-04', configHash: 'aaaa1111', config: cfgA}, {date: '2027-01-15', configHash: 'bbbb2222', previous: 'aaaa1111', config: cfgB}]}});
+  c.run('RSPS.univ.render()'); const cb = (c.__els['univ-body'] || {}).innerHTML || '';
+  A.ok(/Universe settings changed on 2027-01-15/.test(cb) && /buf 1\.5 → 1\.3/.test(cb) && /#aaaa1111 → #bbbb2222/.test(cb), 'Universe panel: "settings changed on 2027-01-15 (#aaaa1111 → #bbbb2222: buf 1.5 → 1.3)"');
+  A.ok(!/settings changed/.test(body), 'no change notice with a single-entry / missing config log');
   A.done('test_dashboard_dynamic');
 })().catch(e => { console.error(e); process.exit(1); });
