@@ -505,3 +505,164 @@ repo-relative paths and his scenarios sdwhip, sdhand, resize, gate, eqgate turne
 - btRun: half-day lag combined with delay > 0 now applies the half/half split after the delay (was one full fill at
   delay + 1). Test `tests/test_halflag_delay.js`.
 - Needs data: the 14-day hand-over limit and the 0.08 plausibility limit are owner/conservative choices, not calibrated.
+
+# Dynamic universe (branch `dynamic-universe`)
+
+## What
+
+A rule-based, point-in-time, survivorship-free asset-selection universe for the RSPS, built on free data only, and a
+**Universe** setting on the RSPS page with two modes: **Static lists** (the hand-picked lists, still the default) and
+**Dynamic (rule-based)**. No RSPS strategy setting was changed (caps, eligibility, cadence, exposure, signal recipe).
+
+- `scripts/universe.mjs` (node 22, no dependencies) ports the research harness rules (`wf-universe/univ.js` `build()`)
+  exactly. Every parameter is one constant in the `CONFIG` object at the top:
+  `{cad:'Q', N:21, look:90, stat:'median', minAge:90, buf:1.5, majors:'T3P', alts:7, pegVol:0.12, dupCorr:0.98, dupTE:0.15}`
+  plus the TradFi thresholds, `minObs`, `hypeBinDays: 90`, `from: '2018-01-01'` and `minMembers: 15`.
+  Rules, at each quarter start q, using only closes before q:
+  - Candidates: every Binance USDT spot pair in `exchangeInfo` (TRADING and BREAK = delisted), plus HYPE from
+    Hyperliquid spot (`@107`) until Binance has 90 days of HYPE. Stablecoin and fiat pair names are skipped before
+    download, as the research data feed did. This keeps the candidate set the study measured; without it, a depegged UST
+    would look like a volatile coin.
+  - The coin must have traded on q−1 and have at least 60 closes in the last 90 days.
+  - Exclusions: leveraged tokens (a listed coin + UP/DOWN/BULL/BEAR), pegged assets (90-day volatility below 12%),
+    tokenised TradFi (weekend moves under half of weekday moves, plus thin weekend volume or low volatility), and
+    duplicates (90-day correlation above 0.98 and tracking error below 15% against a more liquid coin).
+  - Majors (T3P): the 3 most liquid coins by 180-day median volume, always including BTC, plus PAXG.
+  - Ranking: the remaining coins aged at least 90 days, by 90-day median quote volume. The top 21 are members. A coin
+    that is already a member stays while it ranks in the top 31 (the buffer). Ranks 1–7 are Alts; the rest form the
+    High Beta pool.
+  It writes `universe.json` with the current quarter: `asof`, `nextReconstitution`, `dataThrough`, `config`,
+  `majors`, `alts`, `highBeta`, `ranks`, `majorsRank`, per-member metrics (90-day median and mean volume, 180-day median
+  volume, age, 90-day volatility), `entered`, `exited`, `excluded` (a reason for each of the 60 most traded coins that is
+  not a member), `symbols` and `rule`. It also writes `universe_history.json`: every quarter since 2018-01, computed
+  point-in-time with the same code from full daily history.
+  LayerZero is named `ZROL` in both files, as in the dashboard, and priced from `ZROUSDT`.
+- Fail safe. The job exits non-zero and keeps the previous files unchanged if any of these hold:
+  - the universe would have fewer than 15 members, or would shrink;
+  - BTC or ETH history is missing;
+  - BTC data ends before q−1;
+  - more than 3% of downloads fail.
+  If the content is unchanged apart from the timestamp, the files are not rewritten, so there is no commit. In a
+  quarter that is already built with the same `CONFIG`, a run does nothing; set `FORCE=1` or use the workflow's
+  *force* input to rebuild.
+- `.github/workflows/universe.yml` runs daily at 00:37 UTC and on workflow_dispatch. It uses `concurrency: universe`
+  and commits `universe.json` / `universe_history.json` to main only when they changed, retrying the push up to 5 times.
+- Seed files: `universe.json` and `universe_history.json` are committed now. They were built by the same pure
+  functions from the research data snapshot (the `data` branch, through 2026-12-02), and carry a `seed` note and no
+  `configHash`, so the first GitHub run rebuilds them from live Binance data. Current quarter (2026-10-01):
+  - Majors: BTC, ETH, SOL, PAXG.
+  - Alts: ZEC, XRP, HYPE, BNB, DOGE, TRX, NEAR.
+  - High Beta: ADA, SUI, UNI, PEPE, WLD, PUMP, LINK, ENA, AAVE, LTC, TAO, XLM, AVAX, ONDO, XPL, TRUMP, FET, BCH, PENGU.
+  - Entered: PUMP, ONDO. Exited: TON, ASTER, HBAR.
+- Dashboard (RSPS block of `index.html`):
+  - `UNIV` state with the `univ*` helpers. The mode is stored per device in `localStorage['rsps_universe_v1']`.
+  - In Dynamic mode, `universe.json` sets MAJORS, MAIN_FIXED (= Majors without PAXG, then the Alts), MAIN_TAIL
+    (PAXG if it is a Major), HB_POOL and ASSETS. The live ranking, eligibility, caps (the Majors cap follows that
+    quarter's Majors), Today / Holdings, the trade plan and the DO NOT TRADE gate all run on that list.
+  - A coin you hold that is not in the universe gets a 0% target. The plan shows it as **not in system** and **SELL ALL**,
+    with the reason "left the Dynamic universe at the <date> reconstitution; sold at the next rebalance".
+  - The backtest replays `universe_history.json` quarter by quarter through the existing `BT_GROUPS` / `robDynApply`
+    hook (`univDynApply`). Each quarter is in force from its first close, Majors included, and is applied before the
+    score cache, so the Majors cap always matches the day being simulated. The backtest therefore holds what the live
+    dashboard would have held. `BT_UNIVERSE()` returns today's members plus every coin of a quarter that overlaps the
+    price window (82 coins with 1,500 days of history). Today's lists come back in force after every backtest (end of
+    `btRun`, `compute`, `robApply`; `robApply` now also restores MAJORS / MAIN_TAIL). A lab study with its own fixed
+    lists (`_alts` / `_hb`) uses those lists for its runs.
+  - Freshness check, in the spirit of the SDCA feed check. The Dynamic universe is used only if:
+    - `universe.json` loads, has a valid `asof` at most 100 days old, and has at least 15 members;
+    - `universe_history.json` loads and has quarters before `asof`;
+    - both files were built with the same settings.
+    Otherwise the Static lists are used. A red banner appears at the top of the RSPS page and in the Universe card, and
+    a warning appears in the Holdings / trade plan warnings. The files are re-read at most every 30 minutes; if a
+    reload fails, the last good copy is kept (and its age still checked).
+  - Fetching follows universe membership: any coin missing from `SRC` gets a generic Binance spot entry.
+  - HYPE keeps its Bybit spot + perp route first. Two new fallbacks follow: Hyperliquid spot `@107` (new
+    `fetchHyperliquid`, full history since Nov-2024), then Binance spot once it has 90 days. Hyperliquid comes before
+    the young Binance pair because the 5-day tournament needs about 200 days of history.
+  - New **Universe** card under Model Settings:
+    - the mode selector;
+    - members by tier, with rank, 90-day median volume, age, 90-day volatility and whether each coin is in the Static lists;
+    - entered and exited this quarter, and Static coins that are not in the Dynamic universe;
+    - exclusions with reasons;
+    - as-of date, data-through date and next reconstitution;
+    - a **Shadow comparison** of today's target book (portfolio % after the MTPI) under Static and Dynamic side by side,
+      with the same prices, MTPI and settings. The coins of the other universe are fetched in the background after each run.
+  - The base-cap labels name the coins of each tier. `HOLD_GRP` uses MAJORS instead of a hard-coded list.
+- Two known bugs fixed:
+  - **TRX / ARB / WLD never fetched (SRC keying).** The research glue decided what to fetch from "has no SRC entry".
+    These three already had SRC entries from the lists watch, so they were never downloaded. The dashboard now fetches
+    by universe membership. Test: `test_dashboard_dynamic` checks that TRXUSDT, ARBUSDT and WLDUSDT are requested and
+    priced.
+  - **ZRO stored as ZROL.** The alias is now applied consistently. Both files name LayerZero `ZROL` (with
+    `symbols.ZROL = 'ZROUSDT'`), the dashboard maps any `ZRO` in a file to `ZROL`, and a held ZRO matches the ZROL
+    member. Tests: port equivalence and `test_dashboard_dynamic` check there is one series (ZROL, from ZROUSDT); there
+    is never a ZRO / ZROLUSDT series.
+- Memory. The backtest's pairwise RSI precompute is now built lazily, on first use, in typed arrays (`btPair` /
+  `btPairBuild`). It uses the RSI settings fixed at precompute time. Results are bit-identical to the old eager version
+  (`test_lazy_precompute` compares against origin/main). With the 82-coin Dynamic universe the eager version needed
+  about 1.6 GB of heap. The lazy version builds about 1,300 of the 3,300 pairs, about 0.15 GB.
+
+## Why
+
+The static lists carry hindsight. In the Dec-2026 walk-forward (OOS 2024-01 → 2026-12), the fixed lists scored
+Sharpe 1.93. A point-in-time liquidity universe scored 1.22, and the robustness-study finalist used here
+(`F_Q_N21_age90_b1.5_majT3P`) scored 1.54. About 0.7 Sharpe of the static result comes from choosing the coins
+afterwards (ZEC, HYPE, SUI). A rule that only uses data available at each quarter start gives an honest backtest, and
+gives a live list that updates itself.
+
+## How to switch
+
+RSPS page → **Universe** card → *Universe* = **Dynamic (rule-based, rebuilt quarterly)**. The setting is saved in this
+browser, and the page re-fetches and recomputes. Switch back the same way. GitHub: make sure Actions may write to the
+repo; *RSPS universe (quarterly, rule-based)* can be run by hand from the Actions tab (set force = true to rebuild).
+
+## What the owner will see
+
+- Static mode (default): the rankings, trade plan and backtest are unchanged; the full suite passes unchanged. The
+  Universe card shows the rule-based list and the shadow book for comparison. A run also fetches the Dynamic-only coins
+  in the background, for the shadow book.
+- Dynamic mode:
+  - The rankings, High Beta tournament (pool of 19 now), caps, trade plan and backtest use the rule-based list. The
+    Price Feed card lists today's members plus the "(history)" coins needed by the backtest. A first run fetches about
+    80 coins, which takes longer.
+  - Held coins outside the universe show "not in system" and SELL ALL at the next rebalance.
+  - If the GitHub job stops, the dashboard keeps the last good universe for up to 100 days, then falls back to Static
+    with a red banner.
+- The monthly asset-list review (Lists) still checks the lists in force. It is advisory and redundant in Dynamic mode.
+
+## Real-data check (research harness, not part of the suite)
+
+The dashboard's own Dynamic replay was run on the research data, with the same MTPI, costs and Balanced settings as
+the study:
+
+| Run | OOS Sharpe | OOS Calmar |
+|---|---|---|
+| Research `world.run` with the univ.js schedule | 1.537 | 2.81 |
+| Research `world.run` with the 2018-carried `universe_history.json` | 1.537 | 2.81 |
+| The dashboard's Dynamic backtest | 1.483 | 2.50 |
+
+The dashboard's Dynamic backtest held the same coins as the research run on 1,215 of 1,373 days. The quarter lists are
+identical from 2023-07, so the gap comes from the order of coins in the backtest universe. The RSI of A/B is not
+exactly 100 − RSI of B/A, and the engine computes each pair in universe order. This is existing order sensitivity of
+the engine, about 0.05 Sharpe here; treat it as noise when comparing variants.
+
+## Tests (`tests/universe/`, wired into `tests/run_everything.sh`)
+
+| Test | Proves |
+|---|---|
+| `test_port_equivalence.mjs` | On the research data, the pure builder reproduces `univ.js build()` for every quarter, 2018-01 → 2026-10: Majors, Alts and High Beta, in order. Also holds for 2 other settings (mean / age 180 / no buffer / fixed Majors; monthly / 30-day / N 15 / T3). `CONFIG` = the spec. File shapes, entered = new, ZROL alias. Skips if the research data is absent. |
+| `test_job_failsafe.mjs` | The job's I/O path with a stubbed network: builds and writes both files; does nothing on a second run in the same quarter, or on a forced run with identical data. A shrunken universe, or BTC data that stops early, makes it fail and keep both files byte for byte. |
+| `test_dashboard_dynamic.js` | Full page boot with synthetic data in both modes. Checks: tiers from the fixture, the TRX/ARB/WLD fetch, the ZRO→ZROL alias, the history coins fetched, caps by tier, the backtest replaying an older quarter, live == backtest at the last close, today's lists restored after btRun, the Universe panel and shadow comparison, and Static mode unchanged. |
+| `test_dashboard_fallback.js` | File missing, stale (156 days), 12 members, or history missing → Static, with the red banner (page and card) and the Holdings warning. A valid file → Dynamic. The selector saves the mode and restores the original static fetch list. |
+| `test_live_equals_backtest.js` | RSPS block alone, both modes: backtest allocation == live allocation on the last close (after a full replay with different old Majors / Alts). The live result is identical before and after a backtest. An old quarter is replayed with its own lists. Old-quarter-only coins are in the backtest universe, not live. |
+| `test_sell_all.js` | A held coin that left the universe gets a 0 target, SELL ALL, "not in system" and the reason. A ZRO holding maps to ZROL. The same coin in Static mode is High Beta. A dynamic member without prices triggers DO NOT TRADE; a coin outside the universe does not. |
+| `test_lazy_precompute.js` | Lazy typed-array pair precompute == the eager original (origin/main): bit-identical equity, weights and scores. |
+
+## Not done / needs data
+
+- `CONFIG` values are the study finalist, not yet confirmed by the planned robustness study. They are easy to change
+  in one place; universe_history.json is rebuilt automatically when `CONFIG` changes (the config hash differs).
+- The candidate set comes from live `exchangeInfo`. It may differ marginally from the research snapshot's 720 pairs
+  (fully removed pairs that `exchangeInfo` no longer lists cannot be recovered from free data). The first GitHub run
+  shows the counts (`candidates`, `series`, `failures` in universe.json).
+- The coin-order sensitivity noted above is a property of the existing engine and was not changed.
