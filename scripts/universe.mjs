@@ -182,15 +182,16 @@ export const memberCount = u => new Set([].concat(u.majors || [], u.alts || [], 
 // ════════════════ I/O (GitHub Actions) ════════════════
 const UA = {'User-Agent': 'Mozilla/5.0 (rsps universe job)'};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function getJSON(url, tries = 4, init){
+export const WAIT = {rateLimit: 60000, retry: 3000, pace: 100};   // ms; tests shorten them
+export async function getJSON(url, tries = 4, init){
   let err;
   for(let k = 0; k < tries; k++){
     try{ const r = await fetch(url, Object.assign({headers: UA, signal: AbortSignal.timeout(60000)}, init || {}));
-      if(r.status === 429 || r.status === 418){ await sleep(60000); continue; }
+      if(r.status === 429 || r.status === 418){ err = new Error('HTTP ' + r.status + ' (rate limited)'); await sleep(WAIT.rateLimit); continue; }   // L1: a run that ends rate-limited reports why
       if(r.status === 400){ const j = await r.json().catch(() => ({})); const e = new Error('HTTP 400 ' + (j.msg || '')); e.fatal = true; throw e; }
       if(!r.ok) throw new Error('HTTP ' + r.status);
       return await r.json();
-    }catch(e){ err = e; if(e.fatal) throw e; await sleep(3000 * (k + 1)); }
+    }catch(e){ err = e; if(e.fatal) throw e; await sleep(WAIT.retry * (k + 1)); }
   }
   throw err;
 }
@@ -232,7 +233,7 @@ export async function main(){
   await Promise.all(Array.from({length: 4}, async () => { while(i < want.length){ const s = want[i++];
     try{ const rows = await binanceRows(s, START, todayStart); const ser = makeSeries(rows); if(ser) series[s.slice(0, -4)] = ser; }
     catch(e){ if(!(e.fatal && DIRECT.includes(s))) failures.push(s + ': ' + e.message); }
-    await sleep(100); } }));
+    await sleep(WAIT.pace); } }));
   console.log('series', Object.keys(series).length, 'failures', failures.length);
   if(failures.length) console.log(failures.slice(0, 20).join('\n'));
   if(!series.BTC || !series.ETH) throw new Error('BTC / ETH history missing');
