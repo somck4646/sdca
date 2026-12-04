@@ -1,0 +1,421 @@
+{
+ "v": 1,
+ "asof": "2026-10-01",
+ "nextReconstitution": "2027-01-01",
+ "dataThrough": "2026-09-30",
+ "config": {
+  "cad": "Q",
+  "N": 21,
+  "look": 90,
+  "stat": "median",
+  "minAge": 90,
+  "buf": 1.5,
+  "majors": "T3P",
+  "alts": 7,
+  "pegVol": 0.12,
+  "dupCorr": 0.98,
+  "dupTE": 0.15,
+  "tradfiWeRet": 0.5,
+  "tradfiWeVol": 0.35,
+  "tradfiVol": 0.3,
+  "minObs": 60,
+  "relistGap": 7,
+  "hype": true,
+  "hypeBinDays": 90,
+  "from": "2018-01-01",
+  "minMembers": 15
+ },
+ "majors": [
+  "BTC",
+  "ETH",
+  "SOL",
+  "PAXG"
+ ],
+ "alts": [
+  "ZEC",
+  "XRP",
+  "HYPE",
+  "BNB",
+  "DOGE",
+  "TRX",
+  "NEAR"
+ ],
+ "highBeta": [
+  "ADA",
+  "SUI",
+  "UNI",
+  "PEPE",
+  "WLD",
+  "PUMP",
+  "LINK",
+  "ENA",
+  "AAVE",
+  "LTC",
+  "TAO",
+  "XLM",
+  "AVAX",
+  "ONDO",
+  "XPL",
+  "TRUMP",
+  "FET",
+  "BCH",
+  "PENGU"
+ ],
+ "ranks": {
+  "ZEC": 1,
+  "XRP": 2,
+  "HYPE": 3,
+  "BNB": 4,
+  "DOGE": 5,
+  "TRX": 6,
+  "NEAR": 7,
+  "ADA": 8,
+  "SUI": 9,
+  "UNI": 10,
+  "PEPE": 11,
+  "WLD": 12,
+  "PUMP": 13,
+  "LINK": 14,
+  "ENA": 15,
+  "AAVE": 16,
+  "LTC": 17,
+  "TAO": 18,
+  "XLM": 19,
+  "AVAX": 20,
+  "ONDO": 21,
+  "XPL": 22,
+  "TRUMP": 23,
+  "FET": 24,
+  "BCH": 26,
+  "PENGU": 27
+ },
+ "majorsRank": {
+  "BTC": 1,
+  "ETH": 2,
+  "SOL": 3
+ },
+ "metrics": {
+  "BTC": {
+   "med90": 1072450000,
+   "mean90": 1114750000,
+   "med180": 1109790000,
+   "age": 3332,
+   "vol90": 0.380653
+  },
+  "ETH": {
+   "med90": 533505000,
+   "mean90": 595629000,
+   "med180": 552816000,
+   "age": 3332,
+   "vol90": 0.52077
+  },
+  "SOL": {
+   "med90": 147889000,
+   "mean90": 203747000,
+   "med180": 189024000,
+   "age": 2242,
+   "vol90": 0.547124
+  },
+  "PAXG": {
+   "med90": 12598200,
+   "mean90": 13208300,
+   "med180": 14571400,
+   "age": 2225,
+   "vol90": 0.235783
+  },
+  "ZEC": {
+   "med90": 117457000,
+   "mean90": 169084000,
+   "med180": 111017000,
+   "age": 2751,
+   "vol90": 1.19964
+  },
+  "XRP": {
+   "med90": 92166000,
+   "mean90": 161987000,
+   "med180": 104694000,
+   "age": 3072,
+   "vol90": 0.671642
+  },
+  "HYPE": {
+   "med90": 67979600,
+   "mean90": 73415700,
+   "med180": 69341800,
+   "age": 671,
+   "vol90": 0.727872
+  },
+  "BNB": {
+   "med90": 65116600,
+   "mean90": 83499800,
+   "med180": 69684500,
+   "age": 3251,
+   "vol90": 0.342765
+  },
+  "DOGE": {
+   "med90": 39758800,
+   "mean90": 56066200,
+   "med180": 52043000,
+   "age": 2645,
+   "vol90": 0.640223
+  },
+  "TRX": {
+   "med90": 27024900,
+   "mean90": 28194500,
+   "med180": 32108600,
+   "age": 3034,
+   "vol90": 0.166054
+  },
+  "NEAR": {
+   "med90": 25003300,
+   "mean90": 66559100,
+   "med180": 28902800,
+   "age": 2178,
+   "vol90": 0.997868
+  },
+  "ADA": {
+   "med90": 24519200,
+   "mean90": 29162200,
+   "med180": 26316200,
+   "age": 3089,
+   "vol90": 0.750751
+  },
+  "SUI": {
+   "med90": 23547300,
+   "mean90": 46005900,
+   "med180": 29731200,
+   "age": 1247,
+   "vol90": 0.827834
+  },
+  "UNI": {
+   "med90": 22948900,
+   "mean90": 41312400,
+   "med180": 13349800,
+   "age": 2205,
+   "vol90": 0.97556
+  },
+  "PEPE": {
+   "med90": 20579800,
+   "mean90": 27774500,
+   "med180": 22839400,
+   "age": 1245,
+   "vol90": 0.977317
+  },
+  "WLD": {
+   "med90": 17994900,
+   "mean90": 24974400,
+   "med180": 19694700,
+   "age": 1165,
+   "vol90": 1.00735
+  },
+  "PUMP": {
+   "med90": 16972900,
+   "mean90": 24250900,
+   "med180": 9027640,
+   "age": 385,
+   "vol90": 1.36232
+  },
+  "LINK": {
+   "med90": 15890000,
+   "mean90": 25956400,
+   "med180": 20095000,
+   "age": 2815,
+   "vol90": 0.670233
+  },
+  "ENA": {
+   "med90": 15473400,
+   "mean90": 32993300,
+   "med180": 15136100,
+   "age": 912,
+   "vol90": 1.18767
+  },
+  "AAVE": {
+   "med90": 14536000,
+   "mean90": 17070300,
+   "med180": 14336400,
+   "age": 2177,
+   "vol90": 0.840329
+  },
+  "LTC": {
+   "med90": 13858000,
+   "mean90": 19336100,
+   "med180": 14077600,
+   "age": 3214,
+   "vol90": 0.55053
+  },
+  "TAO": {
+   "med90": 13629300,
+   "mean90": 21793600,
+   "med180": 23079100,
+   "age": 903,
+   "vol90": 0.796833
+  },
+  "XLM": {
+   "med90": 13219300,
+   "mean90": 20236000,
+   "med180": 11641000,
+   "age": 3045,
+   "vol90": 0.665754
+  },
+  "AVAX": {
+   "med90": 12996500,
+   "mean90": 22641300,
+   "med180": 16357000,
+   "age": 2200,
+   "vol90": 0.75846
+  },
+  "ONDO": {
+   "med90": 11407600,
+   "mean90": 16622300,
+   "med180": 11028700,
+   "age": 538,
+   "vol90": 0.968623
+  },
+  "XPL": {
+   "med90": 9673830,
+   "mean90": 20358200,
+   "med180": 8677170,
+   "age": 371,
+   "vol90": 1.05069
+  },
+  "TRUMP": {
+   "med90": 9115010,
+   "mean90": 21567100,
+   "med180": 9064620,
+   "age": 620,
+   "vol90": 1.09526
+  },
+  "FET": {
+   "med90": 8773660,
+   "mean90": 10454100,
+   "med180": 10230800,
+   "age": 2772,
+   "vol90": 0.947992
+  },
+  "BCH": {
+   "med90": 7308990,
+   "mean90": 12425300,
+   "med180": 7644880,
+   "age": 2499,
+   "vol90": 0.916165
+  },
+  "PENGU": {
+   "med90": 6567010,
+   "mean90": 9311370,
+   "med180": 8085170,
+   "age": 653,
+   "vol90": 0.94612
+  }
+ },
+ "entered": [
+  "PUMP",
+  "ONDO"
+ ],
+ "exited": [
+  "TON",
+  "ASTER",
+  "HBAR"
+ ],
+ "excluded": {
+  "MARSCOIN": "only 27 trading days in the last 90",
+  "U": "pegged (90-day volatility 0% < 12%)",
+  "XAUT": "tokenised TradFi (weekend moves 16% of weekday)",
+  "SNDKB": "tokenised TradFi (weekend moves 13% of weekday)",
+  "SPCXB": "tokenised TradFi (weekend moves 27% of weekday)",
+  "CRCLB": "tokenised TradFi (weekend moves 28% of weekday)",
+  "GRAM": "liquidity rank #25 (needs top 21, or top 31 if already in)",
+  "MUB": "tokenised TradFi (weekend moves 25% of weekday)",
+  "FIL": "liquidity rank #28 (needs top 21, or top 31 if already in)",
+  "ARB": "liquidity rank #29 (needs top 21, or top 31 if already in)",
+  "DOT": "liquidity rank #30 (needs top 21, or top 31 if already in)",
+  "INJ": "liquidity rank #31 (needs top 21, or top 31 if already in)",
+  "HBAR": "liquidity rank #32 (needs top 21, or top 31 if already in)",
+  "DASH": "liquidity rank #33 (needs top 21, or top 31 if already in)",
+  "TUT": "liquidity rank #34 (needs top 21, or top 31 if already in)",
+  "ASTER": "liquidity rank #35 (needs top 21, or top 31 if already in)",
+  "WLFI": "liquidity rank #36 (needs top 21, or top 31 if already in)",
+  "SOXLB": "tokenised TradFi (weekend moves 30% of weekday)",
+  "ICP": "liquidity rank #37 (needs top 21, or top 31 if already in)",
+  "SNXXB": "tokenised TradFi (weekend moves 14% of weekday)",
+  "SKHYB": "tokenised TradFi (weekend moves 28% of weekday)",
+  "APT": "liquidity rank #38 (needs top 21, or top 31 if already in)",
+  "DEXE": "liquidity rank #39 (needs top 21, or top 31 if already in)",
+  "SHIB": "liquidity rank #40 (needs top 21, or top 31 if already in)",
+  "ZAMA": "liquidity rank #41 (needs top 21, or top 31 if already in)",
+  "ETHFI": "liquidity rank #42 (needs top 21, or top 31 if already in)",
+  "POL": "liquidity rank #43 (needs top 21, or top 31 if already in)",
+  "VIRTUAL": "liquidity rank #44 (needs top 21, or top 31 if already in)",
+  "BNCB": "only 17 trading days in the last 90",
+  "MSTRB": "tokenised TradFi (weekend moves 29% of weekday)"
+ },
+ "symbols": {
+  "BTC": "BTCUSDT",
+  "ETH": "ETHUSDT",
+  "SOL": "SOLUSDT",
+  "PAXG": "PAXGUSDT",
+  "ZEC": "ZECUSDT",
+  "XRP": "XRPUSDT",
+  "HYPE": "hyperliquid:@107",
+  "BNB": "BNBUSDT",
+  "DOGE": "DOGEUSDT",
+  "TRX": "TRXUSDT",
+  "NEAR": "NEARUSDT",
+  "ADA": "ADAUSDT",
+  "SUI": "SUIUSDT",
+  "UNI": "UNIUSDT",
+  "PEPE": "PEPEUSDT",
+  "WLD": "WLDUSDT",
+  "PUMP": "PUMPUSDT",
+  "LINK": "LINKUSDT",
+  "ENA": "ENAUSDT",
+  "AAVE": "AAVEUSDT",
+  "LTC": "LTCUSDT",
+  "TAO": "TAOUSDT",
+  "XLM": "XLMUSDT",
+  "AVAX": "AVAXUSDT",
+  "ONDO": "ONDOUSDT",
+  "XPL": "XPLUSDT",
+  "TRUMP": "TRUMPUSDT",
+  "FET": "FETUSDT",
+  "BCH": "BCHUSDT",
+  "PENGU": "PENGUUSDT"
+ },
+ "alias": {
+  "ZROL": "ZRO"
+ },
+ "rule": "Top 21 Binance USDT coins by 90-day median quote volume (age >= 90 d, incumbents kept to #31), ranks 1-7 Alts, rest High Beta; Majors T3P; delisted coins included; leveraged / pegged / tokenised / duplicate coins excluded",
+ "seed": "built 2026-12-03 from the research data snapshot (data branch) with the same code; the first GitHub run rebuilds it from live Binance data",
+ "configLog": [
+  {
+   "date": "2026-12-04",
+   "configHash": "ba6c887c",
+   "previous": null,
+   "config": {
+    "cad": "Q",
+    "N": 21,
+    "look": 90,
+    "stat": "median",
+    "minAge": 90,
+    "buf": 1.5,
+    "majors": "T3P",
+    "alts": 7,
+    "pegVol": 0.12,
+    "dupCorr": 0.98,
+    "dupTE": 0.15,
+    "tradfiWeRet": 0.5,
+    "tradfiWeVol": 0.35,
+    "tradfiVol": 0.3,
+    "minObs": 60,
+    "relistGap": 7,
+    "hype": true,
+    "hypeBinDays": 90,
+    "from": "2018-01-01",
+    "minMembers": 15
+   },
+   "note": "seed"
+  }
+ ],
+ "candidates": 718,
+ "series": 701,
+ "failures": 0,
+ "generated": "2026-12-04T05:57:58.446Z"
+}

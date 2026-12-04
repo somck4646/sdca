@@ -5,4 +5,5 @@ echo "### MTPI";        bash run_mtpi.sh   || rc=1
 echo "### Live/SDCA";   bash run_all.sh    || rc=1
 echo "### PM/Trend";    node run_all.js    || rc=1
 echo "### RSPS/lab";    bash rsps/run_all.sh || rc=1
+echo "### Universe";    bash universe/run_all.sh || rc=1
 echo; [ $rc = 0 ] && echo "ALL SUITES PASS" || echo "SOME SUITES FAILED"; exit $rc

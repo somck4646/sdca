@@ -1,0 +1,1726 @@
+{
+ "v": 1,
+ "config": {
+  "cad": "Q",
+  "N": 21,
+  "look": 90,
+  "stat": "median",
+  "minAge": 90,
+  "buf": 1.5,
+  "majors": "T3P",
+  "alts": 7,
+  "pegVol": 0.12,
+  "dupCorr": 0.98,
+  "dupTE": 0.15,
+  "tradfiWeRet": 0.5,
+  "tradfiWeVol": 0.35,
+  "tradfiVol": 0.3,
+  "minObs": 60,
+  "relistGap": 7,
+  "hype": true,
+  "hypeBinDays": 90,
+  "from": "2018-01-01",
+  "minMembers": 15
+ },
+ "configHash": "ba6c887c",
+ "built": "2026-10-01",
+ "quarters": [
+  {
+   "q": "2018-01-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "PAXG"
+   ],
+   "alts": [],
+   "highBeta": [],
+   "entered": [
+    "BTC",
+    "ETH",
+    "PAXG"
+   ],
+   "exited": []
+  },
+  {
+   "q": "2018-04-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "NEO",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "LTC",
+    "BCC"
+   ],
+   "highBeta": [],
+   "entered": [
+    "NEO",
+    "BNB",
+    "LTC",
+    "BCC"
+   ],
+   "exited": []
+  },
+  {
+   "q": "2018-07-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "BCC",
+    "LTC",
+    "NEO",
+    "QTUM"
+   ],
+   "highBeta": [],
+   "entered": [
+    "QTUM"
+   ],
+   "exited": []
+  },
+  {
+   "q": "2018-10-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "EOS",
+    "PAXG"
+   ],
+   "alts": [
+    "BCC",
+    "TRX",
+    "ADA",
+    "ETC",
+    "XRP",
+    "NEO",
+    "ONT"
+   ],
+   "highBeta": [
+    "LTC",
+    "BNB",
+    "IOTA",
+    "XLM",
+    "ICX",
+    "QTUM"
+   ],
+   "entered": [
+    "EOS",
+    "TRX",
+    "ADA",
+    "ETC",
+    "XRP",
+    "ONT",
+    "IOTA",
+    "XLM",
+    "ICX"
+   ],
+   "exited": []
+  },
+  {
+   "q": "2019-01-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "EOS",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "TRX",
+    "BNB",
+    "ADA",
+    "XLM",
+    "LTC",
+    "NEO"
+   ],
+   "highBeta": [
+    "ETC",
+    "ONT",
+    "ICX",
+    "IOTA",
+    "VET",
+    "QTUM",
+    "NULS"
+   ],
+   "entered": [
+    "VET",
+    "NULS"
+   ],
+   "exited": [
+    "BCC"
+   ]
+  },
+  {
+   "q": "2019-04-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "XRP",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "EOS",
+    "LTC",
+    "TRX",
+    "BCHABC",
+    "ADA",
+    "NEO"
+   ],
+   "highBeta": [
+    "XLM",
+    "ONT",
+    "BCHSV",
+    "ICX",
+    "ETC",
+    "VET",
+    "IOTA",
+    "QTUM",
+    "NULS"
+   ],
+   "entered": [
+    "BCHABC",
+    "BCHSV"
+   ],
+   "exited": []
+  },
+  {
+   "q": "2019-07-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "BCHABC",
+    "LTC",
+    "EOS",
+    "TRX",
+    "BTT",
+    "ADA"
+   ],
+   "highBeta": [
+    "FET",
+    "NEO",
+    "ONT",
+    "ETC",
+    "XLM",
+    "CELR",
+    "LINK",
+    "ICX",
+    "IOTA",
+    "VET",
+    "BAT",
+    "ZIL",
+    "HOT",
+    "QTUM",
+    "NULS"
+   ],
+   "entered": [
+    "BTT",
+    "FET",
+    "CELR",
+    "LINK",
+    "BAT",
+    "ZIL",
+    "HOT"
+   ],
+   "exited": [
+    "BCHSV"
+   ]
+  },
+  {
+   "q": "2019-10-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "LTC",
+    "EOS",
+    "XRP",
+    "BCHABC",
+    "TRX",
+    "LINK",
+    "ADA"
+   ],
+   "highBeta": [
+    "BTT",
+    "ETC",
+    "ALGO",
+    "NEO",
+    "MATIC",
+    "ONT",
+    "XLM",
+    "FET",
+    "ATOM",
+    "ONE",
+    "QTUM",
+    "ICX",
+    "VET",
+    "XMR",
+    "IOTA",
+    "CELR",
+    "BAT",
+    "HOT",
+    "ZIL"
+   ],
+   "entered": [
+    "ALGO",
+    "MATIC",
+    "ATOM",
+    "ONE",
+    "XMR"
+   ],
+   "exited": [
+    "NULS"
+   ]
+  },
+  {
+   "q": "2020-01-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "EOS",
+    "LTC",
+    "TRX",
+    "LINK",
+    "VET",
+    "ADA"
+   ],
+   "highBeta": [
+    "MATIC",
+    "BTT",
+    "ETC",
+    "ATOM",
+    "XLM",
+    "FET",
+    "ONT",
+    "IOST",
+    "NEO",
+    "XMR",
+    "XTZ",
+    "BAT",
+    "WIN",
+    "ALGO",
+    "QTUM",
+    "IOTA",
+    "ONE",
+    "ICX",
+    "HOT"
+   ],
+   "entered": [
+    "IOST",
+    "XTZ",
+    "WIN"
+   ],
+   "exited": [
+    "BCHABC",
+    "CELR",
+    "ZIL"
+   ]
+  },
+  {
+   "q": "2020-04-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BCH",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "XRP",
+    "EOS",
+    "LTC",
+    "ETC",
+    "LINK",
+    "TRX"
+   ],
+   "highBeta": [
+    "XTZ",
+    "ADA",
+    "DASH",
+    "ZEC",
+    "MATIC",
+    "XLM",
+    "NEO",
+    "VET",
+    "XMR",
+    "ATOM",
+    "ONT",
+    "QTUM",
+    "BTT",
+    "IOST",
+    "ALGO",
+    "ICX",
+    "BAT",
+    "IOTA",
+    "FET",
+    "WIN"
+   ],
+   "entered": [
+    "BCH",
+    "DASH",
+    "ZEC"
+   ],
+   "exited": [
+    "ONE",
+    "HOT"
+   ]
+  },
+  {
+   "q": "2020-07-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "BCH",
+    "LINK",
+    "XRP",
+    "EOS",
+    "LTC",
+    "ADA",
+    "XTZ"
+   ],
+   "highBeta": [
+    "TRX",
+    "ETC",
+    "VET",
+    "XLM",
+    "MATIC",
+    "ZEC",
+    "DASH",
+    "ONT",
+    "NEO",
+    "XMR",
+    "ZIL",
+    "ATOM",
+    "IOST",
+    "BAT",
+    "ALGO",
+    "QTUM",
+    "BTT",
+    "ICX"
+   ],
+   "entered": [
+    "ZIL"
+   ],
+   "exited": [
+    "IOTA",
+    "FET",
+    "WIN"
+   ]
+  },
+  {
+   "q": "2020-10-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "LINK",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "XRP",
+    "ADA",
+    "VET",
+    "EOS",
+    "BCH",
+    "LTC"
+   ],
+   "highBeta": [
+    "TRX",
+    "XTZ",
+    "NEO",
+    "ONT",
+    "ZEC",
+    "BAND",
+    "ATOM",
+    "XLM",
+    "LEND",
+    "QTUM",
+    "IOST",
+    "ETC",
+    "ALGO",
+    "KAVA",
+    "XMR",
+    "ZIL",
+    "MATIC",
+    "DASH"
+   ],
+   "entered": [
+    "BAND",
+    "LEND",
+    "KAVA"
+   ],
+   "exited": [
+    "BAT",
+    "BTT",
+    "ICX"
+   ]
+  },
+  {
+   "q": "2021-01-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "LINK",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "LTC",
+    "BNB",
+    "YFI",
+    "BCH",
+    "ADA",
+    "EOS"
+   ],
+   "highBeta": [
+    "UNI",
+    "DOT",
+    "TRX",
+    "SUSHI",
+    "YFII",
+    "SXP",
+    "ZEC",
+    "VET",
+    "XMR",
+    "XLM",
+    "NEO",
+    "WAVES",
+    "DASH",
+    "ATOM",
+    "XTZ",
+    "ETC",
+    "BAND",
+    "ONT",
+    "ALGO"
+   ],
+   "entered": [
+    "YFI",
+    "UNI",
+    "DOT",
+    "SUSHI",
+    "YFII",
+    "SXP",
+    "WAVES"
+   ],
+   "exited": [
+    "LEND",
+    "QTUM",
+    "IOST",
+    "KAVA",
+    "ZIL",
+    "MATIC"
+   ]
+  },
+  {
+   "q": "2021-04-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "XRP",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "ADA",
+    "DOT",
+    "LTC",
+    "LINK",
+    "BCH",
+    "DOGE"
+   ],
+   "highBeta": [
+    "XLM",
+    "SXP",
+    "EOS",
+    "UNI",
+    "VET",
+    "TRX",
+    "GRT",
+    "SUSHI",
+    "AAVE",
+    "LUNA",
+    "AVAX",
+    "MATIC",
+    "1INCH",
+    "ATOM",
+    "ONT",
+    "ALGO",
+    "NEO",
+    "YFI"
+   ],
+   "entered": [
+    "DOGE",
+    "GRT",
+    "AAVE",
+    "LUNA",
+    "AVAX",
+    "MATIC",
+    "1INCH"
+   ],
+   "exited": [
+    "YFII",
+    "ZEC",
+    "XMR",
+    "WAVES",
+    "DASH",
+    "XTZ",
+    "ETC",
+    "BAND"
+   ]
+  },
+  {
+   "q": "2021-07-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "DOGE",
+    "XRP",
+    "ADA",
+    "DOT",
+    "MATIC",
+    "VET",
+    "LTC"
+   ],
+   "highBeta": [
+    "EOS",
+    "TRX",
+    "LINK",
+    "FIL",
+    "CHZ",
+    "SOL",
+    "ETC",
+    "BCH",
+    "SXP",
+    "BTT",
+    "CAKE",
+    "THETA",
+    "XLM",
+    "UNI",
+    "LUNA",
+    "NEO",
+    "ONT",
+    "AAVE",
+    "SUSHI"
+   ],
+   "entered": [
+    "FIL",
+    "CHZ",
+    "SOL",
+    "ETC",
+    "BTT",
+    "CAKE",
+    "THETA"
+   ],
+   "exited": [
+    "GRT",
+    "AVAX",
+    "1INCH",
+    "ATOM",
+    "ALGO",
+    "YFI"
+   ]
+  },
+  {
+   "q": "2021-10-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "ADA",
+    "XRP",
+    "DOT",
+    "SOL",
+    "DOGE",
+    "AXS",
+    "MATIC"
+   ],
+   "highBeta": [
+    "FIL",
+    "LUNA",
+    "AVAX",
+    "LINK",
+    "EOS",
+    "ETC",
+    "ICP",
+    "THETA",
+    "LTC",
+    "ALICE",
+    "TLM",
+    "VET",
+    "TRX",
+    "UNI",
+    "CHZ",
+    "CAKE",
+    "SUSHI",
+    "BCH",
+    "AAVE"
+   ],
+   "entered": [
+    "AXS",
+    "AVAX",
+    "ICP",
+    "ALICE",
+    "TLM"
+   ],
+   "exited": [
+    "SXP",
+    "BTT",
+    "XLM",
+    "NEO",
+    "ONT"
+   ]
+  },
+  {
+   "q": "2022-01-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "SHIB",
+    "SOL",
+    "XRP",
+    "DOT",
+    "SAND",
+    "LUNA",
+    "AVAX"
+   ],
+   "highBeta": [
+    "DOGE",
+    "ADA",
+    "FTM",
+    "TRX",
+    "MATIC",
+    "MANA",
+    "FIL",
+    "GALA",
+    "LINK",
+    "AXS",
+    "LTC",
+    "VET",
+    "OMG",
+    "ATOM",
+    "ICP",
+    "THETA",
+    "EOS",
+    "ALICE"
+   ],
+   "entered": [
+    "SHIB",
+    "SAND",
+    "FTM",
+    "MANA",
+    "GALA",
+    "OMG",
+    "ATOM"
+   ],
+   "exited": [
+    "ETC",
+    "TLM",
+    "UNI",
+    "CHZ",
+    "CAKE",
+    "SUSHI",
+    "BCH",
+    "AAVE"
+   ]
+  },
+  {
+   "q": "2022-04-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "LUNA",
+    "SOL",
+    "XRP",
+    "FTM",
+    "SHIB",
+    "AVAX",
+    "GALA"
+   ],
+   "highBeta": [
+    "SAND",
+    "DOT",
+    "ADA",
+    "ATOM",
+    "MATIC",
+    "NEAR",
+    "TRX",
+    "DOGE",
+    "MANA",
+    "LINK",
+    "FIL",
+    "ROSE",
+    "LTC",
+    "ICP",
+    "AXS",
+    "VET",
+    "THETA"
+   ],
+   "entered": [
+    "NEAR",
+    "ROSE"
+   ],
+   "exited": [
+    "OMG",
+    "EOS",
+    "ALICE"
+   ]
+  },
+  {
+   "q": "2022-07-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "GMT",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "SOL",
+    "XRP",
+    "APE",
+    "AVAX",
+    "ADA",
+    "DOGE"
+   ],
+   "highBeta": [
+    "NEAR",
+    "SHIB",
+    "TRX",
+    "FTM",
+    "DOT",
+    "MATIC",
+    "GALA",
+    "ZIL",
+    "SAND",
+    "WAVES",
+    "JASMY",
+    "RUNE",
+    "ATOM",
+    "LINK",
+    "LTC",
+    "MANA",
+    "AXS",
+    "FIL",
+    "VET",
+    "ROSE"
+   ],
+   "entered": [
+    "GMT",
+    "APE",
+    "ZIL",
+    "WAVES",
+    "JASMY",
+    "RUNE"
+   ],
+   "exited": [
+    "LUNA",
+    "ICP",
+    "THETA"
+   ]
+  },
+  {
+   "q": "2022-10-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "ETC",
+    "XRP",
+    "ADA",
+    "MATIC",
+    "SHIB",
+    "AVAX"
+   ],
+   "highBeta": [
+    "ATOM",
+    "APE",
+    "NEAR",
+    "CHZ",
+    "DOT",
+    "OP",
+    "DOGE",
+    "LINK",
+    "GMT",
+    "SAND",
+    "TRX",
+    "FTM",
+    "LTC",
+    "GALA",
+    "RUNE",
+    "FIL",
+    "WAVES",
+    "JASMY",
+    "MANA"
+   ],
+   "entered": [
+    "ETC",
+    "CHZ",
+    "OP"
+   ],
+   "exited": [
+    "ZIL",
+    "AXS",
+    "VET",
+    "ROSE"
+   ]
+  },
+  {
+   "q": "2023-01-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "DOGE",
+    "SOL",
+    "MATIC",
+    "LTC",
+    "CHZ",
+    "ADA"
+   ],
+   "highBeta": [
+    "LINK",
+    "SHIB",
+    "TRX",
+    "DOT",
+    "LUNC",
+    "APE",
+    "ATOM",
+    "AVAX",
+    "NEAR",
+    "MASK",
+    "ETC",
+    "SAND",
+    "FIL",
+    "OP",
+    "FTM",
+    "GALA",
+    "GMT"
+   ],
+   "entered": [
+    "LUNC",
+    "MASK"
+   ],
+   "exited": [
+    "RUNE",
+    "WAVES",
+    "JASMY",
+    "MANA"
+   ]
+  },
+  {
+   "q": "2023-04-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "XRP",
+    "PAXG"
+   ],
+   "alts": [
+    "SOL",
+    "APT",
+    "BNB",
+    "MATIC",
+    "DOGE",
+    "FTM",
+    "OP"
+   ],
+   "highBeta": [
+    "LTC",
+    "SHIB",
+    "LDO",
+    "GALA",
+    "CFX",
+    "ADA",
+    "FIL",
+    "AVAX",
+    "DYDX",
+    "MAGIC",
+    "LINK",
+    "DOT",
+    "HOOK",
+    "NEAR",
+    "MASK",
+    "TRX",
+    "SAND",
+    "ATOM",
+    "ETC",
+    "APE",
+    "GMT"
+   ],
+   "entered": [
+    "APT",
+    "LDO",
+    "CFX",
+    "DYDX",
+    "MAGIC",
+    "HOOK"
+   ],
+   "exited": [
+    "CHZ",
+    "LUNC"
+   ]
+  },
+  {
+   "q": "2023-07-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "XRP",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "ARB",
+    "SOL",
+    "LTC",
+    "MATIC",
+    "DOGE",
+    "CFX"
+   ],
+   "highBeta": [
+    "ADA",
+    "RNDR",
+    "APT",
+    "FTM",
+    "INJ",
+    "OP",
+    "ID",
+    "FIL",
+    "GALA",
+    "AVAX",
+    "LINK",
+    "TRX",
+    "LINA",
+    "SHIB",
+    "LDO",
+    "DOT",
+    "MASK",
+    "DYDX",
+    "SAND",
+    "ATOM",
+    "MAGIC"
+   ],
+   "entered": [
+    "ARB",
+    "RNDR",
+    "INJ",
+    "ID",
+    "LINA"
+   ],
+   "exited": [
+    "HOOK",
+    "NEAR",
+    "ETC",
+    "APE",
+    "GMT"
+   ]
+  },
+  {
+   "q": "2023-10-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "XRP",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "SOL",
+    "LTC",
+    "DOGE",
+    "ARB",
+    "MATIC",
+    "BCH"
+   ],
+   "highBeta": [
+    "LINK",
+    "OP",
+    "SHIB",
+    "ADA",
+    "TRX",
+    "PEPE",
+    "SUI",
+    "AVAX",
+    "MKR",
+    "FIL",
+    "APT",
+    "APE",
+    "GALA",
+    "DYDX",
+    "FTM",
+    "DOT",
+    "ATOM",
+    "CFX",
+    "INJ"
+   ],
+   "entered": [
+    "BCH",
+    "PEPE",
+    "SUI",
+    "MKR",
+    "APE"
+   ],
+   "exited": [
+    "RNDR",
+    "ID",
+    "LINA",
+    "LDO",
+    "MASK",
+    "SAND",
+    "MAGIC"
+   ]
+  },
+  {
+   "q": "2024-01-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "XRP",
+    "PAXG"
+   ],
+   "alts": [
+    "SOL",
+    "BNB",
+    "LINK",
+    "DOGE",
+    "AVAX",
+    "MATIC",
+    "RUNE"
+   ],
+   "highBeta": [
+    "ARB",
+    "ADA",
+    "NEAR",
+    "DOT",
+    "DYDX",
+    "SHIB",
+    "GALA",
+    "LTC",
+    "INJ",
+    "FET",
+    "OP",
+    "ATOM",
+    "SUI",
+    "WLD",
+    "FIL",
+    "APT",
+    "TRX",
+    "PEPE",
+    "FTM",
+    "BCH"
+   ],
+   "entered": [
+    "RUNE",
+    "NEAR",
+    "FET",
+    "WLD"
+   ],
+   "exited": [
+    "MKR",
+    "APE",
+    "CFX"
+   ]
+  },
+  {
+   "q": "2024-04-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "XRP",
+    "ARB",
+    "AVAX",
+    "SUI",
+    "DOGE",
+    "ORDI"
+   ],
+   "highBeta": [
+    "LINK",
+    "SEI",
+    "ADA",
+    "MATIC",
+    "FIL",
+    "OP",
+    "INJ",
+    "NEAR",
+    "RUNE",
+    "WLD",
+    "RNDR",
+    "TIA",
+    "1000SATS",
+    "LTC",
+    "DOT",
+    "APT",
+    "FET",
+    "SHIB",
+    "TRX",
+    "BCH"
+   ],
+   "entered": [
+    "ORDI",
+    "SEI",
+    "RNDR",
+    "TIA",
+    "1000SATS"
+   ],
+   "exited": [
+    "DYDX",
+    "GALA",
+    "ATOM",
+    "PEPE",
+    "FTM"
+   ]
+  },
+  {
+   "q": "2024-07-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "PEPE",
+    "DOGE",
+    "WIF",
+    "BNB",
+    "XRP",
+    "SHIB",
+    "ENA"
+   ],
+   "highBeta": [
+    "BOME",
+    "NEAR",
+    "FLOKI",
+    "RUNE",
+    "ORDI",
+    "BONK",
+    "WLD",
+    "ARB",
+    "FET",
+    "AVAX",
+    "RNDR",
+    "ETHFI",
+    "FTM",
+    "PEOPLE",
+    "LINK",
+    "OP",
+    "ADA",
+    "MATIC",
+    "SUI",
+    "LTC",
+    "TRX",
+    "FIL",
+    "1000SATS"
+   ],
+   "entered": [
+    "PEPE",
+    "WIF",
+    "ENA",
+    "BOME",
+    "FLOKI",
+    "BONK",
+    "ETHFI",
+    "FTM",
+    "PEOPLE"
+   ],
+   "exited": [
+    "SEI",
+    "INJ",
+    "TIA",
+    "DOT",
+    "APT",
+    "BCH"
+   ]
+  },
+  {
+   "q": "2024-10-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "PEPE",
+    "XRP",
+    "WIF",
+    "BNB",
+    "1000SATS",
+    "DOGE",
+    "NOT"
+   ],
+   "highBeta": [
+    "SUI",
+    "BOME",
+    "FET",
+    "AVAX",
+    "FLOKI",
+    "NEAR",
+    "RUNE",
+    "ORDI",
+    "TRX",
+    "BONK",
+    "PEOPLE",
+    "WLD",
+    "SHIB",
+    "ARB",
+    "ADA",
+    "FTM",
+    "LINK",
+    "ENA",
+    "LTC"
+   ],
+   "entered": [
+    "NOT"
+   ],
+   "exited": [
+    "RNDR",
+    "ETHFI",
+    "OP",
+    "MATIC",
+    "FIL"
+   ]
+  },
+  {
+   "q": "2025-01-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "DOGE",
+    "XRP",
+    "PEPE",
+    "SUI",
+    "BNB",
+    "NEIRO",
+    "WIF"
+   ],
+   "highBeta": [
+    "ADA",
+    "SHIB",
+    "WLD",
+    "ENA",
+    "AVAX",
+    "TRX",
+    "HBAR",
+    "LINK",
+    "APT",
+    "FTM",
+    "BONK",
+    "LTC",
+    "NEAR",
+    "BOME",
+    "FLOKI",
+    "RUNE",
+    "FET",
+    "ARB"
+   ],
+   "entered": [
+    "NEIRO",
+    "HBAR",
+    "APT"
+   ],
+   "exited": [
+    "1000SATS",
+    "NOT",
+    "ORDI",
+    "PEOPLE"
+   ]
+  },
+  {
+   "q": "2025-04-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "DOGE",
+    "SUI",
+    "BNB",
+    "PEPE",
+    "ADA",
+    "TRX"
+   ],
+   "highBeta": [
+    "HYPE",
+    "LTC",
+    "ENA",
+    "LINK",
+    "HBAR",
+    "WIF",
+    "RUNE",
+    "PNUT",
+    "AVAX",
+    "TAO",
+    "AAVE",
+    "WLD",
+    "APT",
+    "SHIB",
+    "NEAR",
+    "ARB",
+    "NEIRO",
+    "FLOKI",
+    "FET"
+   ],
+   "entered": [
+    "HYPE",
+    "PNUT",
+    "TAO",
+    "AAVE"
+   ],
+   "exited": [
+    "FTM",
+    "BONK",
+    "BOME"
+   ]
+  },
+  {
+   "q": "2025-07-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "PEPE",
+    "SUI",
+    "DOGE",
+    "HYPE",
+    "BNB",
+    "TRX"
+   ],
+   "highBeta": [
+    "TRUMP",
+    "ADA",
+    "ENA",
+    "WIF",
+    "AVAX",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "LTC",
+    "TAO",
+    "WLD",
+    "PNUT",
+    "CRV",
+    "NEIRO",
+    "NEAR",
+    "FET",
+    "HBAR",
+    "ARB",
+    "SHIB",
+    "APT"
+   ],
+   "entered": [
+    "TRUMP",
+    "UNI",
+    "CRV"
+   ],
+   "exited": [
+    "RUNE",
+    "FLOKI"
+   ]
+  },
+  {
+   "q": "2025-10-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "DOGE",
+    "BNB",
+    "HYPE",
+    "SUI",
+    "ENA",
+    "TRX"
+   ],
+   "highBeta": [
+    "PEPE",
+    "ADA",
+    "LINK",
+    "PENGU",
+    "AVAX",
+    "BONK",
+    "UNI",
+    "LTC",
+    "ARB",
+    "HBAR",
+    "WLD",
+    "AAVE",
+    "SEI",
+    "WIF",
+    "TRUMP",
+    "NEAR",
+    "CRV",
+    "APT"
+   ],
+   "entered": [
+    "PENGU",
+    "BONK",
+    "SEI"
+   ],
+   "exited": [
+    "TAO",
+    "PNUT",
+    "NEIRO",
+    "FET",
+    "SHIB"
+   ]
+  },
+  {
+   "q": "2026-01-01",
+   "majors": [
+    "ETH",
+    "BTC",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "BNB",
+    "XRP",
+    "ZEC",
+    "DOGE",
+    "HYPE",
+    "SUI",
+    "TRX"
+   ],
+   "highBeta": [
+    "ADA",
+    "LINK",
+    "XPL",
+    "AVAX",
+    "PEPE",
+    "PUMP",
+    "ENA",
+    "LTC",
+    "TAO",
+    "NEAR",
+    "BCH",
+    "UNI",
+    "HBAR",
+    "PENGU",
+    "AAVE",
+    "WLD",
+    "TRUMP",
+    "ARB",
+    "WIF"
+   ],
+   "entered": [
+    "ZEC",
+    "XPL",
+    "PUMP",
+    "TAO",
+    "BCH"
+   ],
+   "exited": [
+    "BONK",
+    "SEI",
+    "CRV",
+    "APT"
+   ]
+  },
+  {
+   "q": "2026-04-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "BNB",
+    "DOGE",
+    "ZEC",
+    "HYPE",
+    "TRX",
+    "SUI"
+   ],
+   "highBeta": [
+    "PEPE",
+    "ADA",
+    "LINK",
+    "AVAX",
+    "TAO",
+    "ASTER",
+    "LTC",
+    "NEAR",
+    "PUMP",
+    "BCH",
+    "UNI",
+    "ENA",
+    "XPL",
+    "AAVE",
+    "WLD",
+    "HBAR",
+    "PENGU",
+    "TRUMP"
+   ],
+   "entered": [
+    "ASTER"
+   ],
+   "exited": [
+    "ARB",
+    "WIF"
+   ]
+  },
+  {
+   "q": "2026-07-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "XRP",
+    "ZEC",
+    "BNB",
+    "HYPE",
+    "DOGE",
+    "TRX",
+    "SUI"
+   ],
+   "highBeta": [
+    "NEAR",
+    "TAO",
+    "ADA",
+    "PEPE",
+    "LINK",
+    "WLD",
+    "TON",
+    "AVAX",
+    "ENA",
+    "LTC",
+    "AAVE",
+    "FET",
+    "XLM",
+    "UNI",
+    "ASTER",
+    "PENGU",
+    "TRUMP",
+    "XPL",
+    "BCH",
+    "HBAR"
+   ],
+   "entered": [
+    "TON",
+    "FET",
+    "XLM"
+   ],
+   "exited": [
+    "PUMP"
+   ]
+  },
+  {
+   "q": "2026-10-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "ZEC",
+    "XRP",
+    "HYPE",
+    "BNB",
+    "DOGE",
+    "TRX",
+    "NEAR"
+   ],
+   "highBeta": [
+    "ADA",
+    "SUI",
+    "UNI",
+    "PEPE",
+    "WLD",
+    "PUMP",
+    "LINK",
+    "ENA",
+    "AAVE",
+    "LTC",
+    "TAO",
+    "XLM",
+    "AVAX",
+    "ONDO",
+    "XPL",
+    "TRUMP",
+    "FET",
+    "BCH",
+    "PENGU"
+   ],
+   "entered": [
+    "PUMP",
+    "ONDO"
+   ],
+   "exited": [
+    "TON",
+    "ASTER",
+    "HBAR"
+   ]
+  }
+ ]
+}

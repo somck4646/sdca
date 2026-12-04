@@ -7,6 +7,11 @@ name: Research data (full history)
 
 on:
   workflow_dispatch:
+    inputs:
+      parts:
+        description: 'What to download: all, history (Binance/Hyperliquid/checkonchain) or exchanges (other exchanges for robustness tests)'
+        required: false
+        default: 'all'
   schedule:
     - cron: '41 4 * * 0'   # Sundays 04:41 UTC
 
@@ -27,20 +32,31 @@ jobs:
         with:
           node-version: '22'
       - name: Download history
+        if: ${{ github.event_name == 'schedule' || inputs.parts == 'all' || inputs.parts == 'history' || inputs.parts == '' }}
         env:
           OUT: out
         run: node scripts/fetch-history.mjs
-      - name: Keep earlier checkonchain snapshots and add this week's
+      - name: Download other exchanges (exchange-robustness data)
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.parts == 'all' || inputs.parts == 'exchanges') }}
+        env:
+          OUT: out
+        run: node scripts/fetch-exchanges.mjs
+      - name: Keep files not regenerated this run, and add this week's checkonchain snapshot
         run: |
           set -e
           if git ls-remote --exit-code origin data >/dev/null 2>&1; then
             git fetch --depth 1 origin data
             git worktree add prev FETCH_HEAD
-            if [ -d prev/checkonchain_snapshots ]; then cp -r prev/checkonchain_snapshots out/; fi
+            mkdir -p out
+            # keep everything this run did not regenerate (e.g. an exchanges-only run keeps the Binance files)
+            cp -rn prev/. out/ 2>/dev/null || true
+            rm -rf out/.git
             git worktree remove --force prev
           fi
-          mkdir -p "out/checkonchain_snapshots/$(date -u +%F)"
-          cp out/checkonchain/*.csv.gz "out/checkonchain_snapshots/$(date -u +%F)/" 2>/dev/null || true
+          if [ "${{ inputs.parts }}" != "exchanges" ]; then
+            mkdir -p "out/checkonchain_snapshots/$(date -u +%F)"
+            cp out/checkonchain/*.csv.gz "out/checkonchain_snapshots/$(date -u +%F)/" 2>/dev/null || true
+          fi
       - name: Publish to the data branch (single commit, replaces the previous one)
         run: |
           set -e

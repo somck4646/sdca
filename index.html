@@ -1489,6 +1489,7 @@
 <!-- ═══════════════════════════════════════════════ -->
 <div class="page active" id="page-rsps">
   <div id="lst-due-rsps"></div>
+  <div id="univ-alert"></div>
   <div class="rsps-regime unknown" id="rsps-regime"><span class="rr-label">MARKET REGIME</span><span class="rr-state">—</span></div>
 
   <div class="card hp-card" id="rsps-myplan-card">
@@ -1544,8 +1545,8 @@
   <div class="card" style="margin-bottom:16px" id="rsps-caps-card">
     <div class="card-title">BASE CAPS — MAXIMUM WEIGHT PER ASSET (SHARE OF THE RSPS SLEEVE)</div>
     <div class="rsps-cfg-grid">
-      <div><span class="rsps-inlabel">Main / Majors cap % <span style="text-transform:none">(BTC, ETH, SOL, PAXG)</span></span><input class="rsps-input" style="width:110px" type="number" id="rsps-cap-maj" min="5" max="100" step="0.1"></div>
-      <div><span class="rsps-inlabel">Alts cap % <span style="text-transform:none">(SUI, HYPE, BNB, LINK, ZEC, DOGE, XRP)</span></span><input class="rsps-input" style="width:110px" type="number" id="rsps-cap-alt" min="5" max="100" step="0.1"></div>
+      <div><span class="rsps-inlabel">Main / Majors cap % <span style="text-transform:none" id="rsps-cap-maj-l">(BTC, ETH, SOL, PAXG)</span></span><input class="rsps-input" style="width:110px" type="number" id="rsps-cap-maj" min="5" max="100" step="0.1"></div>
+      <div><span class="rsps-inlabel">Alts cap % <span style="text-transform:none" id="rsps-cap-alt-l">(SUI, HYPE, BNB, LINK, ZEC, DOGE, XRP)</span></span><input class="rsps-input" style="width:110px" type="number" id="rsps-cap-alt" min="5" max="100" step="0.1"></div>
       <div><span class="rsps-inlabel">High Beta cap % <span style="text-transform:none">(HB1, HB2)</span></span><input class="rsps-input" style="width:110px" type="number" id="rsps-cap-hb" min="5" max="100" step="0.1"></div>
       <button class="rsps-btn" onclick="RSPS.setBaseCaps()">Apply Caps</button>
       <span id="rsps-cap-status" style="color:var(--text3);font-family:var(--font-mono);font-size:11px"></span>
@@ -1643,6 +1644,15 @@
       <span id="rsps-cfg-status" style="color:var(--text3);font-family:var(--font-mono);font-size:11px"></span>
     </div>
     <div style="font-size:10.5px;color:var(--text3);margin-top:10px;line-height:1.55">Eligible = TOTAL (trend-adjusted) &gt; 0, ≥ Min Score and ranked within Top N (ties: list order). The waterfall fills eligible assets in rank order up to each asset's DynCap; unused space goes to Cash or BTC. Own Baseline: each asset's target vol = its own 90-day realised vol (bounded by floor/ceiling), so caps shrink only when an asset is wilder than usual for itself. MTPI state sets base cash (Long/Neutral/Short); RSPS fills the rest. Settings are remembered on this device.</div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px" id="rsps-univ-card">
+    <div class="card-title">UNIVERSE — WHICH COINS THE RSPS CAN HOLD</div>
+    <div class="rsps-cfg-grid">
+      <div><span class="rsps-inlabel">Universe</span><select class="rsps-input" style="width:270px" id="univ-mode" onchange="RSPS.univ.setMode(this.value)"><option value="Static">Static lists (current default)</option><option value="Dynamic">Dynamic (rule-based, rebuilt quarterly)</option></select></div>
+      <span id="univ-status" style="color:var(--text3);font-family:var(--font-mono);font-size:11px"></span>
+    </div>
+    <div id="univ-body"><div style="color:var(--text3);font-size:11px">Run Fetch &amp; Compute to load the universe.</div></div>
   </div>
 
   <div id="rsps-banner" class="rsps-banner"></div>
@@ -6405,17 +6415,241 @@ const ASSETS     = MAIN_FIXED.concat(MAIN_TAIL, HB_POOL);      // everything fet
 // traded live (not in ASSETS), but the History-list test and the profile study's "incl. removed coins" variant put them
 // back in their old group so the backtest is not limited to today's survivors. TIA: High Beta until the Nov-2026 review.
 const HISTORY_COINS = ['TIA'];
-const BT_UNIVERSE = () => ASSETS.concat(HISTORY_COINS.filter(a => !ASSETS.includes(a)));
+const BT_UNIVERSE = () => UNIV.eff === 'Dynamic' ? univBtCoins() : ASSETS.concat(HISTORY_COINS.filter(a => !ASSETS.includes(a)));   // Dynamic universe: today's members + every coin of the replayed quarters
 const MAJORS     = ['BTC','ETH','SOL','PAXG'];                  // sheet base cap Q = 100% → Majors cap
 const ZERO_FLOOR = ['BTC','ETH','SOL','BNB'];                   // sheet Min Cap X = 0; everything else 10%
 function mainOrder(sel){ return MAIN_FIXED.concat(sel || [], MAIN_TAIL); }
+
+/* ── RSPS universe: Static lists (above, the default) or Dynamic (rule-based, point-in-time, survivorship-free) ──
+   Dynamic: Majors / Alts (MAIN_FIXED) / High Beta pool (HB_POOL) come from universe.json, which the GitHub job
+   scripts/universe.mjs rebuilds every quarter from free Binance spot data (delisted pairs included) and Hyperliquid
+   (HYPE). The backtest replays universe_history.json quarter by quarter through the BT_GROUPS hook (each list is in force
+   from its quarter's first close and was built only from closes before it), so the backtest holds what the live
+   dashboard would have held. Missing file, older than UNIV_MAX_AGE days or fewer than UNIV_MIN members → the Static
+   lists are used and a red warning says so. LayerZero is "ZROL" everywhere in the dashboard (ZRO → ZROL alias). */
+const STATIC_LISTS = {majors: MAJORS.slice(), fixed: MAIN_FIXED.slice(), tail: MAIN_TAIL.slice(), hb: HB_POOL.slice(), assets: ASSETS.slice()};
+const UNIV_KEY = 'rsps_universe_v1', UNIV_ALIAS = {ZRO: 'ZROL'}, UNIV_MAX_AGE = 100, UNIV_MIN = 15, UNIV_FILE = 'universe.json', UNIV_HIST = 'universe_history.json';
+const UNIV = {mode: 'Static', eff: 'Static', file: null, hist: null, err: null, loadErr: null, at: 0, cur: null, sched: null, noSync: false, shadow: null, shadowBusy: false, applied: 'static'};
+(function univLoadMode(){ try{ const s = JSON.parse(localStorage.getItem(UNIV_KEY)); if(s && s.mode === 'Dynamic') UNIV.mode = 'Dynamic'; }catch(e){} })();
+const univName = a => { a = String(a || '').trim().toUpperCase(); return UNIV_ALIAS[a] || a; };
+const univDisp = a => a === 'ZROL' ? 'ZRO' : a;
+function univLists(e){            // a universe entry → dashboard names, each coin in one tier only
+  const uniq = arr => { const o = []; for(const a of (arr || []).map(univName)) if(a && !o.includes(a)) o.push(a); return o; };
+  const majors = uniq(e && e.majors), alts = uniq(e && e.alts).filter(a => !majors.includes(a)), hb = uniq(e && e.highBeta).filter(a => !majors.includes(a) && !alts.includes(a));
+  return {majors, alts, hb};
+}
+const univCount = L => L.majors.length + L.alts.length + L.hb.length;
+function univOrder(L){ return L.majors.filter(a => a !== 'PAXG').concat(L.alts, L.majors.includes('PAXG') ? ['PAXG'] : [], L.hb); }   // same order as ASSETS = MAIN_FIXED + MAIN_TAIL + HB_POOL
+function univSetLists(L, withAssets){
+  MAJORS.length = 0; MAJORS.push(...L.majors);
+  MAIN_TAIL.length = 0; if(L.majors.includes('PAXG')) MAIN_TAIL.push('PAXG');
+  MAIN_FIXED.length = 0; MAIN_FIXED.push(...L.majors.filter(a => a !== 'PAXG'), ...L.alts);
+  HB_POOL.length = 0; HB_POOL.push(...L.hb);
+  if(withAssets){ ASSETS.length = 0; ASSETS.push(...univOrder(L)); }
+}
+function univRestoreStatic(){ const S = STATIC_LISTS; for(const [arr, src] of [[MAJORS, S.majors], [MAIN_FIXED, S.fixed], [MAIN_TAIL, S.tail], [HB_POOL, S.hb], [ASSETS, S.assets]]){ arr.length = 0; arr.push(...src); } }
+const univStaticLists = () => ({majors: STATIC_LISTS.majors.slice(), alts: STATIC_LISTS.fixed.filter(a => !STATIC_LISTS.majors.includes(a)), hb: STATIC_LISTS.hb.slice()});
+// live lists back in force (after a backtest replayed older quarters)
+// H1: the live list is the schedule entry in force on the price date — the last quarter with q <= that close — exactly
+// the entry the backtest replay uses at its last bar (a quarter takes over on its first close, not when the file lands)
+function univSchedOf(u, h){ const asof = u.asof; return h.quarters.filter(x => x.q < asof).map(x => ({q: x.q, L: univLists(x), entered: x.entered || [], exited: x.exited || []})).concat([{q: asof, L: univLists(u), entered: u.entered || [], exited: u.exited || []}]); }
+function univEntryAt(sched, date){ if(!sched || !sched.length) return null; let e = sched[0]; for(const x of sched) if(!date || x.q <= date) e = x; else break; return e; }
+const univPriceDate = () => (PRICES && PRICES.BTC && PRICES.BTC.length) ? PRICES.BTC[PRICES.BTC.length-1].date : new Date(Date.now() - 864e5).toISOString().slice(0,10);
+function univPickLive(date){ const e = univEntryAt(UNIV.sched, date || univPriceDate()); if(e){ UNIV.curEntry = e; UNIV.cur = e.L; } }
+function univSyncLive(date){ if(UNIV.eff !== 'Dynamic' || !UNIV.sched || UNIV.noSync) return; univPickLive(date); univSetLists(UNIV.cur, true); if(BT_GROUPS && BT_GROUPS.univ) BT_GROUPS.cur = null; }
+// backtest hook: the quarter in force at master index t (first close on or after its date)
+function univDynApply(G, prep, t){
+  if(G.prep !== prep || !G.sched){ G.prep = prep; G.cur = null; G.sched = []; const ax = prep.axis; let r = 0;
+    for(const e of (UNIV.sched || [])){ while(r < ax.length && ax[r] < e.q) r++; if(r >= ax.length) break; G.sched.push({r, q: e.q, L: e.L}); } }
+  let k = -1; for(let i=0;i<G.sched.length;i++){ if(G.sched[i].r <= t) k = i; else break; }
+  const g = G.sched[Math.max(0, k)]; if(!g) return;
+  if(G.cur !== g){ G.cur = g; univSetLists(g.L, false); }
+}
+// every coin the backtest needs: today's members, then every coin of a quarter that overlaps the price window
+function univBtCoins(){
+  const out = univOrder(UNIV.cur || univLists(UNIV.file)); if(!UNIV.sched) return out;
+  const from = new Date(Date.now() - (CFG.histDays + 100)*864e5).toISOString().slice(0,10);
+  for(let i = UNIV.sched.length-1; i >= 0; i--){ const nx = UNIV.sched[i+1]; if(nx && nx.q <= from) break; for(const a of univOrder(UNIV.sched[i].L)) if(!out.includes(a)) out.push(a); }
+  return out;
+}
+// a coin outside SRC is priced through the default Binance spot route (TRX / ARB / WLD already have SRC entries from the
+// lists watch — membership, not an SRC entry, decides what is fetched)
+function univEnsureSrc(a){ if(SRC[a]) return; const m = UNIV.file && UNIV.file.symbols && UNIV.file.symbols[a]; const sym = (m && /^[A-Z0-9]+USDT$/.test(m)) ? m : a+'USDT'; SRC[a] = {binance: sym, bybitSpot: sym, cc: a}; }
+const univAgeDays = asof => Math.floor((Date.now() - Date.parse(asof+'T00:00:00Z'))/864e5);
+function univCheck(u, h){          // same idea as the SDCA feed check: present, current, plausible — else no Dynamic
+  if(!u) return 'universe.json could not be loaded' + (UNIV.loadErr ? ' (' + UNIV.loadErr + ')' : '');
+  if(!/^\d{4}-\d\d-\d\d$/.test(String(u.asof || ''))) return 'universe.json has no valid as-of date';
+  const age = univAgeDays(u.asof); if(!(age >= 0)) return 'universe.json is dated in the future (' + u.asof + ')';
+  if(age > UNIV_MAX_AGE) return 'universe.json is stale: as of ' + u.asof + ' (' + age + ' days old, limit ' + UNIV_MAX_AGE + ') — the GitHub universe job has not updated it';
+  const n = univCount(univLists(u)); if(n < UNIV_MIN) return 'universe.json has only ' + n + ' members (minimum ' + UNIV_MIN + ')';
+  if(!h || !Array.isArray(h.quarters) || !h.quarters.length) return 'universe_history.json could not be loaded (the backtest needs it to replay the universe point-in-time)';
+  if(!h.quarters.some(x => x.q < u.asof)) return 'universe_history.json has no quarter before ' + u.asof;
+  if(u.configHash && h.configHash && u.configHash !== h.configHash) return 'universe.json and universe_history.json were built with different settings';
+  return null;
+}
+const UNIV_TIMEOUT = 9000;   // ms — a stalled universe.json read never holds up the page
+async function univFetch(url){ const r = await Promise.race([fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache: 'no-store'}), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout ' + UNIV_TIMEOUT/1000 + 's')), UNIV_TIMEOUT))]); if(!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?')); return r.json(); }
+async function univLoad(force){
+  if(!force && UNIV.at && Date.now() - UNIV.at < 30*60e3) return;
+  UNIV.at = Date.now(); UNIV.loadErr = null;
+  const [u, h, rb] = await Promise.all([univFetch(UNIV_FILE).catch(e => { UNIV.loadErr = e.message; return null; }), univFetch(UNIV_HIST).catch(() => null), univFetch('universe_robustness.json').catch(() => null)]);
+  if(u) UNIV.file = u; if(h) UNIV.hist = h; if(rb) UNIV.rob = rb;      // a failed reload keeps the last good copy (its age is still checked)
+}
+function univResolve(){
+  const prev = UNIV.applied;
+  UNIV.err = UNIV.mode === 'Dynamic' ? univCheck(UNIV.file, UNIV.hist) : null;
+  if(UNIV.mode === 'Dynamic' && !UNIV.err){
+    UNIV.eff = 'Dynamic'; const asof = UNIV.file.asof;
+    UNIV.sched = univSchedOf(UNIV.file, UNIV.hist);
+    for(const e of UNIV.sched) for(const a of univOrder(e.L)) univEnsureSrc(a);
+    univPickLive(); univSetLists(UNIV.cur, true);
+    UNIV.applied = 'dyn|' + asof + '|' + JSON.stringify(UNIV.cur);
+    if(UNIV.applied !== prev || !(BT_GROUPS && BT_GROUPS.univ)) BT_GROUPS = {univ: true, prep: null, sched: null, cur: null};
+  } else {
+    UNIV.eff = 'Static'; UNIV.cur = null; UNIV.curEntry = null; UNIV.sched = null;
+    if(BT_GROUPS && BT_GROUPS.univ) BT_GROUPS = null;
+    if(prev !== 'static') univRestoreStatic();
+    UNIV.applied = 'static';
+  }
+  if(UNIV.applied !== prev){ btCtx = null; HOLD_PREV = null; UNIV.shadow = null; univCards(); try{ fillSettingsUI(); }catch(e){}
+    const lm = document.getElementById('rsps-cap-maj-l'), la = document.getElementById('rsps-cap-alt-l');   // cap labels name the coins in each tier
+    if(lm) lm.textContent = '(' + MAJORS.map(univDisp).join(', ') + ')'; if(la) la.textContent = '(' + MAIN_FIXED.filter(a => !MAJORS.includes(a)).map(univDisp).join(', ') + ')';
+    rlog('Universe → ' + (UNIV.eff === 'Dynamic' ? 'Dynamic (rule-based, as of ' + UNIV.file.asof + '): ' + ASSETS.length + ' coins' : 'Static lists'), 'k'); }
+}
+async function univEnsure(force){ try{ await univLoad(force); }catch(e){} univResolve(); univRenderAlert(); }
+function univCards(){
+  const fg = document.getElementById('rsps-fgrid'); if(!fg || typeof fg.appendChild !== 'function') return; fg.innerHTML = '';
+  for(const a of BT_UNIVERSE()){ const d = document.createElement('div'); d.className = 'rsps-fcard'; d.id = 'rsps-fc-' + a; d.innerHTML = '<div class="a">' + univDisp(a) + (ASSETS.includes(a) ? '' : ' <span style="font-weight:400">(history)</span>') + '</div><div class="s">waiting</div>'; fg.appendChild(d); }
+}
+async function univSetMode(m){
+  UNIV.mode = m === 'Dynamic' ? 'Dynamic' : 'Static'; try{ localStorage.setItem(UNIV_KEY, JSON.stringify({mode: UNIV.mode})); }catch(e){}
+  await univEnsure(true); univRender();
+  if(hasRun) await run();
+}
+const univWarnText = () => UNIV.mode === 'Dynamic' && UNIV.err ? 'Universe: Dynamic is selected but the STATIC lists are in force — ' + UNIV.err : null;
+function univRenderAlert(){
+  const el = document.getElementById('univ-alert'); if(!el) return; const w = univWarnText();
+  el.innerHTML = w ? '<div class="hp-banner" style="background:#b3261e;color:#fff;border:2px solid #7f1d1d;font-weight:700;padding:10px 14px;margin-bottom:12px">' + hldEsc(w) + '. The rankings below use the Static lists until a current universe.json is published (see the Universe card).</div>' : '';
+}
+// shadow comparison: today's target book under the Static lists and under the Dynamic universe, same prices / MTPI / settings
+function univComputeWith(L, prices, extra){
+  const keep = [MAJORS.slice(), MAIN_FIXED.slice(), MAIN_TAIL.slice(), HB_POOL.slice(), ASSETS.slice()], ms = LIVE_MS, mute = RLOG_MUTE;
+  const lk = {}; for(const a in (extra || {})){ lk[a] = a in LISTING ? LISTING[a] : undefined; if(!(a in LISTING)) LISTING[a] = extra[a].listing; }   // bar anchors of shadow-only coins, removed again below
+  UNIV.noSync = true; RLOG_MUTE = true; UNIV.pxOver = extra || null;
+  try{ univSetLists(L, true); const res = compute(prices); const m = getMTPILatest(); const g = gatedTargets(res, m ? m.signal : null);
+    return {res, g, missing: univOrder(L).filter(a => !prices[a])}; }
+  finally { [MAJORS, MAIN_FIXED, MAIN_TAIL, HB_POOL, ASSETS].forEach((arr, i) => { arr.length = 0; arr.push(...keep[i]); }); LIVE_MS = ms; RLOG_MUTE = mute; UNIV.noSync = false; UNIV.pxOver = null;
+    for(const a in lk) if(lk[a] === undefined) delete LISTING[a]; }
+}
+function univFileOk(){ return !!(UNIV.file && univCount(univLists(UNIV.file)) >= UNIV_MIN); }
+async function univShadow(){
+  if(UNIV.shadowBusy || !PRICES || !LAST_RES || !univFileOk()) { univRender(); return; }
+  UNIV.shadowBusy = true; const P = PRICES;
+  try{
+    const dynE = UNIV.hist && Array.isArray(UNIV.hist.quarters) ? univEntryAt(univSchedOf(UNIV.file, UNIV.hist), LAST_RES.lastDate) : null;
+    const dyn = dynE ? dynE.L : univLists(UNIV.file), stat = univStaticLists();
+    // M2: coins of the other universe go into a separate map, with local source entries — PRICES / SRC / LISTING untouched
+    const need = univOrder(dyn).concat(univOrder(stat)).filter((a, i, arr) => arr.indexOf(a) === i && !P[a]);
+    const srcOf = a => { if(SRC[a]) return SRC[a]; const m = UNIV.file.symbols && UNIV.file.symbols[a]; const sym = (m && /^[A-Z0-9]+USDT$/.test(m)) ? m : a+'USDT'; return {binance: sym, bybitSpot: sym, cc: a}; };
+    const SP = UNIV.shadowPx && UNIV.shadowPx.of === P ? UNIV.shadowPx : (UNIV.shadowPx = {of: P, px: {}});
+    const mute = RLOG_MUTE; RLOG_MUTE = true;
+    try{ const todo = need.filter(a => !SP.px[a]); for(let i=0;i<todo.length;i+=3){ const b = todo.slice(i, i+3); const rs = await Promise.allSettled(b.map(a => fetchAsset(a, {src: srcOf(a), noListing: true}))); rs.forEach((r, j) => { if(r.status === 'fulfilled' && r.value) SP.px[b[j]] = r.value; }); } }
+    finally { RLOG_MUTE = mute; }
+    if(PRICES !== P) return;
+    const merged = Object.assign({}, P, SP.px);
+    UNIV.shadow = {at: LAST_RES.lastDate, stat: univComputeWith(stat, merged, SP.px), dyn: univComputeWith(dyn, merged, SP.px), asof: UNIV.file.asof};
+  }catch(e){ UNIV.shadow = {err: e.message}; console.warn('universe shadow', e); }
+  finally { UNIV.shadowBusy = false; }
+  univRender();
+}
+function univAfterRun(){ univRenderAlert(); univRender(); setTimeout(() => { univShadow().catch(e => console.warn('universe shadow', e)); }, 50); }
+const univFmtV = x => !(x > 0) ? '—' : x >= 1e9 ? '$' + (x/1e9).toFixed(2) + 'B' : x >= 1e6 ? '$' + (x/1e6).toFixed(0) + 'M' : '$' + (x/1e3).toFixed(0) + 'k';
+const univFmtAge = d => !(d >= 0) ? '—' : d >= 365 ? (d/365).toFixed(1) + ' y' : d + ' d';
+function univRender(){
+  const sel = document.getElementById('univ-mode'); if(sel && document.activeElement !== sel) sel.value = UNIV.mode;
+  const st = document.getElementById('univ-status');
+  if(st) st.textContent = UNIV.eff === 'Dynamic' ? 'in force: Dynamic (as of ' + UNIV.file.asof + ')' : UNIV.mode === 'Dynamic' ? 'in force: STATIC (fallback)' : 'in force: Static lists';
+  const el = document.getElementById('univ-body'); if(!el) return;
+  const u = UNIV.file, P = x => (x*100).toFixed(1) + '%', E = hldEsc;
+  let h = '';
+  if(UNIV.mode === 'Dynamic' && UNIV.err) h += '<div class="hp-banner" style="background:#b3261e;color:#fff;border:2px solid #7f1d1d;font-weight:700;padding:10px 14px;margin:8px 0">Fallback to the Static lists: ' + E(UNIV.err) + '</div>';
+  h += '<div style="font-size:11.5px;color:var(--text2);line-height:1.55;margin:6px 0 10px">' + (UNIV.eff === 'Dynamic'
+      ? 'The RSPS ranks the coins below (Dynamic universe). Live rankings, caps, Today / Holdings and the backtest all use it; the backtest replays every past quarter as it was. A coin you hold that leaves the universe is shown as <b>not in system</b> and sold (SELL ALL) at the next rebalance.'
+      : 'The RSPS ranks the hand-picked Static lists (Majors ' + STATIC_LISTS.majors.join(', ') + '; Alts ' + univStaticLists().alts.join(', ') + '; High Beta ' + STATIC_LISTS.hb.map(univDisp).join(', ') + '). The rule-based universe below is shown for comparison only.') + '</div>';
+  if(!u){ h += '<div style="color:var(--text3);font-size:11px">' + (UNIV.loadErr ? 'universe.json not available (' + E(UNIV.loadErr) + ').' : 'Loading universe.json…') + '</div>'; el.innerHTML = h; return; }
+  const L = univLists(u), sset = new Set(STATIC_LISTS.assets), M = u.metrics || {}, R = u.ranks || {}, MR = u.majorsRank || {}, age = univAgeDays(u.asof);
+  h += '<div style="font-size:11px;color:var(--text3);margin-bottom:8px">Universe as of <b>' + E(u.asof) + '</b> (built from closes to ' + E(u.dataThrough || '—') + ', ' + age + ' days ago) · next reconstitution <b>' + E(u.nextReconstitution || '—') + '</b>' + (u.generated ? ' · file written ' + E(String(u.generated).slice(0, 16).replace('T', ' ')) + ' UTC' : '') + (u.seed ? ' · ' + E(u.seed) : '') + '</div>';
+  if(UNIV.eff === 'Dynamic' && UNIV.curEntry && UNIV.curEntry.q !== u.asof) h += '<div style="font-size:11.5px;color:var(--gold);margin-bottom:8px">The live ranking still uses the <b>' + E(UNIV.curEntry.q) + '</b> quarter for the close of ' + E(univPriceDate()) + '; the ' + E(u.asof) + ' universe below takes over from the close of ' + E(u.asof) + ' (same bar as the backtest).</div>';
+  { const cl = Array.isArray(u.configLog) ? u.configLog : [];   // L5: universe settings changes, dated
+    if(cl.length > 1){ const last = cl[cl.length-1], pr = cl[cl.length-2], a = last.config || {}, b = pr.config || {};
+      const ks = [...new Set(Object.keys(a).concat(Object.keys(b)))].filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+      h += '<div style="font-size:11.5px;color:var(--gold);margin-bottom:8px"><b>Universe settings changed on ' + E(last.date) + '</b> (#' + E(pr.configHash) + ' → #' + E(last.configHash) + (ks.length ? ': ' + E(ks.map(k => k + ' ' + JSON.stringify(b[k]) + ' → ' + JSON.stringify(a[k])).join(', ')) : '') + ')' + (cl.length > 2 ? ' · ' + (cl.length - 2) + ' earlier change(s): ' + E(cl.slice(1, -1).map(x => x.date).join(', ')) : '') + '. Past quarters are rebuilt with the new settings.</div>'; } }
+  const row = (tier, a) => { const m = M[a] || {}; const rk = tier === 'Majors' ? (MR[a] ? 'M' + MR[a] : '—') : (R[a] || '—');
+    return '<tr><td class="l">' + tier + '</td><td class="l"><b>' + univDisp(a) + '</b></td><td>' + rk + '</td><td>' + univFmtV(m.med90) + '</td><td>' + univFmtAge(m.age) + '</td><td>' + (m.vol90 > 0 ? Math.round(m.vol90*100) + '%' : '—') + '</td><td>' + (sset.has(a) ? 'yes' : '<span style="color:var(--gold)">new</span>') + '</td></tr>'; };
+  h += '<div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Tier</th><th class="l">Coin</th><th>Rank</th><th>90-day median volume</th><th>Age</th><th>90-day vol</th><th>In Static lists</th></tr></thead><tbody>'
+    + L.majors.map(a => row('Majors', a)).join('') + L.alts.map(a => row('Alts', a)).join('') + L.hb.map(a => row('High Beta', a)).join('') + '</tbody></table></div>';
+  const left = STATIC_LISTS.assets.filter(a => !univOrder(L).includes(a));
+  h += '<div style="font-size:11.5px;color:var(--text2);margin:8px 0;line-height:1.6"><b>Entered this quarter:</b> ' + ((u.entered || []).map(univName).map(univDisp).join(', ') || '—') + ' &nbsp;·&nbsp; <b>Exited:</b> ' + ((u.exited || []).map(univName).map(univDisp).join(', ') || '—')
+    + '<br><b>In the Static lists but not in the Dynamic universe:</b> ' + (left.map(univDisp).join(', ') || '—') + '</div>';
+  const ex = Object.entries(u.excluded || {});
+  h += '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:11.5px;color:var(--text2)">Exclusions among the 60 most traded coins (' + ex.length + ')</summary><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Coin</th><th class="l">Reason</th></tr></thead><tbody>'
+    + ex.map(([a, why]) => '<tr><td class="l">' + E(univDisp(univName(a))) + '</td><td class="l">' + E(why) + '</td></tr>').join('') + '</tbody></table></div></details>';
+  // shadow comparison
+  const S = UNIV.shadow;
+  h += '<div class="card-title" style="margin-top:14px">SHADOW COMPARISON — TODAY\'S TARGET BOOK, STATIC vs DYNAMIC</div>';
+  if(!S) h += '<div style="color:var(--text3);font-size:11px">' + (UNIV.shadowBusy ? 'Fetching the coins of the other universe…' : LAST_RES ? 'Computing…' : 'Run Fetch &amp; Compute to compare.') + '</div>';
+  else if(S.err) h += '<div style="color:var(--red);font-size:11px">Could not compute: ' + E(S.err) + '</div>';
+  else {
+    const t1 = S.stat.g.targets, t2 = S.dyn.g.targets; const coins = [...new Set(Object.keys(t1).concat(Object.keys(t2)))].filter(a => (t1[a] || 0) > 0.0005 || (t2[a] || 0) > 0.0005).sort((a, b) => Math.max(t2[b]||0, t1[b]||0) - Math.max(t2[a]||0, t1[a]||0));
+    const inv = t => Object.values(t).reduce((x, y) => x + y, 0), on = k => (UNIV.eff === k ? ' <span style="color:var(--green)">(in force)</span>' : '');
+    h += '<div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Coin</th><th>Static' + on('Static') + '</th><th>Dynamic' + on('Dynamic') + '</th></tr></thead><tbody>'
+      + coins.map(a => '<tr><td class="l">' + univDisp(a) + '</td><td>' + ((t1[a] || 0) > 0.0005 ? P(t1[a]) : '—') + '</td><td>' + ((t2[a] || 0) > 0.0005 ? P(t2[a]) : '—') + '</td></tr>').join('')
+      + '<tr><td class="l"><b>Invested</b></td><td><b>' + P(inv(t1)) + '</b></td><td><b>' + P(inv(t2)) + '</b></td></tr><tr><td class="l">Cash</td><td>' + P(Math.max(0, 1 - inv(t1))) + '</td><td>' + P(Math.max(0, 1 - inv(t2))) + '</td></tr>'
+      + '<tr><td class="l">High Beta slots</td><td>' + ((S.stat.res.hbSel || []).map(univDisp).join(', ') || '—') + '</td><td>' + ((S.dyn.res.hbSel || []).map(univDisp).join(', ') || '—') + '</td></tr></tbody></table></div>'
+      + '<div style="font-size:10.5px;color:var(--text3);margin-top:6px">Portfolio % after the MTPI exposure, same prices (close of ' + E(S.at) + '), MTPI and settings; only the coin lists differ.' + (S.stat.missing.length || S.dyn.missing.length ? ' No price data for: ' + E(S.stat.missing.concat(S.dyn.missing).filter((a, i, x) => x.indexOf(a) === i).map(univDisp).join(', ')) + '.' : '') + '</div>';
+  }
+  h += univRobHtml(u);
+  h += '<div style="font-size:10.5px;color:var(--text3);margin-top:10px;line-height:1.55">Rule: ' + E(u.rule || '') + (u.configHash || (u.configLog && u.configLog.length) ? ' (settings #' + E(u.configHash || u.configLog[u.configLog.length-1].configHash) + ')' : '') + '. Built daily on GitHub\'s servers by scripts/universe.mjs (writes universe.json / universe_history.json; changes only at each quarter start). The dashboard uses the Dynamic universe only while the file is at most ' + UNIV_MAX_AGE + ' days old and has at least ' + UNIV_MIN + ' members.</div>';
+  el.innerHTML = h;
+}
+// Robustness Factory results for the universe spec (universe_robustness.json, written from the research harness)
+function univRobHtml(u){
+  const R = UNIV.rob; if(!R || !Array.isArray(R.summary)) return '';
+  const E = hldEsc, f2 = x => x == null ? '—' : (+x).toFixed(2), pc = x => x == null ? '—' : (x*100).toFixed(0) + '%', pc1 = x => x == null ? '—' : (x*100).toFixed(1) + '%';
+  const col = {G: 'var(--green)', Y: 'var(--gold)', R: 'var(--red)'}, dot = m => '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:' + (col[m] || 'var(--text3)') + '"></span>';
+  const clsM = c => c === '1st' ? 'G' : c === '2nd' ? 'Y' : 'R', pf = b => b ? dot('G') + 'PASS' : dot('R') + '<b>FAIL</b>';
+  const fmtM = (k, x) => x == null ? '—' : k === 'mdd' || k === 'prof' ? pc1(x) : k === 'trades' ? Math.round(x) : f2(x);
+  let h = '<div class="card-title" style="margin-top:16px">ROBUSTNESS FACTORY — CURRENT UNIVERSE SPEC</div>';
+  const cfg = (u && u.config) || {}, diff = Object.keys(R.spec || {}).filter(k => k in cfg && JSON.stringify(cfg[k]) !== JSON.stringify(R.spec[k]));
+  h += '<div style="font-size:11px;color:var(--text3);margin-bottom:6px">Measured ' + E(R.date) + ' on spec #' + E(R.specHash) + ' · ' + E(R.source || '') + '</div>';
+  if(diff.length) h += '<div style="font-size:11.5px;color:var(--gold);margin-bottom:6px"><b>These results were measured on a different spec</b> (' + E(diff.map(k => k + ' ' + JSON.stringify(R.spec[k]) + ' vs ' + JSON.stringify(cfg[k])).join(', ')) + ').</div>';
+  h += '<div style="font-size:12.5px;font-weight:700;color:' + (/FAIL/.test(R.verdict) ? 'var(--red)' : 'var(--green)') + ';margin:6px 0">Verdict: ' + E(R.verdict) + '</div>';
+  h += '<div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Test</th><th>Score (C of V)</th><th>Class</th><th>Strict pass</th></tr></thead><tbody>'
+    + R.summary.map(x => '<tr><td class="l">' + E(x.test) + '</td><td>' + E(x.score) + '</td><td>' + dot(clsM(x.cls)) + E(x.cls) + '</td><td>' + pf(x.strictPass) + (x.note ? ' <span style="color:var(--text3)">(' + E(x.note) + ')</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+  const W = R.withoutTop; if(W){ const rows = Object.keys(W).filter(k => k !== 'coins');
+    h += '<div style="font-size:11.5px;color:var(--text2);margin:10px 0 4px"><b>Dependence on the top coins</b> (OOS)</div><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Run</th><th>Up / down capture vs BTC</th><th>Sharpe</th><th>Calmar</th><th>Days to recover max DD</th><th>Return / vol (ann.)</th><th>Max DD</th></tr></thead><tbody>'
+      + rows.map(k => { const m = W[k]; return '<tr><td class="l">' + E(k === 'all' ? 'All coins' : k) + '</td><td>' + pc(m.upCapture) + ' / ' + pc(m.downCapture) + '</td><td>' + f2(m.sharpe) + '</td><td>' + f2(m.calmar) + '</td><td>' + (m.recoverDays != null ? m.recoverDays : '—') + '</td><td>' + pc(m.cagr) + ' / ' + pc(m.vol) + '</td><td>' + pc1(m.maxDD) + '</td></tr>'; }).join('') + '</tbody></table></div>'; }
+  const D = R.deflatedSharpe; if(D) h += '<div style="font-size:11.5px;color:var(--text2);margin:6px 0">Deflated Sharpe ratio: <b>' + f2(D.dsr) + '</b> over ' + E(D.trials) + ' trials (' + f2(D.dsrWithAllHistory) + ' counting all ' + E(D.trialsWithAllHistory) + ' variants ever tried) · OOS Sharpe ' + f2(D.sharpeAnn) + ' vs ' + f2(D.sr0Ann) + ' expected from the best of the trials by luck.</div>';
+  const mat = (T, title) => { if(!T || !T.cols) return ''; const kOf = r => r.k === 'mdd' ? 'mdd' : /profitable/i.test(r.metric) ? 'prof' : /trades/i.test(r.metric) ? 'trades' : '';
+    return '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:11.5px;color:var(--text2)">' + E(title) + ' — avg C of V ' + pc1(T.avgCov) + '</summary><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Metric</th>' + T.cols.map(c => '<th>' + E(c) + '</th>').join('') + '<th>C of V</th></tr></thead><tbody>'
+      + T.rows.map(r => '<tr><td class="l">' + E(r.metric) + '</td>' + r.values.map((x, i) => '<td>' + dot(r.marks[i]) + fmtM(kOf(r), x) + '</td>').join('') + '<td>' + pc1(r.cov) + '</td></tr>').join('')
+      + (T.pass && T.pass.length ? '<tr><td class="l"><b>Result</b></td>' + T.pass.map(p => '<td>' + pf(p.pass) + ' <span style="color:var(--text3)">' + p.green + 'G/' + p.red + 'R</span></td>').join('') + '<td></td></tr>' : '') + '</tbody></table></div></details>'; };
+  h += mat(R.exchange, 'Exchange test (start ' + (R.exchange && R.exchange.start || '') + ', same strategy on other exchanges\' prices)') + mat(R.timeframe, 'Timeframe test (start dates)');
+  if(Array.isArray(R.stress)) h += '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:11.5px;color:var(--text2)">Stress test (backtest started earlier, one year at a time)</summary><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Start</th><th>Equity ×</th><th>BTC ×</th><th>Sharpe</th><th>Calmar</th><th>Max DD</th><th>Added year profitable</th></tr></thead><tbody>'
+    + R.stress.map(x => '<tr><td class="l">' + E(x.start) + '</td><td>' + f2(x.equityMultiple) + '</td><td>' + f2(x.btcMultiple) + '</td><td>' + f2(x.sharpe) + '</td><td>' + f2(x.calmar) + '</td><td>' + pc1(x.maxDD) + '</td><td>' + (x.addedYearProfitable == null ? '—' : x.addedYearProfitable ? dot('G') + 'yes' : dot('R') + 'no') + (x.wipeOut ? ' <b style="color:var(--red)">wipe-out</b>' : '') + '</td></tr>').join('') + '</tbody></table></div></details>';
+  if(Array.isArray(R.parameters)) h += '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:11.5px;color:var(--text2)">Parameter test — C of V per parameter</summary><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Parameter</th><th>C of V</th><th>Steps passing</th><th>Steps failing</th><th>Strict pass</th></tr></thead><tbody>'
+    + R.parameters.map(x => '<tr><td class="l">' + E(x.name) + '</td><td>' + dot(x.cov < 0.10 ? 'G' : x.cov < 0.20 ? 'Y' : 'R') + pc1(x.cov) + '</td><td>' + (x.passSteps != null ? x.passSteps + ' / ' + x.steps : '—') + '</td><td>' + x.failSteps + '</td><td>' + pf(x.pass) + '</td></tr>').join('') + '</tbody></table></div></details>';
+  h += '<div style="font-size:10.5px;color:var(--text3);margin-top:6px;line-height:1.55">Marks: ' + E(R.thresholds && R.thresholds.marks || '') + ' Classes: ' + E(R.thresholds && R.thresholds.cls || '') + '. ' + E(R.thresholds && R.thresholds.strict || '') + '. ' + E(R.note || '') + '</div>';
+  return h;
+}
+const UNIV_API = {srcHas: a => !!SRC[a], setMode: univSetMode, ensure: univEnsure, render: univRender, shadow: () => univShadow(), state: () => ({mode: UNIV.mode, eff: UNIV.eff, err: UNIV.err, asof: UNIV.file ? UNIV.file.asof : null, liveQ: UNIV.curEntry ? UNIV.curEntry.q : null, lists: UNIV.cur, sched: UNIV.sched, shadow: UNIV.shadow, btCoins: BT_UNIVERSE()})};
 
 const SRC = {
   BTC:   {binance:'BTCUSDT',   bybitSpot:'BTCUSDT',   bybitLinear:'BTCUSDT',   cc:'BTC'},
   ETH:   {binance:'ETHUSDT',   bybitSpot:'ETHUSDT',   bybitLinear:'ETHUSDT',   cc:'ETH'},
   SOL:   {binance:'SOLUSDT',   bybitSpot:'SOLUSDT',   bybitLinear:'SOLUSDT',   cc:'SOL'},
   SUI:   {binance:'SUIUSDT',   bybitSpot:'SUIUSDT',   bybitLinear:'SUIUSDT',   cc:'SUI'},
-  HYPE:  {binance:null,        bybitSpot:'HYPEUSDT',  bybitLinear:'HYPEUSDT',  cc:'HYPE', preferLinear:true, splice:true},   // audit R5: Bybit SPOT where it exists, perp only before spot started (perp Dec-2024, spot Jul-2025)
+  HYPE:  {binance:null,        bybitSpot:'HYPEUSDT',  bybitLinear:'HYPEUSDT',  cc:'HYPE', preferLinear:true, splice:true, hl:'@107', binanceLate:'HYPEUSDT', binanceMinDays:90},   // Dynamic universe only: fallbacks Hyperliquid spot (@107, full history), then Binance spot once it has 90 days   // audit R5: Bybit SPOT where it exists, perp only before spot started (perp Dec-2024, spot Jul-2025)
   BNB:   {binance:'BNBUSDT',   bybitSpot:'BNBUSDT',   bybitLinear:'BNBUSDT',   cc:'BNB'},
   LINK:  {binance:'LINKUSDT',  bybitSpot:'LINKUSDT',  bybitLinear:'LINKUSDT',  cc:'LINK'},
   ZEC:   {binance:'ZECUSDT',   bybitSpot:'ZECUSDT',   bybitLinear:'ZECUSDT',   cc:'ZEC'},
@@ -6542,6 +6776,22 @@ async function fetchBybit(category, symbol){
   return res;
 }
 
+// Hyperliquid spot daily candles (public POST API; coin '@107' = HYPE/USDC spot). Volume is in coins, like Binance's.
+async function fetchHyperliquid(coin){
+  const end = Date.now(), start = end - (CFG.histDays + 2)*864e5;
+  const data = await Promise.race([
+    fetch('https://api.hyperliquid.xyz/info', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({type:'candleSnapshot', req:{coin, interval:'1d', startTime:start, endTime:end}})})
+      .then(async r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout 20s')), 20000))]);
+  if(!Array.isArray(data)) throw new Error('non-array response');
+  const seen = new Set();
+  const rows = data.map(c => ({date: new Date(+c.t).toISOString().slice(0,10), close: +c.c, high: +c.h, low: +c.l, vol: +c.v || 0}))
+    .filter(d => d.close > 0 && !seen.has(d.date) && seen.add(d.date)).sort((a,b) => a.date.localeCompare(b.date));
+  if(rows.length < 60) throw new Error('only '+rows.length+' candles');
+  rows.listing = rows[0].date;
+  return rows;
+}
+
 async function fetchCC(fsym){
   const url = 'https://min-api.cryptocompare.com/data/v2/histoday?fsym='+fsym+'&tsym=USD&limit='+Math.min(2000, CFG.histDays);
   const data = await rFetch(url);
@@ -6579,8 +6829,12 @@ function spliceSpotPerp(spot, perp){
   const pre = perp.filter(d => d.date < s0).map(d => Object.assign({}, d, {close: d.close*k, high: d.high*k, low: d.low*k, perp: true}));
   const out = pre.concat(spot); out.listing = perp.listing || (pre.length ? pre[0].date : spot.listing); out.perpUntil = s0; return out;
 }
-async function fetchAsset(asset){
-  const s = SRC[asset];
+async function fetchAsset(asset, opt){   // opt (shadow comparison): {src, noListing} — a local source entry, no global LISTING write
+  const s0 = (opt && opt.src) || SRC[asset];
+  // L3: Dynamic universe — every coin is priced from Binance spot only (the venue the universe is built on), so a coin's
+  // series ends on its last Binance close and the backtest never holds it after a Binance delisting; HYPE keeps its
+  // documented route (Bybit spot + perp, Hyperliquid spot, Binance once it has 90 days)
+  const s = (UNIV.eff === 'Dynamic' && asset !== 'HYPE' && !(opt && opt.src)) ? {binance: s0.binance || asset+'USDT'} : s0;
   const chain = [];
   if(s.splice && s.bybitSpot && s.bybitLinear) chain.push(['Bybit spot + perp before spot', async () => { const sp = await fetchBybit('spot', s.bybitSpot); let li = null; try{ li = await fetchBybit('linear', s.bybitLinear); }catch(e){}
     const out = spliceSpotPerp(sp, li); if(out.perpUntil && out.length && out[0].date < out.perpUntil) await attachFunding(out, s.bybitLinear, out[0].date, out.perpUntil); return out; }]);
@@ -6588,6 +6842,9 @@ async function fetchAsset(asset){
     chain.push(['Binance Vision', ()=>fetchBinance('data-api.binance.vision', s.binance)]);
     chain.push(['Binance',        ()=>fetchBinance('api.binance.com',         s.binance)]);
   }
+  const dynRoutes = UNIV.eff === 'Dynamic';   // M2: the Static universe keeps its original source chain exactly
+  if(s.hl && dynRoutes) chain.push(['Hyperliquid spot', () => fetchHyperliquid(s.hl)]);
+  if(s.binanceLate && dynRoutes) chain.push(['Binance Vision ('+(s.binanceMinDays||90)+'+ days)', async () => { const d = await fetchBinance('data-api.binance.vision', s.binanceLate); if(d.length < (s.binanceMinDays||90)) throw new Error('only '+d.length+' days on Binance (< '+(s.binanceMinDays||90)+')'); return d; }]);
   const linear = async () => { const d = await fetchBybit('linear', s.bybitLinear); d.forEach(x => { x.perp = true; }); d.perpUntil = '9999-12-31'; await attachFunding(d, s.bybitLinear, d[0].date, '9999-12-31'); return d; };   // audit R5: perp prices + funding
   if(s.preferLinear && s.bybitLinear) chain.push(['Bybit linear', linear]);
   if(s.bybitSpot)   chain.push(['Bybit spot',   ()=>fetchBybit('spot',   s.bybitSpot)]);
@@ -6604,7 +6861,7 @@ async function fetchAsset(asset){
       if(CFG.confirmedOnly){ const td = todayUTC(); d = d.filter(x => x.date < td); }   // drop the in-progress daily candle
       if(d.length < 60) throw new Error('only '+d.length+' confirmed candles');
       Object.assign(d, keep); d.listing = listing;
-      LISTING[asset] = listing;
+      if(!(opt && opt.noListing)) LISTING[asset] = listing;
       const last = d[d.length-1];
       const perpTxt = s.perpOnly ? ' · PERP ONLY — not spot tradable' : d.perpUntil && d.length && d[0].date < d.perpUntil ? ' · perp before '+(d.perpUntil > '9000' ? 'today' : d.perpUntil) : '';
       fcard(asset,'ok', name+' · '+d.length+'d · $'+fmtPrice(last.close)+' ('+last.date+')'+perpTxt+(d.fundingSrc ? ' · funding: '+d.fundingSrc : ''));
@@ -6669,8 +6926,8 @@ function rAnnVol(closes){
    the final (in-progress) bar closes at the latest value — exactly how TV
    renders a 2D-5D chart with a partial last bar. */
 // pair anchor day: TradingView builds multi-day bars from the start of the symbol's history
-function pairAnchor(A, B, fallbackDay){
-  if(CFG.barAnchor !== 'Listing') return fallbackDay;
+function pairAnchor(A, B, fallbackDay, mode){
+  if((mode || CFG.barAnchor) !== 'Listing') return fallbackDay;
   const a = LISTING[A] ? dayNum(LISTING[A]) : fallbackDay, b = LISTING[B] ? dayNum(LISTING[B]) : fallbackDay;
   return Math.max(a, b);
 }
@@ -6835,6 +7092,7 @@ function msEffective(lastDate){
 }
 const msText = () => CFG.msRegime ? (LIVE_MS != null ? LIVE_MS : CFG.msRegime.lo)+' (now; '+CFG.msRegime.hi+' while the MTPI is ≥ '+CFG.msRegime.at+', '+CFG.msRegime.lo+' while it is below)' : String(CFG.minScore);
 function compute(prices, detailLog){
+  if(BT_GROUPS && BT_GROUPS.univ) univSyncLive(prices.BTC && prices.BTC.length ? prices.BTC[prices.BTC.length-1].date : null);   // Dynamic universe: the list in force on this price date (a backtest may have replayed older quarters)
   const live = ASSETS.filter(a => prices[a]);
   if(live.length < 2) throw new Error('only '+live.length+' asset(s) have price data — cannot rank');
 
@@ -7195,7 +7453,7 @@ function render(res){
   if(res.excluded.length)
     setBanner('err', 'Loaded '+(ASSETS.length-res.excluded.length)+'/'+ASSETS.length+' assets (main ranking: '+res.rows.length+' slots). No price data for: '+res.excluded.join(', ')+' — see feed status above for the exact source errors.');
   else
-    setBanner('ok', 'All '+ASSETS.length+' assets loaded (10 core + PAXG + '+HB_POOL.length+' High Beta). High Beta slots: '+(res.hbSel||[]).join(', ')+'. Rankings computed on live data at '+new Date().toLocaleString()+'.');
+    setBanner('ok', 'All '+ASSETS.length+' assets loaded ('+MAIN_FIXED.length+' core + '+(MAIN_TAIL.length ? MAIN_TAIL.join(' + ')+' + ' : '')+HB_POOL.length+' High Beta'+(UNIV.eff === 'Dynamic' ? ', Dynamic universe as of '+UNIV.file.asof : '')+'). High Beta slots: '+(res.hbSel||[]).join(', ')+'. Rankings computed on live data at '+new Date().toLocaleString()+'.');
 }
 
 /* ══════════ PORTFOLIO VOLATILITY ══════════ */
@@ -7534,6 +7792,8 @@ async function run(){
   document.getElementById('rsps-status').textContent = 'fetching\u2026';
   document.getElementById('rsps-banner').className='rsps-banner';
   rlog('\u2014 Run started (protocol: '+location.protocol+') \u2014');
+  if(UNIV.mode === 'Dynamic') await univEnsure();   // the Dynamic universe (universe.json) decides what is fetched
+  else univEnsure().catch(() => {});                // Static: the file is read in the background (Universe card / shadow only)
 
   const prices = {};
   const FETCH = BT_UNIVERSE();   // audit R1: + history coins (backtest only)
@@ -7569,6 +7829,7 @@ async function run(){
     rlog('ENGINE ERROR: '+e.message,'e');
     document.getElementById('rsps-status').textContent = 'failed \u2014 see log';
   }
+  try{ univAfterRun(); }catch(e){ console.warn('universe panel', e); }   // Universe card + shadow comparison
   btn.disabled = false;
 }
 
@@ -7674,60 +7935,67 @@ function btPrepare(prices, mtpiRows){
    RSI is causal, so the value at aggregated position k equals the live
    engine's reading for a series ending on that bar — same math, no lookahead. */
 function btPrecompute(prep){
+  // pair entries are built on first use (btPair) with the settings in force now — the same numbers as building every pair
+  // up front, but a large (Dynamic) universe only pays for the pairs its tournaments actually compare
   const live = BT_UNIVERSE().filter(a=>prep.px[a]);
-  const T = prep.axis.length;
-  const LUT = {};   // LUT[pair][tf] = {s, warm, states:[{prev, aG, aL, ema}], seedG, seedL arrays}
-  for(let i=0;i<live.length;i++){
-    for(let j=i+1;j<live.length;j++){
-      const A=live[i], B=live[j];
-      const s = Math.max(prep.firstIdx[A], prep.firstIdx[B]);
-      const key = A+'/'+B;
-      LUT[key] = {s, tf:{}};
-      const anchor = pairAnchor(A, B, prep.dayNo[s]);
-      for(let n=1;n<=5;n++){
-        // anchored completed bars: first close at s0 = first t >= s with (day - anchor) mod n == n-1, then every n days
-        let s0 = s; while(s0 < T && ((((prep.dayNo[s0]-anchor) % n) + n) % n) !== n-1) s0++;
-        const closes=[];
-        const SA = (prep.pxSig||prep.px)[A], SB = (prep.pxSig||prep.px)[B]; for(let t=s0; t<T; t+=n) closes.push(SA[t]/SB[t]);
-        if(closes.length < CFG.rsiLen + CFG.sigLen + 2){ LUT[key].tf[n]=null; continue; }
-        // incremental Wilder RSI(rsiLen) + EMA(sigLen), storing state after every completed bar
-        const L = CFG.rsiLen, k2 = 2/(CFG.sigLen+1);
-        const states = new Array(closes.length).fill(null);
-        let sumG=0, sumL=0, aG=null, aL=null, ema=null;
-        for(let k=1;k<closes.length;k++){
-          const d = closes[k]-closes[k-1], g = Math.max(d,0), l = Math.max(-d,0);
-          if(k <= L){
-            sumG+=g; sumL+=l;
-            if(k === L){ aG=sumG/L; aL=sumL/L; }
-          } else {
-            aG = aG + (g-aG)/L; aL = aL + (l-aL)/L;
-          }
-          if(aG!==null){
-            const rsi = aL===0 ? 100 : 100 - 100/(1+aG/aL);
-            ema = (ema===null) ? rsi : rsi*k2 + ema*(1-k2);
-            states[k] = {prev: closes[k], aG, aL, ema};
-          }
-        }
-        LUT[key].tf[n] = {closes, states, s0};
+  const pos = {}; live.forEach((a,i) => { pos[a] = i; });
+  return {LUT: {}, live, pos, prep, rsiLen: CFG.rsiLen, sigLen: CFG.sigLen, barAnchor: CFG.barAnchor};
+}
+// LUT[pair].tf[n] = {s0, n, P, G, L, E}: Wilder RSI state after every completed anchored bar (prev ratio, avg gain, avg
+// loss, EMA of RSI; E = NaN before the RSI is warm), typed arrays to keep memory small
+function btPairBuild(pc, A, B){
+  const prep = pc.prep, T = prep.axis.length;
+  const s = Math.max(prep.firstIdx[A], prep.firstIdx[B]);
+  const e = {s, tf:{}};
+  const anchor = pairAnchor(A, B, prep.dayNo[s], pc.barAnchor);
+  for(let n=1;n<=5;n++){
+    // anchored completed bars: first close at s0 = first t >= s with (day - anchor) mod n == n-1, then every n days
+    let s0 = s; while(s0 < T && ((((prep.dayNo[s0]-anchor) % n) + n) % n) !== n-1) s0++;
+    const closes=[];
+    const SA = (prep.pxSig||prep.px)[A], SB = (prep.pxSig||prep.px)[B]; for(let t=s0; t<T; t+=n) closes.push(SA[t]/SB[t]);
+    if(closes.length < pc.rsiLen + pc.sigLen + 2){ e.tf[n]=null; continue; }
+    // incremental Wilder RSI(rsiLen) + EMA(sigLen), storing state after every completed bar
+    const L = pc.rsiLen, k2 = 2/(pc.sigLen+1), m = closes.length;
+    const Pv = new Float64Array(m), Gv = new Float64Array(m), Lv = new Float64Array(m), Ev = new Float64Array(m).fill(NaN);
+    let sumG=0, sumL=0, aG=null, aL=null, ema=null;
+    for(let k=1;k<m;k++){
+      const d = closes[k]-closes[k-1], g = Math.max(d,0), l = Math.max(-d,0);
+      if(k <= L){
+        sumG+=g; sumL+=l;
+        if(k === L){ aG=sumG/L; aL=sumL/L; }
+      } else {
+        aG = aG + (g-aG)/L; aL = aL + (l-aL)/L;
+      }
+      if(aG!==null){
+        const rsi = aL===0 ? 100 : 100 - 100/(1+aG/aL);
+        ema = (ema===null) ? rsi : rsi*k2 + ema*(1-k2);
+        Pv[k] = closes[k]; Gv[k] = aG; Lv[k] = aL; Ev[k] = ema;
       }
     }
+    e.tf[n] = {s0, n: m, P: Pv, G: Gv, L: Lv, E: Ev};
   }
-  return {LUT, live, prep};
+  return e;
+}
+// the pair entry in canonical (universe) order, built on first use; inv = the caller asked for the reverse ratio
+function btPair(pc, A, B){
+  const i = pc.pos[A], j = pc.pos[B]; if(i === undefined || j === undefined || i === j) return null;
+  const inv = i > j, key = inv ? B+'/'+A : A+'/'+B;
+  const P = pc.LUT[key] || (pc.LUT[key] = inv ? btPairBuild(pc, B, A) : btPairBuild(pc, A, B));
+  return {P, key, inv};
 }
 
 /* EMA(RSI) of the A/B ratio at master index t on timeframe tf — TV semantics:
    completed anchored bars, plus the in-progress partial bar closing at t. */
 function btLineAt(pc, A, B, tf, t){
-  let key = A+'/'+B, inv = false;
-  if(!pc.LUT[key]){ key = B+'/'+A; inv = true; }
-  const P = pc.LUT[key];
+  const pr = btPair(pc, A, B); if(!pr) return null;
+  const P = pr.P, key = pr.key, inv = pr.inv;
   if(!P || !P.tf[tf]) return null;
   const bucket = P.tf[tf], s0 = bucket.s0;
   if(t < s0) return null;
   const kDone = Math.floor((t - s0)/tf);
   const rem = (t - s0) % tf;
-  const st = bucket.states[kDone];
-  if(!st) return null;
+  if(kDone >= bucket.n || bucket.E[kDone] !== bucket.E[kDone]) return null;    // no completed, warmed-up bar yet
+  const st = {prev: bucket.P[kDone], aG: bucket.G[kDone], aL: bucket.L[kDone], ema: bucket.E[kDone]};
   let v;
   if(rem === 0){
     v = st.ema;                                    // t closes a completed bar
@@ -7749,8 +8017,8 @@ function btLineAt(pc, A, B, tf, t){
    Same two-stage logic as the live engine: High Beta tournament → top 2 → main tournament. */
 function btScoresAt(t, prep, pc, cache){
   if(BT_RAND) return btRandScoresAt(t, prep, pc);     // study (audit L2): random-selection test
+  if(BT_GROUPS) robDynApply(BT_GROUPS, prep, t);      // study / Dynamic universe: membership that changes over time (before the cache, so MAJORS — the caps — always match t)
   if(cache && cache[t]) return cache[t];
-  if(BT_GROUPS) robDynApply(BT_GROUPS, prep, t);      // study: Alts / High Beta membership that changes over time
   const tfs=[1,2,3,4,5];
   const eligFn = (a, tf) => Math.floor((t - prep.firstIdx[a])/tf) + 1 >= CFG.minBars;
   const lineFn = (A, B, tf) => btLineAt(pc, A, B, tf, t);
@@ -8040,6 +8308,7 @@ function btRun(prep, pc, opts){
     { let eqv = cash; const v = {}; for(const a in units){ v[a] = units[a]*(prep.px[a][t]!==null?prep.px[a][t]:0); eqv += v[a]; } for(const a in v) if(v[a]/eqv > maxW) maxW = v[a]/eqv; }
     if(detail){ let pe = cash; for(const a in units) pe += mark(a); prevEquity = pe; }
   }
+  if(BT_GROUPS && BT_GROUPS.univ) univSyncLive(univPriceDate());   // Dynamic universe: today's lists back in force after the replay
   return {eq, eqM, eqH, eqLo, eqHi, eqMLo, eqMHi, eqHLo, eqHHi,
           feesPaid, mFees, turnoverSum, trades, trendTrades, hist, rmEvents, maxW, fundingPaid, gapExits,
           exposure: expDays.reduce((a,b)=>a+b,0)/expDays.length,
@@ -9124,7 +9393,8 @@ function btRenderCharts(res, m){
 let HOLD_PREV = null;          // {lastDate, targets, cash} at the previous confirmed close
 var RLOG_MUTE = false;
 function holdTrendCfg(){ try{ return (window.TM && window.TM.cfg) ? window.TM.cfg() : {}; }catch(e){ return {}; } }
-function holdSeries(a){ const arr = PRICES && PRICES[a]; if(!arr || !arr.length) return null; return {dates: arr.map(d=>d.date), close: arr.map(d=>d.close)}; }
+function holdSeries(a){ const arr = (UNIV.pxOver && UNIV.pxOver[a]) || (PRICES && PRICES[a]);   // pxOver: shadow-only coins during the Universe shadow comparison
+  if(!arr || !arr.length) return null; return {dates: arr.map(d=>d.date), close: arr.map(d=>d.close)}; }
 function holdTrend(a, back){
   const s = holdSeries(a); if(!s || !window.TrendMath) return null;
   const c = holdTrendCfg(); let d = s.dates, x = s.close; if(back){ d = d.slice(0, -back); x = x.slice(0, -back); } if(x.length < 60) return null;
@@ -9150,7 +9420,7 @@ function holdComputePrev(res){
   const pp = {};
   for(const a in PRICES){ const arr = PRICES[a]; pp[a] = arr.length && arr[arr.length-1].date === res.lastDate ? arr.slice(0, -1) : arr; }
   RLOG_MUTE = true; let pres = null;
-  try{ pres = compute(pp); }catch(e){ pres = null; } finally { RLOG_MUTE = false; }
+  try{ pres = compute(pp); }catch(e){ pres = null; } finally { RLOG_MUTE = false; if(BT_GROUPS && BT_GROUPS.univ) univSyncLive(res.lastDate); }
   if(!pres) return;
   const rows = mtpiRowsSync() || []; let prow = null;
   for(let i=rows.length-1;i>=0;i--){ if(rows[i].date < res.lastDate){ prow = rows[i]; break; } }
@@ -9162,7 +9432,7 @@ function holdComputePrev(res){
   const inv = Object.values(t).reduce((x,y)=>x+y,0);
   HOLD_PREV = {lastDate: res.lastDate, prevDate: pres.lastDate, targets: t, cash: Math.max(0, 1-inv), key: JSON.stringify([CFG.capMajors, CFG.capAlts, CFG.capHB, CFG.cashMode, CFG.manualCash, CFG.exposureMode])};
 }
-const HOLD_GRP = a => ['BTC','ETH','SOL','PAXG'].includes(a) ? {l:'Majors', c:'#2a78d6'} : HB_POOL.includes(a) ? {l:'High Beta', c:'#9085e9'} : {l:'Alts', c:'#c98500'};
+const HOLD_GRP = a => MAJORS.includes(a) ? {l:'Majors', c:'#2a78d6'} : HB_POOL.includes(a) ? {l:'High Beta', c:'#9085e9'} : {l:'Alts', c:'#c98500'};
 function renderHoldings(){
   const box = document.getElementById('hd-table'); if(!box) return;
   const res = LAST_RES; const m = getMTPILatest(); const sig = m ? m.signal : null;
@@ -9610,11 +9880,12 @@ function robTrials(add){ let n = ROB_TRIALS_BASE; try{ n = Math.max(ROB_TRIALS_B
 // group structure: cfg._alts / cfg._hb / cfg._slots move coins between the Alts list and the High Beta pool (Majors stay BTC, ETH, SOL, PAXG)
 function robSetGroups(alts, hb, slots){ MAIN_FIXED.length = 0; MAIN_FIXED.push(...['BTC','ETH','SOL'].filter(a => !alts.includes(a)), ...alts); HB_POOL.length = 0; HB_POOL.push(...hb); if(slots != null) HB_SLOTS = slots; }
 function robApply(cfg){ cfg = cfg || {}; const save = {}, plain = {}; for(const k of Object.keys(cfg)) if(k[0] !== '_'){ plain[k] = cfg[k]; save[k] = CFG[k] === undefined ? undefined : JSON.parse(JSON.stringify(CFG[k])); }
-  const g0 = {m: MAIN_FIXED.slice(), h: HB_POOL.slice(), s: HB_SLOTS};
+  if(BT_GROUPS && BT_GROUPS.univ) univSyncLive(univPriceDate());
+  const g0 = {m: MAIN_FIXED.slice(), h: HB_POOL.slice(), s: HB_SLOTS, mj: MAJORS.slice(), tl: MAIN_TAIL.slice()};
   if(cfg._alts || cfg._hb || cfg._slots != null) robSetGroups(cfg._alts || MAIN_FIXED.slice(3), cfg._hb || HB_POOL.slice(), cfg._slots);
-  const bg0 = BT_GROUPS; if(cfg._dyn) BT_GROUPS = {spec: cfg._dyn};
+  const bg0 = BT_GROUPS; if(cfg._dyn) BT_GROUPS = {spec: cfg._dyn}; else if(BT_GROUPS && BT_GROUPS.univ && (cfg._alts || cfg._hb)) BT_GROUPS = null;   // a study with its own fixed lists replaces the Dynamic universe for its runs
   Object.assign(CFG, JSON.parse(JSON.stringify(plain)));
-  return () => { for(const k in save){ if(save[k] === undefined) delete CFG[k]; else CFG[k] = save[k]; } MAIN_FIXED.length = 0; MAIN_FIXED.push(...g0.m); HB_POOL.length = 0; HB_POOL.push(...g0.h); HB_SLOTS = g0.s; BT_GROUPS = bg0; }; }
+  return () => { for(const k in save){ if(save[k] === undefined) delete CFG[k]; else CFG[k] = save[k]; } MAIN_FIXED.length = 0; MAIN_FIXED.push(...g0.m); HB_POOL.length = 0; HB_POOL.push(...g0.h); HB_SLOTS = g0.s; MAJORS.length = 0; MAJORS.push(...g0.mj); MAIN_TAIL.length = 0; MAIN_TAIL.push(...g0.tl); BT_GROUPS = bg0; }; }
 function robWorld(px, rows){ return {prep: btPrepare(px, rows || mtpiRowsSync()), pcs:{}, caches:{}}; }
 // audit M2: the noise test also moves every MTPI sign flip 1–2 days earlier or later (random, seeded), so a rule that only
 // works on the exact flip dates of the recorded log fails it. Rows between the old and new flip day take the neighbouring state.
@@ -9963,6 +10234,7 @@ function robDynSchedule(spec, prep){
   return sched;
 }
 function robDynApply(G, prep, t){
+  if(G.univ) return univDynApply(G, prep, t);           // Dynamic universe: replay universe_history.json
   if(G.prep !== prep){ G.prep = prep; G.sched = robDynSchedule(G.spec, prep); G.i = -1; }
   let k = -1; for(let i=0;i<G.sched.length;i++){ if(G.sched[i].r <= t) k = i; else break; }
   if(k < 0) return; const g = G.sched[k];
@@ -10659,7 +10931,7 @@ function hldSdcaPart(){
 // why a held asset has no target
 function hldExitReason(a){
   const res = LAST_RES; if(!res) return '—';
-  if(!ASSETS.includes(a)) return 'Not in the RSPS universe';
+  if(!ASSETS.includes(a)) return UNIV.eff === 'Dynamic' ? 'Not in the RSPS universe — '+((UNIV.curEntry && UNIV.curEntry.exited || []).map(univName).includes(a) ? 'left the Dynamic universe at the '+UNIV.curEntry.q+' reconstitution' : 'not in the Dynamic universe ('+(UNIV.curEntry ? UNIV.curEntry.q : UNIV.file.asof)+')')+'; sold at the next rebalance' : 'Not in the RSPS universe';
   const row = res.rows.find(r => r.asset === a);
   if(HB_POOL.includes(a) && !(res.hbSel||[]).includes(a)){
     const hb = (res.hbRows||[]).slice().sort((x,y)=>(y.K-x.K)); const rk = hb.findIndex(r => r.asset === a) + 1;
@@ -10684,6 +10956,14 @@ function hldExclude(a){
   if(!confirm('Exclude '+(a === 'ZROL' ? 'ZRO' : a)+' from today\'s ranking ('+d+' close)? The RSPS is recomputed without it, so the allocation differs from the full system. This resets at the next UTC close.')) return;
   s.excl = {date: d, coins: [...new Set(cur.concat([a]))], at: new Date().toISOString()}; hldSave(); hldEnsureExcl(); hldRenderAll();
 }
+// H2: Dynamic selected but the Static lists are in force (fallback) → trading is blocked unless you accept the Static
+// lists for today's close (per day, like a coin exclusion; resets at the next UTC close)
+function hldUnivAccepted(){ const s = hldLoad(); return !!(s.univAccept && s.univAccept === hldLatestClose()); }
+function hldAcceptStatic(){
+  const d = hldLatestClose();
+  if(!confirm('Trade on the STATIC lists for today (' + d + ' close)? Dynamic is selected but not available: ' + (UNIV.err || '') + '. The targets differ from the Dynamic universe. This resets at the next UTC close.')) return;
+  const s = hldLoad(); s.univAccept = d; hldSave(); hldRenderAll();
+}
 // LAST_RES without the acknowledged coins (recomputed once per exclusion set); a lapsed exclusion recomputes the full universe
 function hldEnsureExcl(){
   if(!LAST_RES || !PRICES) return;
@@ -10695,6 +10975,7 @@ function hldEnsureExcl(){
 // non-blocking warnings shown next to the instructions (acknowledged exclusions, manual prices without a live source)
 function hldWarnings(book){
   const out = [], ex = hldExcluded();
+  { const uw = univWarnText(); if(uw) out.push(uw); }
   if(ex.length) out.push('Excluded today by you: '+ex.map(a => a === 'ZROL' ? 'ZRO' : a).join(', ')+' — the RSPS ranking is computed without '+(ex.length > 1 ? 'them' : 'it')+' and differs from the full system (resets at the next UTC close)');
   if(book) for(const x of book.pos) if(x.pr && x.pr.warn) out.push(x.a+': '+x.pr.warn);
   return out;
@@ -10708,6 +10989,10 @@ function hldMaybeRerun(){
 }
 function hldBlockers(book){
   const out = [], latest = hldLatestClose(), P = PRICES || {}, ex = hldExcluded(); out.coins = [];
+  if(UNIV.mode === 'Dynamic' && UNIV.eff !== 'Dynamic' && !hldUnivAccepted()){ out.push('Universe: Dynamic is selected but the STATIC lists are in force — ' + (UNIV.err || 'universe not loaded')); out.univ = true; }   // H2
+  // H1: Dynamic universe — the prices have reached the next reconstitution but its universe.json is not published yet
+  if(UNIV.eff === 'Dynamic' && LAST_RES && LAST_RES.lastDate && UNIV.file.nextReconstitution && LAST_RES.lastDate >= UNIV.file.nextReconstitution)
+    out.push('Universe for '+UNIV.file.nextReconstitution+' not published yet — universe.json is still the '+UNIV.file.asof+' quarter, and the close of '+LAST_RES.lastDate+' already belongs to the new quarter (the GitHub universe job has not run or failed)');
   {
     const missing = ASSETS.filter(a => (!P[a] || !P[a].length) && !ex.includes(a));
     if(missing.length){ out.push('No price data for '+missing.join(', ')+' — the RSPS ranking would silently leave '+(missing.length > 1 ? 'them' : 'it')+' out'); out.coins.push(...missing); }
@@ -10731,6 +11016,7 @@ function hldBlockers(book){
 function hldBlockBanner(bl){
   return '<div class="hp-banner" style="background:#b3261e;color:#fff;border:2px solid #7f1d1d;font-weight:700;font-size:1.05em;padding:12px 14px">DO NOT TRADE — trade instructions are blocked because the inputs are not current:<ul style="margin:6px 0 0 18px;font-weight:500">'
     + bl.map(b => '<li>'+hldEsc(b)+'</li>').join('') + '</ul>'
+    + (bl.univ ? '<div style="margin-top:8px;font-weight:500"><button class="rsps-btn ghost hl-sm" style="background:#fff;color:#7f1d1d" onclick="RSPS.hld.acceptStatic()">Use the Static lists today — I accept the targets differ from the Dynamic universe</button></div>' : '')
     + ((bl.coins && bl.coins.length) ? '<div style="margin-top:8px;font-weight:500">If a coin is genuinely unavailable today: '+bl.coins.map(a => '<button class="rsps-btn ghost hl-sm" style="background:#fff;color:#7f1d1d" onclick="RSPS.hld.exclude(\''+a+'\')">Exclude '+(a === 'ZROL' ? 'ZRO' : a)+' today — I accept the ranking differs</button>').join(' ')+'</div>' : '')
     + '</div>';
 }
@@ -11761,7 +12047,7 @@ function hldRenderToday(){
   root.innerHTML = html;
 }
 function hldShow(){ hldBind(); hldRenderAll(); if(!HLD.tried || Date.now() - HLD.tried > 60000) hldRefreshPrices(); }
-const HLD_API = {exclude: hldExclude, excluded: hldExcluded, warnings: hldWarnings, markDone: hldMarkRebalanced, blockers: hldBlockers, summary: hldSummary, renderToday: hldRenderToday, render: hldShow, refresh: hldRefreshPrices, book: hldBook, targets: hldTargets, today: ()=>{ const b = hldBook(), t = hldTargets(); return t ? hldToday(b, t) : null; }, state: hldLoad, _set: o => { HLD.s = Object.assign(hldDefault(), o); hldSave(); hldRenderAll(); }};
+const HLD_API = {exclude: hldExclude, excluded: hldExcluded, acceptStatic: hldAcceptStatic, staticAccepted: hldUnivAccepted, warnings: hldWarnings, markDone: hldMarkRebalanced, blockers: hldBlockers, summary: hldSummary, renderToday: hldRenderToday, render: hldShow, refresh: hldRefreshPrices, book: hldBook, targets: hldTargets, today: ()=>{ const b = hldBook(), t = hldTargets(); return t ? hldToday(b, t) : null; }, state: hldLoad, _set: o => { HLD.s = Object.assign(hldDefault(), o); hldSave(); hldRenderAll(); }};
 { const _rs2 = renderSignals; renderSignals = function(r){ _rs2(r); try{ hldRenderAll(); }catch(e){ console.warn(e); } }; }
 
 /* ── "How an asset earns an allocation": live rule summary built from the current settings ── */
@@ -11789,7 +12075,7 @@ function hldRenderRules(){
 { const _rs3 = renderSignals; renderSignals = function(r){ _rs3(r); try{ hldRenderRules(); }catch(e){ console.warn('rules', e); } }; }
 // audit fixes: helpers exposed for the node tests in tests/ (no UI use)
 window.RSPS_AUDIT = {ownerMetrics, omCapture, omMonthly, omAgg, omRecText, rfNow, lab: () => LAB, labStarts, labTrendRun, labRebalStudy, labExposureStudy, labProfileStudy, labHalves, labHealthCheck, robM, robMAvg, robSched, robOM, robBase, robBook, robMetR, robRets, robCBB, robDMse, robWalkForward, robWFRender, robTrials, robRng, robShiftMtpi, robWithHist, settingsHash, trendFlagOn, pickHB, liq90, GAP_FILL_MAX, spliceSpotPerp, fetchFunding, statsCfgOf, curStatsCfg, statsDiff, PROFILE_STATS_META, BT_UNIVERSE, deflatedSharpe, statPhi, statPhiInv, statMoments, statBootSharpe, statRandomSelection, statRunDSR, statRunBoot};
-return {lists: LISTS_API, rob: {dynSched: robDynSchedule, abs: robAbs, longAt: robLongAt, metR: robMetR, rets: robRets, absRender: robAbsRender, suite: robSuite, book: robBook, scan: robScan, base: robBase, curCfg: robCurCfg, render: robRender}, hld: HLD_API, invalidate, applyProfile, run, autorun, copyDiag, toggleLog, exportCSV, backtest: btRunUI, sweep: btSweepUI, quickTest: btQuickUI, detail: detailUI, tradePlan: tradePlanUI, renderPerf, CFG,
+return {lists: LISTS_API, univ: UNIV_API, rob: {dynSched: robDynSchedule, abs: robAbs, longAt: robLongAt, metR: robMetR, rets: robRets, absRender: robAbsRender, suite: robSuite, book: robBook, scan: robScan, base: robBase, curCfg: robCurCfg, render: robRender}, hld: HLD_API, invalidate, applyProfile, run, autorun, copyDiag, toggleLog, exportCSV, backtest: btRunUI, sweep: btSweepUI, quickTest: btQuickUI, detail: detailUI, tradePlan: tradePlanUI, renderPerf, CFG,
         applySettings: applySettingsUI, resetSettings: resetSettingsUI, pvChange, refreshRegime, setCashMode, setManualCash, setBaseCaps: ()=>setBaseCaps(), applyPreset: applyPresetUI,
         _internals:{btTrendStates, btEnsureCtx, getPrices: ()=>PRICES, LISTING, btRealism, tsStats, tsDrawdowns, compute, allocWeights, portfolioVol, mtpiRowsSync, sleeveOf, gatedTargets, btPrepare, btPrecompute, btLineAt, btAllocAt, btScoresAt, btWeights, btRun, btMetrics, btMtpiOnlyRecorded, perfMonthly, perfRolling}};
 })();

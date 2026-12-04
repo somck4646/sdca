@@ -49,8 +49,12 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add sdca_data.json sdca_data.js history.jsonl
             git commit -m "SDCA data update"
-            git pull --rebase
-            git push
+            # another job (e.g. the RSPS universe job) may have pushed to main meanwhile: rebase and retry
+            for i in 1 2 3 4 5; do
+              git pull --rebase && git push && exit 0
+              echo "push failed (attempt $i), retrying"; sleep $((i * 10))
+            done
+            exit 1
           else
             echo "nothing new"
           fi

@@ -1,0 +1,54 @@
+name: RSPS universe (quarterly, rule-based)
+
+# Builds the dynamic RSPS asset-selection universe (scripts/universe.mjs) on GitHub's servers from free Binance spot
+# data (data-api.binance.vision, incl. delisted pairs) and Hyperliquid (HYPE). Runs daily; the universe only changes at
+# each quarter start (1 Jan / Apr / Jul / Oct), so most runs find nothing to do. universe.json / universe_history.json are
+# committed to main only when their content changed. If the data looks incomplete or the universe would shrink below 15
+# members, the job fails (GitHub emails you) and the previous files stay — the dashboard then keeps the last good list,
+# and falls back to the static lists by itself once the file is more than 100 days old.
+
+on:
+  schedule:
+    - cron: '37 0 * * *'   # 00:37 UTC daily (just after the daily close)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Rebuild even if this quarter is already built'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: universe
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build universe
+        env:
+          FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}
+        run: node scripts/universe.mjs
+      - name: Save if changed
+        run: |
+          if [ -n "$(git status --porcelain -- universe.json universe_history.json)" ]; then
+            git config user.name "universe-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add universe.json universe_history.json
+            git commit -m "RSPS universe update"
+            for i in 1 2 3 4 5; do
+              git pull --rebase && git push && exit 0
+              echo "push failed (attempt $i), retrying"; sleep $((i * 10))
+            done
+            exit 1
+          else
+            echo "nothing new"
+          fi
