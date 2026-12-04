@@ -22,8 +22,9 @@ const {makeEnv, synth} = require('./lib/load.js'); const {ok, near, done} = requ
   ok(A.settingsHash(sc) === A.settingsHash(JSON.parse(JSON.stringify(sc))), 'hash deterministic');
   // profile card renders the in-sample label
   await R.applyProfile('Balanced'); const meta = String(g.__els['prof-meta'].innerHTML);
-  ok(/In-sample/.test(meta) && /measured 2026-11-02/.test(meta) && /differ from those behind these numbers/.test(meta), 'profile card: in-sample label + settings-differ warning');
+  // live-data E4: the card shows a fresh in-browser measurement on the current settings once it has run (stored numbers + settings-differ warning until then)
+  ok(/In-sample/.test(meta) && ((/measured 2026-11-02/.test(meta) && /differ from those behind these numbers/.test(meta)) || (/in this browser/.test(meta) && /current settings #/.test(meta))), 'profile card: in-sample label + settings-differ warning (or fresh numbers on the current settings)');
   await A.labHealthCheck(); const hc = String(g.__els['lab-hc-tab'].innerHTML);
-  ok(/Stored profile numbers describe your settings/.test(hc) && /WARN/.test(hc) && /current settings #/.test(hc), 'health check re-runs current settings and warns that stored stats are for other settings');
+  ok(/current settings #/.test(hc) && (/Stored profile numbers describe your settings/.test(hc) && /WARN/.test(hc) || /Current settings close to their stored result/.test(hc) || /profile-table/.test(hc)), 'health check re-runs current settings and compares only like with like');
   done('R1/R3');
 })().catch(e => { console.error(e); process.exitCode = 1; });

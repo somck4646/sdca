@@ -16,7 +16,7 @@ module.exports=function boot(opts){
   const cut=(base,k)=>STALE[base]?k.slice(0,k.length-STALE[base]):k;
   const log=[];const J=(o,ok=true,st=200)=>({ok,status:st,json:async()=>o,text:async()=>JSON.stringify(o)});
   const fetch=async(input)=>{const url=typeof input==='string'?input:input.url;log.push(url);
-    if(!/^https?:/.test(url)){const f=path.join(path.dirname(HTML),url.split('?')[0]);if(fs.existsSync(f)&&!/data\.json$/.test(url)){const t=fs.readFileSync(f,'utf8');return {ok:true,status:200,json:async()=>JSON.parse(t),text:async()=>t};}return J({},false,404);}
+    if(!/^https?:/.test(url)){const nm=url.split('?')[0];if(opts.files&&nm in opts.files){const o=opts.files[nm];if(o==null)return J({},false,404);const t=typeof o==='string'?o:JSON.stringify(o);return {ok:true,status:200,json:async()=>JSON.parse(t),text:async()=>t};}const f=path.join(path.dirname(HTML),nm);if(fs.existsSync(f)&&!/data\.json$/.test(url)){const t=fs.readFileSync(f,'utf8');return {ok:true,status:200,json:async()=>JSON.parse(t),text:async()=>t};}return J({},false,404);}
     const u=new URL(url);const q=u.searchParams;const sym=q.get('symbol')||'';const base=sym.replace(/USDT$/,'');
     if(/binance/.test(u.hostname)){
       if(u.pathname.endsWith('/ticker/price')){if(q.has('symbols')){return J(JSON.parse(q.get('symbols')).map(s=>({symbol:s,price:String(ser(s).at(-1)[1])})));}return J({symbol:sym,price:String(ser(sym).at(-1)[1])});}
@@ -32,7 +32,8 @@ module.exports=function boot(opts){
       if(SKIP.has(base)||SKIP.has(base+'|'+q.get('category')))return J({retCode:10001,retMsg:'bad'});
       const k=cut(base,ser(sym)).concat(opts.inProgress?[[today*DAY,ser(sym).at(-1)[1]]]:[]);const end=q.has('end')?+q.get('end'):Infinity;const lim=+(q.get('limit')||200);
       return J({retCode:0,result:{list:k.filter(c=>c[0]<=end).slice(-lim).reverse().map(c=>[String(c[0]),String(c[1]),String(c[1]*1.02),String(c[1]*0.98),String(c[1]),'1000','100000'])}});}
-    if(/er-api/.test(u.hostname))return J({rates:{AUD:1.52},time_last_update_utc:'x'});
+    if(/er-api/.test(u.hostname))return opts.noFx?J({},false,500):J({rates:{AUD:1.52},time_last_update_utc:'x'});
+    if(/frankfurter/.test(u.hostname))return opts.noFx?J({},false,500):J({rates:{AUD:1.53},date:'2026-12-04'});
     return J({},false,404);};
   // DOM
   const els={};
@@ -48,7 +49,7 @@ module.exports=function boot(opts){
   const store=Object.assign({},opts.store||{});
   const timers=[];let tid=0;
   const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>0):k==='then'?undefined:any(),apply:()=>any(),set:()=>true});
-  const g={__vt:0,console:opts.verbose?console:{log(){},warn(){},error:(...a)=>g.__errs.push(a.map(String).join(' ')),info(){}},__errs:[],Math,Date:FDate,JSON,Promise,Map,Set,WeakMap,Array,Object,Number,String,Boolean,Symbol,RegExp,Intl,Int8Array,Uint8Array,Int32Array,Uint32Array,Float32Array,Float64Array,ArrayBuffer,DataView,isFinite,isNaN,parseFloat,parseInt,Error,TypeError,RangeError,Infinity,NaN,URL,URLSearchParams,encodeURIComponent,decodeURIComponent,
+  const g={__vt:0,console:opts.verbose?console:{log(){},warn:(...a)=>g.__warns.push(a.map(x=>x&&x.stack?x.stack.split('\n').slice(0,2).join(' | '):String(x)).join(' ')),error:(...a)=>g.__errs.push(a.map(String).join(' ')),info(){}},__errs:[],__warns:[],Math,Date:FDate,JSON,Promise,Map,Set,WeakMap,Array,Object,Number,String,Boolean,Symbol,RegExp,Intl,Int8Array,Uint8Array,Int32Array,Uint32Array,Float32Array,Float64Array,ArrayBuffer,DataView,isFinite,isNaN,parseFloat,parseInt,Error,TypeError,RangeError,Infinity,NaN,URL,URLSearchParams,encodeURIComponent,decodeURIComponent,
     setTimeout:(f,ms)=>{const id=++tid;timers.push({f,at:g.__vt+(ms||0),id});return id;},clearTimeout:(id)=>{const i=timers.findIndex(x=>x.id===id);if(i>=0)timers.splice(i,1);},setInterval:()=>0,clearInterval(){},requestAnimationFrame:f=>timers.push({f,at:g.__vt}),performance:{now:()=>RealDate.now()},
     document:{getElementById:byId,querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>mk(),createTextNode:()=>mk(),readyState:'complete',addEventListener(){},body:mk('body'),head:mk('head'),documentElement:mk('html'),hidden:false,activeElement:null},
     localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}},sessionStorage:{getItem:()=>null,setItem(){}},
