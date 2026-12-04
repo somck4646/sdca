@@ -10912,6 +10912,14 @@ function hldExclude(a){
   if(!confirm('Exclude '+(a === 'ZROL' ? 'ZRO' : a)+' from today\'s ranking ('+d+' close)? The RSPS is recomputed without it, so the allocation differs from the full system. This resets at the next UTC close.')) return;
   s.excl = {date: d, coins: [...new Set(cur.concat([a]))], at: new Date().toISOString()}; hldSave(); hldEnsureExcl(); hldRenderAll();
 }
+// H2: Dynamic selected but the Static lists are in force (fallback) → trading is blocked unless you accept the Static
+// lists for today's close (per day, like a coin exclusion; resets at the next UTC close)
+function hldUnivAccepted(){ const s = hldLoad(); return !!(s.univAccept && s.univAccept === hldLatestClose()); }
+function hldAcceptStatic(){
+  const d = hldLatestClose();
+  if(!confirm('Trade on the STATIC lists for today (' + d + ' close)? Dynamic is selected but not available: ' + (UNIV.err || '') + '. The targets differ from the Dynamic universe. This resets at the next UTC close.')) return;
+  const s = hldLoad(); s.univAccept = d; hldSave(); hldRenderAll();
+}
 // LAST_RES without the acknowledged coins (recomputed once per exclusion set); a lapsed exclusion recomputes the full universe
 function hldEnsureExcl(){
   if(!LAST_RES || !PRICES) return;
@@ -10937,6 +10945,7 @@ function hldMaybeRerun(){
 }
 function hldBlockers(book){
   const out = [], latest = hldLatestClose(), P = PRICES || {}, ex = hldExcluded(); out.coins = [];
+  if(UNIV.mode === 'Dynamic' && UNIV.eff !== 'Dynamic' && !hldUnivAccepted()){ out.push('Universe: Dynamic is selected but the STATIC lists are in force — ' + (UNIV.err || 'universe not loaded')); out.univ = true; }   // H2
   // H1: Dynamic universe — the prices have reached the next reconstitution but its universe.json is not published yet
   if(UNIV.eff === 'Dynamic' && LAST_RES && LAST_RES.lastDate && UNIV.file.nextReconstitution && LAST_RES.lastDate >= UNIV.file.nextReconstitution)
     out.push('Universe for '+UNIV.file.nextReconstitution+' not published yet — universe.json is still the '+UNIV.file.asof+' quarter, and the close of '+LAST_RES.lastDate+' already belongs to the new quarter (the GitHub universe job has not run or failed)');
@@ -10963,6 +10972,7 @@ function hldBlockers(book){
 function hldBlockBanner(bl){
   return '<div class="hp-banner" style="background:#b3261e;color:#fff;border:2px solid #7f1d1d;font-weight:700;font-size:1.05em;padding:12px 14px">DO NOT TRADE — trade instructions are blocked because the inputs are not current:<ul style="margin:6px 0 0 18px;font-weight:500">'
     + bl.map(b => '<li>'+hldEsc(b)+'</li>').join('') + '</ul>'
+    + (bl.univ ? '<div style="margin-top:8px;font-weight:500"><button class="rsps-btn ghost hl-sm" style="background:#fff;color:#7f1d1d" onclick="RSPS.hld.acceptStatic()">Use the Static lists today — I accept the targets differ from the Dynamic universe</button></div>' : '')
     + ((bl.coins && bl.coins.length) ? '<div style="margin-top:8px;font-weight:500">If a coin is genuinely unavailable today: '+bl.coins.map(a => '<button class="rsps-btn ghost hl-sm" style="background:#fff;color:#7f1d1d" onclick="RSPS.hld.exclude(\''+a+'\')">Exclude '+(a === 'ZROL' ? 'ZRO' : a)+' today — I accept the ranking differs</button>').join(' ')+'</div>' : '')
     + '</div>';
 }
@@ -11993,7 +12003,7 @@ function hldRenderToday(){
   root.innerHTML = html;
 }
 function hldShow(){ hldBind(); hldRenderAll(); if(!HLD.tried || Date.now() - HLD.tried > 60000) hldRefreshPrices(); }
-const HLD_API = {exclude: hldExclude, excluded: hldExcluded, warnings: hldWarnings, markDone: hldMarkRebalanced, blockers: hldBlockers, summary: hldSummary, renderToday: hldRenderToday, render: hldShow, refresh: hldRefreshPrices, book: hldBook, targets: hldTargets, today: ()=>{ const b = hldBook(), t = hldTargets(); return t ? hldToday(b, t) : null; }, state: hldLoad, _set: o => { HLD.s = Object.assign(hldDefault(), o); hldSave(); hldRenderAll(); }};
+const HLD_API = {exclude: hldExclude, excluded: hldExcluded, acceptStatic: hldAcceptStatic, staticAccepted: hldUnivAccepted, warnings: hldWarnings, markDone: hldMarkRebalanced, blockers: hldBlockers, summary: hldSummary, renderToday: hldRenderToday, render: hldShow, refresh: hldRefreshPrices, book: hldBook, targets: hldTargets, today: ()=>{ const b = hldBook(), t = hldTargets(); return t ? hldToday(b, t) : null; }, state: hldLoad, _set: o => { HLD.s = Object.assign(hldDefault(), o); hldSave(); hldRenderAll(); }};
 { const _rs2 = renderSignals; renderSignals = function(r){ _rs2(r); try{ hldRenderAll(); }catch(e){ console.warn(e); } }; }
 
 /* ── "How an asset earns an allocation": live rule summary built from the current settings ── */
