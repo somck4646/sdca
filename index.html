@@ -6487,7 +6487,8 @@ function univCheck(u, h){          // same idea as the SDCA feed check: present,
   if(u.configHash && h.configHash && u.configHash !== h.configHash) return 'universe.json and universe_history.json were built with different settings';
   return null;
 }
-async function univFetch(url){ const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache: 'no-store'}); if(!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?')); return r.json(); }
+const UNIV_TIMEOUT = 9000;   // ms — a stalled universe.json read never holds up the page
+async function univFetch(url){ const r = await Promise.race([fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache: 'no-store'}), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout ' + UNIV_TIMEOUT/1000 + 's')), UNIV_TIMEOUT))]); if(!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?')); return r.json(); }
 async function univLoad(force){
   if(!force && UNIV.at && Date.now() - UNIV.at < 30*60e3) return;
   UNIV.at = Date.now(); UNIV.loadErr = null;
@@ -6531,12 +6532,14 @@ function univRenderAlert(){
   el.innerHTML = w ? '<div class="hp-banner" style="background:#b3261e;color:#fff;border:2px solid #7f1d1d;font-weight:700;padding:10px 14px;margin-bottom:12px">' + hldEsc(w) + '. The rankings below use the Static lists until a current universe.json is published (see the Universe card).</div>' : '';
 }
 // shadow comparison: today's target book under the Static lists and under the Dynamic universe, same prices / MTPI / settings
-function univComputeWith(L){
+function univComputeWith(L, prices, extra){
   const keep = [MAJORS.slice(), MAIN_FIXED.slice(), MAIN_TAIL.slice(), HB_POOL.slice(), ASSETS.slice()], ms = LIVE_MS, mute = RLOG_MUTE;
-  UNIV.noSync = true; RLOG_MUTE = true;
-  try{ univSetLists(L, true); const res = compute(PRICES); const m = getMTPILatest(); const g = gatedTargets(res, m ? m.signal : null);
-    return {res, g, missing: univOrder(L).filter(a => !PRICES[a])}; }
-  finally { [MAJORS, MAIN_FIXED, MAIN_TAIL, HB_POOL, ASSETS].forEach((arr, i) => { arr.length = 0; arr.push(...keep[i]); }); LIVE_MS = ms; RLOG_MUTE = mute; UNIV.noSync = false; }
+  const lk = {}; for(const a in (extra || {})){ lk[a] = a in LISTING ? LISTING[a] : undefined; if(!(a in LISTING)) LISTING[a] = extra[a].listing; }   // bar anchors of shadow-only coins, removed again below
+  UNIV.noSync = true; RLOG_MUTE = true; UNIV.pxOver = extra || null;
+  try{ univSetLists(L, true); const res = compute(prices); const m = getMTPILatest(); const g = gatedTargets(res, m ? m.signal : null);
+    return {res, g, missing: univOrder(L).filter(a => !prices[a])}; }
+  finally { [MAJORS, MAIN_FIXED, MAIN_TAIL, HB_POOL, ASSETS].forEach((arr, i) => { arr.length = 0; arr.push(...keep[i]); }); LIVE_MS = ms; RLOG_MUTE = mute; UNIV.noSync = false; UNIV.pxOver = null;
+    for(const a in lk) if(lk[a] === undefined) delete LISTING[a]; }
 }
 function univFileOk(){ return !!(UNIV.file && univCount(univLists(UNIV.file)) >= UNIV_MIN); }
 async function univShadow(){
@@ -6545,13 +6548,16 @@ async function univShadow(){
   try{
     const dynE = UNIV.hist && Array.isArray(UNIV.hist.quarters) ? univEntryAt(univSchedOf(UNIV.file, UNIV.hist), LAST_RES.lastDate) : null;
     const dyn = dynE ? dynE.L : univLists(UNIV.file), stat = univStaticLists();
+    // M2: coins of the other universe go into a separate map, with local source entries — PRICES / SRC / LISTING untouched
     const need = univOrder(dyn).concat(univOrder(stat)).filter((a, i, arr) => arr.indexOf(a) === i && !P[a]);
-    for(const a of need) univEnsureSrc(a);
+    const srcOf = a => { if(SRC[a]) return SRC[a]; const m = UNIV.file.symbols && UNIV.file.symbols[a]; const sym = (m && /^[A-Z0-9]+USDT$/.test(m)) ? m : a+'USDT'; return {binance: sym, bybitSpot: sym, cc: a}; };
+    const SP = UNIV.shadowPx && UNIV.shadowPx.of === P ? UNIV.shadowPx : (UNIV.shadowPx = {of: P, px: {}});
     const mute = RLOG_MUTE; RLOG_MUTE = true;
-    try{ for(let i=0;i<need.length;i+=3){ const b = need.slice(i, i+3); const rs = await Promise.allSettled(b.map(a => fetchAsset(a))); rs.forEach((r, j) => { if(r.status === 'fulfilled' && r.value && PRICES === P) P[b[j]] = r.value; }); } }
+    try{ const todo = need.filter(a => !SP.px[a]); for(let i=0;i<todo.length;i+=3){ const b = todo.slice(i, i+3); const rs = await Promise.allSettled(b.map(a => fetchAsset(a, {src: srcOf(a), noListing: true}))); rs.forEach((r, j) => { if(r.status === 'fulfilled' && r.value) SP.px[b[j]] = r.value; }); } }
     finally { RLOG_MUTE = mute; }
     if(PRICES !== P) return;
-    UNIV.shadow = {at: LAST_RES.lastDate, stat: univComputeWith(stat), dyn: univComputeWith(dyn), asof: UNIV.file.asof};
+    const merged = Object.assign({}, P, SP.px);
+    UNIV.shadow = {at: LAST_RES.lastDate, stat: univComputeWith(stat, merged, SP.px), dyn: univComputeWith(dyn, merged, SP.px), asof: UNIV.file.asof};
   }catch(e){ UNIV.shadow = {err: e.message}; console.warn('universe shadow', e); }
   finally { UNIV.shadowBusy = false; }
   univRender();
@@ -6605,14 +6611,14 @@ function univRender(){
   h += '<div style="font-size:10.5px;color:var(--text3);margin-top:10px;line-height:1.55">Rule: ' + E(u.rule || '') + (u.configHash || (u.configLog && u.configLog.length) ? ' (settings #' + E(u.configHash || u.configLog[u.configLog.length-1].configHash) + ')' : '') + '. Built daily on GitHub\'s servers by scripts/universe.mjs (writes universe.json / universe_history.json; changes only at each quarter start). The dashboard uses the Dynamic universe only while the file is at most ' + UNIV_MAX_AGE + ' days old and has at least ' + UNIV_MIN + ' members.</div>';
   el.innerHTML = h;
 }
-const UNIV_API = {setMode: univSetMode, ensure: univEnsure, render: univRender, shadow: () => univShadow(), state: () => ({mode: UNIV.mode, eff: UNIV.eff, err: UNIV.err, asof: UNIV.file ? UNIV.file.asof : null, liveQ: UNIV.curEntry ? UNIV.curEntry.q : null, lists: UNIV.cur, sched: UNIV.sched, shadow: UNIV.shadow, btCoins: BT_UNIVERSE()})};
+const UNIV_API = {srcHas: a => !!SRC[a], setMode: univSetMode, ensure: univEnsure, render: univRender, shadow: () => univShadow(), state: () => ({mode: UNIV.mode, eff: UNIV.eff, err: UNIV.err, asof: UNIV.file ? UNIV.file.asof : null, liveQ: UNIV.curEntry ? UNIV.curEntry.q : null, lists: UNIV.cur, sched: UNIV.sched, shadow: UNIV.shadow, btCoins: BT_UNIVERSE()})};
 
 const SRC = {
   BTC:   {binance:'BTCUSDT',   bybitSpot:'BTCUSDT',   bybitLinear:'BTCUSDT',   cc:'BTC'},
   ETH:   {binance:'ETHUSDT',   bybitSpot:'ETHUSDT',   bybitLinear:'ETHUSDT',   cc:'ETH'},
   SOL:   {binance:'SOLUSDT',   bybitSpot:'SOLUSDT',   bybitLinear:'SOLUSDT',   cc:'SOL'},
   SUI:   {binance:'SUIUSDT',   bybitSpot:'SUIUSDT',   bybitLinear:'SUIUSDT',   cc:'SUI'},
-  HYPE:  {binance:null,        bybitSpot:'HYPEUSDT',  bybitLinear:'HYPEUSDT',  cc:'HYPE', preferLinear:true, splice:true, hl:'@107', binanceLate:'HYPEUSDT', binanceMinDays:90},   // fallbacks: Hyperliquid spot (@107, full history), then Binance spot once it has 90 days   // audit R5: Bybit SPOT where it exists, perp only before spot started (perp Dec-2024, spot Jul-2025)
+  HYPE:  {binance:null,        bybitSpot:'HYPEUSDT',  bybitLinear:'HYPEUSDT',  cc:'HYPE', preferLinear:true, splice:true, hl:'@107', binanceLate:'HYPEUSDT', binanceMinDays:90},   // Dynamic universe only: fallbacks Hyperliquid spot (@107, full history), then Binance spot once it has 90 days   // audit R5: Bybit SPOT where it exists, perp only before spot started (perp Dec-2024, spot Jul-2025)
   BNB:   {binance:'BNBUSDT',   bybitSpot:'BNBUSDT',   bybitLinear:'BNBUSDT',   cc:'BNB'},
   LINK:  {binance:'LINKUSDT',  bybitSpot:'LINKUSDT',  bybitLinear:'LINKUSDT',  cc:'LINK'},
   ZEC:   {binance:'ZECUSDT',   bybitSpot:'ZECUSDT',   bybitLinear:'ZECUSDT',   cc:'ZEC'},
@@ -6792,8 +6798,8 @@ function spliceSpotPerp(spot, perp){
   const pre = perp.filter(d => d.date < s0).map(d => Object.assign({}, d, {close: d.close*k, high: d.high*k, low: d.low*k, perp: true}));
   const out = pre.concat(spot); out.listing = perp.listing || (pre.length ? pre[0].date : spot.listing); out.perpUntil = s0; return out;
 }
-async function fetchAsset(asset){
-  const s = SRC[asset];
+async function fetchAsset(asset, opt){   // opt (shadow comparison): {src, noListing} — a local source entry, no global LISTING write
+  const s = (opt && opt.src) || SRC[asset];
   const chain = [];
   if(s.splice && s.bybitSpot && s.bybitLinear) chain.push(['Bybit spot + perp before spot', async () => { const sp = await fetchBybit('spot', s.bybitSpot); let li = null; try{ li = await fetchBybit('linear', s.bybitLinear); }catch(e){}
     const out = spliceSpotPerp(sp, li); if(out.perpUntil && out.length && out[0].date < out.perpUntil) await attachFunding(out, s.bybitLinear, out[0].date, out.perpUntil); return out; }]);
@@ -6801,8 +6807,9 @@ async function fetchAsset(asset){
     chain.push(['Binance Vision', ()=>fetchBinance('data-api.binance.vision', s.binance)]);
     chain.push(['Binance',        ()=>fetchBinance('api.binance.com',         s.binance)]);
   }
-  if(s.hl) chain.push(['Hyperliquid spot', () => fetchHyperliquid(s.hl)]);
-  if(s.binanceLate) chain.push(['Binance Vision ('+(s.binanceMinDays||90)+'+ days)', async () => { const d = await fetchBinance('data-api.binance.vision', s.binanceLate); if(d.length < (s.binanceMinDays||90)) throw new Error('only '+d.length+' days on Binance (< '+(s.binanceMinDays||90)+')'); return d; }]);
+  const dynRoutes = UNIV.eff === 'Dynamic';   // M2: the Static universe keeps its original source chain exactly
+  if(s.hl && dynRoutes) chain.push(['Hyperliquid spot', () => fetchHyperliquid(s.hl)]);
+  if(s.binanceLate && dynRoutes) chain.push(['Binance Vision ('+(s.binanceMinDays||90)+'+ days)', async () => { const d = await fetchBinance('data-api.binance.vision', s.binanceLate); if(d.length < (s.binanceMinDays||90)) throw new Error('only '+d.length+' days on Binance (< '+(s.binanceMinDays||90)+')'); return d; }]);
   const linear = async () => { const d = await fetchBybit('linear', s.bybitLinear); d.forEach(x => { x.perp = true; }); d.perpUntil = '9999-12-31'; await attachFunding(d, s.bybitLinear, d[0].date, '9999-12-31'); return d; };   // audit R5: perp prices + funding
   if(s.preferLinear && s.bybitLinear) chain.push(['Bybit linear', linear]);
   if(s.bybitSpot)   chain.push(['Bybit spot',   ()=>fetchBybit('spot',   s.bybitSpot)]);
@@ -6819,7 +6826,7 @@ async function fetchAsset(asset){
       if(CFG.confirmedOnly){ const td = todayUTC(); d = d.filter(x => x.date < td); }   // drop the in-progress daily candle
       if(d.length < 60) throw new Error('only '+d.length+' confirmed candles');
       Object.assign(d, keep); d.listing = listing;
-      LISTING[asset] = listing;
+      if(!(opt && opt.noListing)) LISTING[asset] = listing;
       const last = d[d.length-1];
       const perpTxt = s.perpOnly ? ' · PERP ONLY — not spot tradable' : d.perpUntil && d.length && d[0].date < d.perpUntil ? ' · perp before '+(d.perpUntil > '9000' ? 'today' : d.perpUntil) : '';
       fcard(asset,'ok', name+' · '+d.length+'d · $'+fmtPrice(last.close)+' ('+last.date+')'+perpTxt+(d.fundingSrc ? ' · funding: '+d.fundingSrc : ''));
@@ -7750,7 +7757,8 @@ async function run(){
   document.getElementById('rsps-status').textContent = 'fetching\u2026';
   document.getElementById('rsps-banner').className='rsps-banner';
   rlog('\u2014 Run started (protocol: '+location.protocol+') \u2014');
-  await univEnsure();             // Static lists or the Dynamic universe (universe.json) — decides what is fetched
+  if(UNIV.mode === 'Dynamic') await univEnsure();   // the Dynamic universe (universe.json) decides what is fetched
+  else univEnsure().catch(() => {});                // Static: the file is read in the background (Universe card / shadow only)
 
   const prices = {};
   const FETCH = BT_UNIVERSE();   // audit R1: + history coins (backtest only)
@@ -9350,7 +9358,8 @@ function btRenderCharts(res, m){
 let HOLD_PREV = null;          // {lastDate, targets, cash} at the previous confirmed close
 var RLOG_MUTE = false;
 function holdTrendCfg(){ try{ return (window.TM && window.TM.cfg) ? window.TM.cfg() : {}; }catch(e){ return {}; } }
-function holdSeries(a){ const arr = PRICES && PRICES[a]; if(!arr || !arr.length) return null; return {dates: arr.map(d=>d.date), close: arr.map(d=>d.close)}; }
+function holdSeries(a){ const arr = (UNIV.pxOver && UNIV.pxOver[a]) || (PRICES && PRICES[a]);   // pxOver: shadow-only coins during the Universe shadow comparison
+  if(!arr || !arr.length) return null; return {dates: arr.map(d=>d.date), close: arr.map(d=>d.close)}; }
 function holdTrend(a, back){
   const s = holdSeries(a); if(!s || !window.TrendMath) return null;
   const c = holdTrendCfg(); let d = s.dates, x = s.close; if(back){ d = d.slice(0, -back); x = x.slice(0, -back); } if(x.length < 60) return null;
