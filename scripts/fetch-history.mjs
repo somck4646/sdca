@@ -140,10 +140,82 @@ async function checkonchainAll() {
   }
 }
 
-const parts = (process.env.PARTS || 'binance,bybit,checkonchain').split(',');
+// ── Sources reachable from GitHub's US servers for coins Bybit/Binance can't serve there ──
+// Hyperliquid (HYPE's home exchange): perp + spot daily candles and hourly funding, public API.
+async function hlPost(body) {
+  for (let k = 0; k < 4; k++) {
+    try {
+      const r = await fetch('https://api.hyperliquid.xyz/info', {method: 'POST', headers: {'Content-Type': 'application/json', ...UA}, body: JSON.stringify(body), signal: AbortSignal.timeout(60000)});
+      if (r.status === 429) { await sleep(30000); continue; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (e) { if (k === 3) throw e; await sleep(3000 * (k + 1)); }
+  }
+}
+async function hyperliquidAll() {
+  manifest.hyperliquid = {};
+  for (const [name, coin] of [['PERP_HYPE', 'HYPE'], ['SPOT_HYPE', '@107']]) {     // @107 = HYPE/USDC spot pair
+    try {
+      const L = await hlPost({type: 'candleSnapshot', req: {coin, interval: '1d', startTime: START, endTime: todayStart - 1}});
+      const rows = (L || []).filter(c => c.t < todayStart).map(c => [day(c.t), num(c.o), num(c.h), num(c.l), num(c.c), num(+c.v * +c.c)]);
+      writeCSV(`${OUT}/hyperliquid_1d/${name}.csv.gz`, 'date,open,high,low,close,usd_volume_approx', rows);
+      manifest.hyperliquid[name] = {rows: rows.length, first: rows[0] && rows[0][0], last: rows.length ? rows[rows.length - 1][0] : null};
+    } catch (e) { manifest.failures.push('hyperliquid ' + name + ': ' + e.message); }
+  }
+  try {     // hourly funding -> daily sum
+    const byDay = new Map(); let t = START;
+    for (let guard = 0; guard < 400; guard++) {
+      const L = await hlPost({type: 'fundingHistory', coin: 'HYPE', startTime: t, endTime: Date.now()});
+      if (!Array.isArray(L) || !L.length) break;
+      for (const f of L) { const d = day(f.time); byDay.set(d, (byDay.get(d) || 0) + (+f.fundingRate)); }
+      const last = L[L.length - 1].time; if (L.length < 500 || last <= t) break; t = last + 1; await sleep(250);
+    }
+    const rows = [...byDay.keys()].sort().map(d => [d, +byDay.get(d).toPrecision(8)]);
+    writeCSV(`${OUT}/hyperliquid_funding/HYPE.csv.gz`, 'date,funding_rate_sum', rows);
+    manifest.hyperliquid.funding_HYPE = {rows: rows.length, first: rows[0] && rows[0][0]};
+  } catch (e) { manifest.failures.push('hyperliquid funding HYPE: ' + e.message); }
+}
+// CryptoCompare aggregate daily (USD) for coins with no usable exchange series from here (XMR after its Binance delisting, JUP).
+async function cryptocompareAll() {
+  manifest.cryptocompare = {};
+  for (const sym of ['XMR', 'JUP', 'HYPE']) {
+    try {
+      const rows = new Map(); let toTs = Math.floor((todayStart - 1) / 1000);
+      for (let guard = 0; guard < 10; guard++) {
+        const j = await getJSON(`https://min-api.cryptocompare.com/data/v2/histoday?fsym=${sym}&tsym=USD&limit=2000&toTs=${toTs}`);
+        const L = (j && j.Data && j.Data.Data) || []; if (!L.length) break;
+        for (const b of L) { const t = b.time * 1000; if (t >= START && t < todayStart && b.close > 0) rows.set(t, [day(t), num(b.open), num(b.high), num(b.low), num(b.close), num(b.volumeto)]); }
+        const first = L[0].time; if (L.length < 2000 || first * 1000 <= START || L.every(b => !b.close)) break; toTs = first - 86400; await sleep(500);
+      }
+      const r = [...rows.keys()].sort((a, b) => a - b).map(k => rows.get(k));
+      writeCSV(`${OUT}/cryptocompare_1d/${sym}.csv.gz`, 'date,open,high,low,close,usd_volume', r);
+      manifest.cryptocompare[sym] = {rows: r.length, first: r[0] && r[0][0], last: r.length ? r[r.length - 1][0] : null};
+    } catch (e) { manifest.failures.push('cryptocompare ' + sym + ': ' + e.message); }
+  }
+}
+// Binance pairs the exchangeInfo listing can miss (e.g. JUP): try them directly.
+async function binanceExtra() {
+  for (const sym of ['JUPUSDT', 'ZROUSDT', 'XMRUSDT', 'TIAUSDT']) {
+    if (manifest.binance[sym] && manifest.binance[sym].rows) continue;
+    const rows = []; let t = START;
+    try {
+      for (let guard = 0; guard < 20; guard++) {
+        const k = await getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=1d&startTime=${t}&limit=1000`);
+        if (!Array.isArray(k) || !k.length) break;
+        for (const b of k) if (b[0] < todayStart) rows.push([day(b[0]), num(b[1]), num(b[2]), num(b[3]), num(b[4]), num(b[7])]);
+        const last = k[k.length - 1][0]; if (k.length < 1000 || last >= todayStart) break; t = last + 864e5; await sleep(150);
+      }
+      if (rows.length) { writeCSV(`${OUT}/binance_1d/${sym}.csv.gz`, 'date,open,high,low,close,quote_volume', rows); manifest.binance[sym] = {status: 'direct', rows: rows.length, first: rows[0][0], last: rows[rows.length - 1][0]}; }
+    } catch (e) { manifest.failures.push('binance direct ' + sym + ': ' + e.message); }
+  }
+}
+
+const parts = (process.env.PARTS || 'binance,bybit,hyperliquid,cryptocompare,checkonchain').split(',');
 if (parts.includes('checkonchain')) await checkonchainAll();
+if (parts.includes('hyperliquid')) await hyperliquidAll();
+if (parts.includes('cryptocompare')) await cryptocompareAll();
 if (parts.includes('bybit')) await bybitAll();
-if (parts.includes('binance')) await binanceAll();
+if (parts.includes('binance')) { await binanceAll(); await binanceExtra(); }
 fs.mkdirSync(OUT, {recursive: true});
 fs.writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest, null, 1));
 console.log('binance pairs with data:', Object.values(manifest.binance).filter(x => x.rows).length, '| failures:', manifest.failures.length);
