@@ -54,6 +54,7 @@ const DAY = 864e5;
 // the research data feed skipped these pair names before download (scripts/fetch-history.mjs) — kept identical so the
 // candidate set is the one the walk-forward study measured (a depegged stablecoin such as UST would otherwise look "volatile")
 export const STABLE_PAIR = /^(USDC|BUSD|TUSD|USDP|DAI|FDUSD|PAX|USDS|USDSB|SUSD|EUR|GBP|AUD|TRY|BRL|UST|USTC|AEUR|EURI|XUSD|USD1|BFUSD|RLUSD|USDE)USDT$/;
+export const SHRINK_LIMIT = 0.7;   // a new universe with fewer than 70% of the previous members needs FORCE
 const DIRECT = ['JUPUSDT', 'ZROUSDT', 'XMRUSDT', 'TIAUSDT'];   // pairs exchangeInfo has been seen to miss (as in the research feed)
 
 // ════════════════ pure builder (no I/O; unit-tested against univ.js on the research data) ════════════════
@@ -225,18 +226,25 @@ export async function main(){
   const START = Date.parse('2017-08-01T00:00:00Z');
   console.log('building universe for', qNow, 'config', hash);
   const info = await getJSON('https://data-api.binance.vision/api/v3/exchangeInfo?permissions=SPOT');
-  const syms = new Set(info.symbols.filter(s => s.quoteAsset === 'USDT' && /^[A-Z0-9]+USDT$/.test(s.symbol)).map(s => s.symbol));
+  const usdt = info.symbols.filter(s => s.quoteAsset === 'USDT' && /^[A-Z0-9]+USDT$/.test(s.symbol));
+  const syms = new Set(usdt.map(s => s.symbol)), status = {}; for(const s of usdt) status[s.symbol] = s.status;
   const listed = new Set([...syms].map(s => s.slice(0, -4)));
-  const want = [...syms].filter(s => !STABLE_PAIR.test(s)); for(const s of DIRECT) if(!syms.has(s)) want.push(s);
+  // leveraged tokens are never candidates: not downloaded, not counted (M1a)
+  const want = [...syms].filter(s => !STABLE_PAIR.test(s) && !isLeveraged(s.slice(0, -4), listed)); for(const s of DIRECT) if(!syms.has(s)) want.push(s);
   console.log('Binance USDT pairs', syms.size, '→ candidates', want.length);
-  const series = {}, failures = [], leveragedSeries = {}; let i = 0;
+  // M1a: coins that matter must all download — every TRADING pair and every coin that was ever a member of the published
+  // history; only other delisted (BREAK) pairs get a small tolerance
+  let prevHist = null; try{ prevHist = JSON.parse(fs.readFileSync(FH, 'utf8')); }catch(e){}
+  const everMember = new Set(); for(const x of (prevHist && prevHist.quarters) || []) for(const a of [].concat(x.majors || [], x.alts || [], x.highBeta || [])) everMember.add((SYMBOL_OF[a] || a + 'USDT'));
+  const series = {}, failures = [], critical = []; let i = 0;
   await Promise.all(Array.from({length: 4}, async () => { while(i < want.length){ const s = want[i++];
     try{ const rows = await binanceRows(s, START, todayStart); const ser = makeSeries(rows); if(ser) series[s.slice(0, -4)] = ser; }
-    catch(e){ if(!(e.fatal && DIRECT.includes(s))) failures.push(s + ': ' + e.message); }
+    catch(e){ if(!(e.fatal && DIRECT.includes(s))){ failures.push(s + ': ' + e.message); if(status[s] === 'TRADING' || everMember.has(s)) critical.push(s); } }
     await sleep(WAIT.pace); } }));
-  console.log('series', Object.keys(series).length, 'failures', failures.length);
+  console.log('series', Object.keys(series).length, 'failures', failures.length, '(critical', critical.length + ')');
   if(failures.length) console.log(failures.slice(0, 20).join('\n'));
   if(!series.BTC || !series.ETH) throw new Error('BTC / ETH history missing');
+  if(critical.length) throw new Error('download failed for ' + critical.length + ' trading / former-member pair(s): ' + critical.slice(0, 10).join(', '));
   if(failures.length > 0.03 * want.length) throw new Error('too many download failures (' + failures.length + ' of ' + want.length + ')');
   const btcLast = day(series.BTC.t[series.BTC.n - 1]); const qPrev = day(Date.parse(qNow + 'T00:00:00Z') - DAY);
   if(btcLast < qPrev) throw new Error('BTC data ends ' + btcLast + ', before ' + qPrev);
@@ -244,15 +252,26 @@ export async function main(){
   if(CONFIG.hype){ try{ const hl = makeSeries(await hyperliquidRows('@107', START, todayStart)); hype = {hl, bin: series.HYPE || null}; }catch(e){ console.log('Hyperliquid HYPE failed:', e.message); if(!series.HYPE) throw new Error('HYPE: neither Hyperliquid nor Binance history'); hype = {hl: null, bin: series.HYPE}; } }
   const builds = buildHistory(series, CONFIG, {listed, to: qNow, hype});
   const hist = historyRows(builds);
-  // leveraged tokens are not candidates; their metrics are only used to label them in the exclusions list
-  const lev = {}; for(const b in series) if(isLeveraged(b, listed)){ const x = metricsAt(series[b], b, qNow); if(x) lev[b] = x; }
   const hypeBin = hype && hype.bin && hypeSeriesAt(hype.hl, hype.bin, qNow, CONFIG.hypeBinDays) !== hype.hl;
-  const uni = currentFile(builds, hist, CONFIG, {dataThrough: qPrev, leveraged: lev, hypeSrc: hypeBin ? 'HYPEUSDT' : 'hyperliquid:@107'});
+  const uni = currentFile(builds, hist, CONFIG, {dataThrough: qPrev, hypeSrc: hypeBin ? 'HYPEUSDT' : 'hyperliquid:@107'});
   uni.configHash = hash; uni.candidates = want.length; uni.series = Object.keys(series).length + (hype && hype.hl ? 1 : 0); uni.failures = failures.length;
+  const FORCE = !!process.env.FORCE, seeded = !!(prev && prev.seed);   // the committed seed (research snapshot) may be replaced once without FORCE
   const n = memberCount(uni);
   if(n < CONFIG.minMembers) throw new Error('only ' + n + ' members (< ' + CONFIG.minMembers + ') — previous universe kept');
-  if(prev && memberCount(prev) >= CONFIG.minMembers && n < Math.min(CONFIG.minMembers, memberCount(prev))) throw new Error('universe shrank to ' + n + ' — previous universe kept');
-  const histFile = {v: 1, config: CONFIG, configHash: hash, built: qNow, quarters: hist};
+  // M1c: a big shrink against the previous published universe (any quarter) needs FORCE
+  if(prev && !FORCE && n < Math.floor(SHRINK_LIMIT * memberCount(prev))) throw new Error('universe shrank from ' + memberCount(prev) + ' to ' + n + ' members (limit ' + Math.round(SHRINK_LIMIT*100) + '%) — previous universe kept; set FORCE=1 if this is real');
+  const setOf = u => JSON.stringify([u.majors, u.alts, u.highBeta].map(a => (a || []).slice().sort()));
+  // M1b: history is append-only — published past quarters are kept; a recomputed past quarter that differs fails unless forced
+  let quarters = hist;
+  if(prevHist && Array.isArray(prevHist.quarters) && !seeded){
+    const byQ = {}; for(const x of hist) byQ[x.q] = x;
+    const diff = prevHist.quarters.filter(x => x.q < uni.asof && (!byQ[x.q] || setOf(x) !== setOf(byQ[x.q]))).map(x => x.q);
+    if(diff.length && !FORCE) throw new Error('recomputed past quarter(s) differ from the published history: ' + diff.slice(0, 8).join(', ') + ' — history kept; set FORCE=1 to rewrite it');
+    if(!FORCE){ const pub = {}; for(const x of prevHist.quarters) if(x.q < uni.asof) pub[x.q] = x; quarters = hist.map(x => pub[x.q] || x); }
+  }
+  // M1c: the current quarter, once published, does not change membership on a rebuild unless forced
+  if(prev && prev.asof === uni.asof && !FORCE && !seeded && setOf(prev) !== setOf(uni)) throw new Error('rebuilt ' + uni.asof + ' has a different membership than the published one — previous universe kept; set FORCE=1 to replace it');
+  const histFile = {v: 1, config: CONFIG, configHash: hash, built: qNow, quarters};
   uni.generated = new Date(now).toISOString();
   const writeIf = (f, obj) => { let old = null; try{ old = JSON.parse(fs.readFileSync(f, 'utf8')); }catch(e){}
     if(old && stripGen(old) === stripGen(obj)) return false;   // unchanged apart from the timestamp: keep the file (no commit)
