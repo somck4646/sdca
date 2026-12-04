@@ -19,6 +19,7 @@
   "tradfiWeVol": 0.35,
   "tradfiVol": 0.3,
   "minObs": 60,
+  "relistGap": 7,
   "hype": true,
   "hypeBinDays": 90,
   "from": "2018-01-01",
@@ -386,5 +387,5 @@
  "candidates": 718,
  "series": 701,
  "failures": 0,
- "generated": "2026-12-04T05:06:45.666Z"
+ "generated": "2026-12-04T05:57:28.494Z"
 }

@@ -31,11 +31,29 @@ function compare(label, cfg, ref){
   ok(diff === 0, label + ': every reconstitution identical (Majors, Alts, High Beta, in order)' + (first ? ' — first difference ' + JSON.stringify(first) : ''));
   return b;
 }
-const b0 = compare('CONFIG spec 2018-01 → 2026-12', U.CONFIG, {from: '2018-01-01', to: '2026-12-01', spec: {cad:'Q', N:21, look:90, stat:'median', minAge:90, buf:1.5, majors:'T3P'}});
-compare('mean, age 180, no buffer, Majors BTC/ETH/SOL/PAXG', Object.assign({}, U.CONFIG, {stat:'mean', minAge:180, buf:0, majors:'cur'}), {from: '2021-01-01', to: '2026-12-01', spec: {cad:'Q', N:21, look:90, stat:'mean', minAge:180, buf:0, majors:'cur'}});
-compare('monthly, 30-day median, N 15, Majors T3', Object.assign({}, U.CONFIG, {cad:'M', look:30, N:15, alts:5, majors:'T3'}), {from: '2024-01-01', to: '2026-12-01', spec: {cad:'M', N:15, look:30, stat:'median', minAge:90, buf:1.5, majors:'T3'}});
+// univ.js has no relisting rule: compare with relistGap = Infinity (the only intentional difference, tested below)
+const NOGAP = Object.assign({}, U.CONFIG, {relistGap: Infinity});
+const b0 = compare('CONFIG spec (relistGap ∞) 2018-01 → 2026-12', NOGAP, {from: '2018-01-01', to: '2026-12-01', spec: {cad:'Q', N:21, look:90, stat:'median', minAge:90, buf:1.5, majors:'T3P'}});
+compare('mean, age 180, no buffer, Majors BTC/ETH/SOL/PAXG', Object.assign({}, NOGAP, {stat:'mean', minAge:180, buf:0, majors:'cur'}), {from: '2021-01-01', to: '2026-12-01', spec: {cad:'Q', N:21, look:90, stat:'mean', minAge:180, buf:0, majors:'cur'}});
+compare('monthly, 30-day median, N 15, Majors T3', Object.assign({}, NOGAP, {cad:'M', look:30, N:15, alts:5, majors:'T3'}), {from: '2024-01-01', to: '2026-12-01', spec: {cad:'M', N:15, look:30, stat:'median', minAge:90, buf:1.5, majors:'T3'}});
+// L2 relisting rule (CONFIG.relistGap = 7): a gap > 7 days in a ticker's data starts a new listing. Every quarter that
+// differs from univ.js must involve a coin whose data has such a gap before that quarter; LUNA (Terra) is the known case.
+const bG = U.buildHistory(series, U.CONFIG, {listed, to: '2026-12-01', from: '2018-01-01', hype: {hl, bin: series.HYPE}});
+const gapBefore = (b, q) => { const s = series[b]; if(!s) return false; const tq = Date.parse(q + 'T00:00:00Z'); for(let k = 1; k < s.n && s.t[k] < tq; k++) if(s.t[k] - s.t[k-1] > 7*864e5) return true; return false; };
+let nd = 0, unexplained = [];
+for(let i = 0; i < bG.length; i++){ const x = bG[i], y = b0[i]; const A = new Set(x.majors.concat(x.members)), B = new Set(y.majors.concat(y.members));
+  const sym = [...A].filter(a => !B.has(a)).concat([...B].filter(a => !A.has(a)));
+  if(!sym.length && x.alts.join() === y.alts.join()) continue; nd++; console.log('    differs', x.q, 'symdiff', sym.join(','));
+  // a differing quarter is explained if a relisted coin is in the symmetric difference, or (buffer / ranking knock-on)
+  // a relisted coin appears in either list of this or the previous quarter
+  const near = new Set([...A, ...B, ...(bG[i-1] ? bG[i-1].members : []), ...(b0[i-1] ? b0[i-1].members : [])]);
+  if(![...near].some(a => gapBefore(a, x.q)) && !sym.some(a => gapBefore(a, x.q))) unexplained.push(x.q); }
+ok(unexplained.length === 0, 'relisting rule: ' + nd + ' quarter(s) differ from univ.js, all involve a coin with a > 7-day data gap' + (unexplained.length ? ' — unexplained: ' + unexplained.join(',') : ''));
+const lunaQ = '2022-07-01', iL = bG.findIndex(x => x.q === lunaQ), mL = U.metricsAt(series.LUNA, 'LUNA', lunaQ, 7), mL0 = U.metricsAt(series.LUNA, 'LUNA', lunaQ, Infinity);
+ok(mL && mL0 && mL.age < 60 && mL0.age > 600, 'LUNA at ' + lunaQ + ': age ' + (mL && mL.age) + ' d after the May-2022 relaunch (univ.js would see ' + (mL0 && mL0.age) + ' d)');
+ok(iL >= 0 && !bG[iL].members.includes('LUNA'), 'relaunched LUNA is not a member at ' + lunaQ + ' (too young)');
 // file shapes
-const hist = U.historyRows(b0), cur = U.currentFile(b0, hist, U.CONFIG, {dataThrough: '2026-11-30'});
+const hist = U.historyRows(bG), cur = U.currentFile(bG, hist, U.CONFIG, {dataThrough: '2026-11-30'});
 ok(hist[0].q === '2018-01-01' && hist[hist.length-1].q === '2026-10-01', 'history covers every quarter 2018-01 → 2026-10 (' + hist.length + ')');
 ok(cur.asof === '2026-10-01' && cur.nextReconstitution === '2027-01-01', 'current file: asof ' + cur.asof + ', next ' + cur.nextReconstitution);
 ok(U.memberCount(cur) >= 15 && cur.alts.length === 7, 'current universe has ' + U.memberCount(cur) + ' members, 7 Alts');

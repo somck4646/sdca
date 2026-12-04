@@ -42,6 +42,8 @@ export const CONFIG = {
   tradfiWeVol: 0.35, //   (median weekend volume < 35% of weekday volume OR
   tradfiVol: 0.30,   //    90-day volatility < 30%)
   minObs: 60,        // daily closes required in the last 90 days
+  relistGap: 7,      // a data gap longer than this many days = a new listing (re-used ticker, e.g. LUNA in May 2022): age and
+                     // every window restart after it. Infinity reproduces the research harness (univ.js) exactly.
   hype: true,        // add HYPE from Hyperliquid spot (@107) ...
   hypeBinDays: 90,   // ... until Binance has this many daily closes of HYPE
   from: '2018-01-01',// first quarter of universe_history.json
@@ -68,21 +70,28 @@ export function makeSeries(rows){
 function lastBefore(s, tq){ let lo = 0, hi = s.n - 1, ans = -1; while(lo <= hi){ const m = (lo+hi) >> 1; if(s.t[m] < tq){ ans = m; lo = m+1; } else hi = m-1; } return ans; }
 const median = a => { if(!a.length) return NaN; const x = Float64Array.from(a).sort(); const m = x.length >> 1; return x.length % 2 ? x[m] : (x[m-1]+x[m])/2; };
 const mean = a => a.length ? a.reduce((p,q)=>p+q,0)/a.length : NaN;
-function logrets(s, i, n){ const out = []; for(let k=Math.max(1, i-n+1); k<=i; k++) if(s.c[k] > 0 && s.c[k-1] > 0) out.push(Math.log(s.c[k]/s.c[k-1])); return out; }
+function logrets(s, i, n, lo){ const out = []; for(let k=Math.max((lo||0)+1, i-n+1); k<=i; k++) if(s.c[k] > 0 && s.c[k-1] > 0) out.push(Math.log(s.c[k]/s.c[k-1])); return out; }
 const sdAnn = r => { if(r.length < 20) return NaN; const m = mean(r); return Math.sqrt(r.reduce((p,q)=>p+(q-m)**2,0)/(r.length-1)*365); };
 function corr(a, b){ const n = Math.min(a.length, b.length); if(n < 30) return 0; const x = a.slice(-n), y = b.slice(-n); const mx = mean(x), my = mean(y); let sxy = 0, sxx = 0, syy = 0; for(let i=0;i<n;i++){ sxy += (x[i]-mx)*(y[i]-my); sxx += (x[i]-mx)**2; syy += (y[i]-my)**2; } return sxx > 0 && syy > 0 ? sxy/Math.sqrt(sxx*syy) : 0; }
 function trackErr(a, b){ const n = Math.min(a.length, b.length); if(n < 30) return 9; const x = a.slice(-n), y = b.slice(-n); const d = x.map((v,i) => v - y[i]); return sdAnn(d); }
 
 // metrics of one coin at reconstitution date q (only rows dated < q); null if it did not trade on q-1
-export function metricsAt(s, b, q){
+// first row of the listing that row i belongs to: rows after a gap > gapDays start a new listing (L2)
+export function listingStart(s, i, gapDays){
+  if(!(gapDays < Infinity)) return 0;
+  const key = 'gaps' + gapDays; if(!s[key]){ const g = []; for(let k=1;k<s.n;k++) if(s.t[k] - s.t[k-1] > gapDays*DAY) g.push(k); s[key] = g; }
+  const g = s[key]; let lo = 0; for(const k of g){ if(k <= i) lo = k; else break; } return lo;
+}
+export function metricsAt(s, b, q, gapDays){
   if(!s) return null; const tq = Date.parse(q+'T00:00:00Z'); const i = lastBefore(s, tq);
   if(i < 0 || s.t[i] < tq - DAY - 1) return null;
-  const age = Math.round((tq - s.t[0])/DAY);
-  const vs = (a, z) => { const o = []; for(let k=Math.max(0, i-z+1); k<=i-a; k++) o.push(s.v[k]); return o; };
+  const lo = listingStart(s, i, gapDays);
+  const age = Math.round((tq - s.t[lo])/DAY);
+  const vs = (a, z) => { const o = []; for(let k=Math.max(lo, i-z+1); k<=i-a; k++) o.push(s.v[k]); return o; };
   const v30 = vs(0, 30), v90 = vs(0, 90), v180 = vs(0, 180);
-  const r90 = logrets(s, i, 90);
-  const we = [], wk = []; for(let k=Math.max(0, i-89); k<=i; k++) (s.wd[k] === 0 || s.wd[k] === 6 ? we : wk).push(s.v[k]);
-  const awe = [], awk = []; for(let k=Math.max(1, i-89); k<=i; k++) if(s.c[k] > 0 && s.c[k-1] > 0){ const a = Math.abs(Math.log(s.c[k]/s.c[k-1])); (s.wd[k] === 0 || s.wd[k] === 6 ? awe : awk).push(a); }
+  const r90 = logrets(s, i, 90, lo);
+  const we = [], wk = []; for(let k=Math.max(lo, i-89); k<=i; k++) (s.wd[k] === 0 || s.wd[k] === 6 ? we : wk).push(s.v[k]);
+  const awe = [], awk = []; for(let k=Math.max(lo+1, i-89); k<=i; k++) if(s.c[k] > 0 && s.c[k-1] > 0){ const a = Math.abs(Math.log(s.c[k]/s.c[k-1])); (s.wd[k] === 0 || s.wd[k] === 6 ? awe : awk).push(a); }
   return {b, age, n90: v90.length, close: s.c[i], med30: median(v30), med90: median(v90), mean30: mean(v30), mean90: mean(v90), med180: median(v180),
     vol90: sdAnn(r90), r90, weRatio: median(we)/median(wk), weRet: median(awe)/median(awk)};
 }
@@ -107,7 +116,7 @@ export function hypeSeriesAt(hl, bin, q, minDays){
 // incumbents: members of the previous reconstitution. Returns the tiers plus everything the dashboard panel shows.
 export function buildAt(q, cands, get, incumbents, cfg){
   const M = {}, excluded = {}, all = {};
-  for(const b of cands){ const x = metricsAt(get(b), b, q); if(!x) continue; all[b] = x; if(x.n90 < cfg.minObs){ excluded[b] = 'only '+x.n90+' trading days in the last 90'; continue; }
+  for(const b of cands){ const x = metricsAt(get(b), b, q, cfg.relistGap); if(!x) continue; all[b] = x; if(x.n90 < cfg.minObs){ excluded[b] = 'only '+x.n90+' trading days in the last 90'; continue; }
     if(isPegged(x, cfg)){ excluded[b] = 'pegged (90-day volatility '+(isFinite(x.vol90) ? Math.round(x.vol90*100)+'%' : 'n/a')+' < '+Math.round(cfg.pegVol*100)+'%)'; continue; }
     if(isTradFi(x, cfg)){ excluded[b] = 'tokenised TradFi (weekend moves '+Math.round(x.weRet*100)+'% of weekday)'; continue; }
     M[b] = x; }

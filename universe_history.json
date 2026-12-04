@@ -16,12 +16,13 @@
   "tradfiWeVol": 0.35,
   "tradfiVol": 0.3,
   "minObs": 60,
+  "relistGap": 7,
   "hype": true,
   "hypeBinDays": 90,
   "from": "2018-01-01",
   "minMembers": 15
  },
- "configHash": "64b3b5ca",
+ "configHash": "ba6c887c",
  "built": "2026-10-01",
  "quarters": [
   {
@@ -810,16 +811,15 @@
     "PAXG"
    ],
    "alts": [
-    "LUNA",
     "BNB",
     "SOL",
     "XRP",
     "APE",
     "AVAX",
-    "ADA"
+    "ADA",
+    "DOGE"
    ],
    "highBeta": [
-    "DOGE",
     "NEAR",
     "SHIB",
     "TRX",
@@ -838,7 +838,8 @@
     "MANA",
     "AXS",
     "FIL",
-    "VET"
+    "VET",
+    "ROSE"
    ],
    "entered": [
     "GMT",
@@ -849,7 +850,7 @@
     "RUNE"
    ],
    "exited": [
-    "ROSE",
+    "LUNA",
     "ICP",
     "THETA"
    ]
@@ -898,10 +899,10 @@
     "OP"
    ],
    "exited": [
-    "LUNA",
     "ZIL",
     "AXS",
-    "VET"
+    "VET",
+    "ROSE"
    ]
   },
   {
