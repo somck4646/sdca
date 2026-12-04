@@ -6799,7 +6799,11 @@ function spliceSpotPerp(spot, perp){
   const out = pre.concat(spot); out.listing = perp.listing || (pre.length ? pre[0].date : spot.listing); out.perpUntil = s0; return out;
 }
 async function fetchAsset(asset, opt){   // opt (shadow comparison): {src, noListing} — a local source entry, no global LISTING write
-  const s = (opt && opt.src) || SRC[asset];
+  const s0 = (opt && opt.src) || SRC[asset];
+  // L3: Dynamic universe — every coin is priced from Binance spot only (the venue the universe is built on), so a coin's
+  // series ends on its last Binance close and the backtest never holds it after a Binance delisting; HYPE keeps its
+  // documented route (Bybit spot + perp, Hyperliquid spot, Binance once it has 90 days)
+  const s = (UNIV.eff === 'Dynamic' && asset !== 'HYPE' && !(opt && opt.src)) ? {binance: s0.binance || asset+'USDT'} : s0;
   const chain = [];
   if(s.splice && s.bybitSpot && s.bybitLinear) chain.push(['Bybit spot + perp before spot', async () => { const sp = await fetchBybit('spot', s.bybitSpot); let li = null; try{ li = await fetchBybit('linear', s.bybitLinear); }catch(e){}
     const out = spliceSpotPerp(sp, li); if(out.perpUntil && out.length && out[0].date < out.perpUntil) await attachFunding(out, s.bybitLinear, out[0].date, out.perpUntil); return out; }]);
