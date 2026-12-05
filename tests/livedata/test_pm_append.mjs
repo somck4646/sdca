@@ -127,6 +127,18 @@ W = world(); reset(after1);
 x = await run('2026-11-05T00:50:00Z', {asof: A('2026-11-04', '2026-11-04', ['2026-10-30', '2026-11-03', '2026-10-01']), fredDown: ['DEXUSAL', 'DTB3', 'IR3TIB01AUM156N']});
 P = read(); const pr0 = JSON.parse(after1).meta.provisional;
 ok(!x.err && P.dates[P.dates.length - 1] === '2026-11-04' && P.meta.provisional.AUDUSD === pr0.AUDUSD && P.AUDUSD[P.dates.length - 1] === W.fx['2026-11-04'] && P.meta.warnings.some(w => /FRED DEXUSAL unavailable/.test(w)), 'FRED down → days still appended, FX from Yahoo, rates carried forward, provisional ranges kept');
+// round 2: Coin Metrics has not published the new day yet → Binance is used for that day only (2% cross-check kept)
+W = world(); reset(after1);
+x = await run('2026-11-05T00:50:00Z', {asof: A('2026-11-04', '2026-11-03', ['2026-10-30', '2026-11-03', '2026-10-01'], '2026-11-04')});
+P = read(); { const i = P.dates.length - 1; const bi = Math.round((ms('2026-11-04') - ms(P.BTCd.start)) / DAY), bh = Math.round((ms('2026-11-03') - ms(P.BTCd.start)) / DAY);
+  ok(!x.err && P.dates[i] === '2026-11-04' && P.BTC.src[i] === 1 && P.BTCd.P[bi] === +(+W.bin['2026-11-04']).toPrecision(6) && P.BTCd.P[bh] === +(+W.btc['2026-11-03']).toPrecision(6) && P.meta.warnings.some(w => /BTC 2026-11-04 from Binance/.test(w)), 'Coin Metrics lacks 11-04 → Binance used for 11-04 only (11-03 stays Coin Metrics)'); }
+// round 2: a preliminary Yahoo bar (session not finished per regularMarketTime) is never stored
+{ const r = M.parseYahoo({chart: {result: [{meta: {gmtoffset: -18000, regularMarketTime: ms('2026-11-04') / 1000 + 19 * 3600, currentTradingPeriod: {regular: {start: ms('2026-11-04') / 1000 + 14.5 * 3600, end: ms('2026-11-04') / 1000 + 21 * 3600}}},
+    timestamp: [ms('2026-11-03') / 1000 + 14.5 * 3600, ms('2026-11-04') / 1000 + 14.5 * 3600], indicators: {quote: [{close: [100, 101]}]}}]}});
+  ok(r.closes['2026-11-03'] === 100 && r.closes['2026-11-04'] === undefined, 'Yahoo bar of an unfinished session (regularMarketTime < regular.end) dropped');
+  const r2 = M.parseYahoo({chart: {result: [{meta: {gmtoffset: -18000, regularMarketTime: ms('2026-11-04') / 1000 + 21 * 3600, currentTradingPeriod: {regular: {start: ms('2026-11-04') / 1000 + 14.5 * 3600, end: ms('2026-11-04') / 1000 + 21 * 3600}}},
+    timestamp: [ms('2026-11-04') / 1000 + 14.5 * 3600], indicators: {quote: [{close: [101]}]}}]}});
+  ok(r2.closes['2026-11-04'] === 101, 'finished session kept'); }
 // first run without pm_data.json: seeds from index.html, then appends
 fs.rmSync(F); W = world(); process.env.PM_SEED_HTML = path.join(ROOT, 'index.html');
 x = await run('2026-10-28T01:00:00Z', {asof: A('2026-10-27', '2026-10-27', ['2026-10-23', '2026-10-27', '2026-09-01'])});

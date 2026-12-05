@@ -19,7 +19,7 @@
 //   rfAUD[t]              FRED IR3TIB01AUM156N (OECD AU 3-month bank bill, monthly; month M applies from the 1st of
 //                         M); provisional (month not published yet): previous value
 // A day is appended only when every ETF + SPY has its close and the BTC close of that UTC day exists, so a run at
-// 22:41 UTC appends up to the previous US day and the 00:41 UTC run (after the UTC close) adds the day just ended.
+// 23:41 UTC appends up to the previous US day and the 00:41 UTC run (after the UTC close) adds the day just ended.
 // Checks (any failure: old file kept, exit 1): Yahoo's close on the last stored days must match the stored close
 // within 0.5% (catches splits / adjusted feeds / wrong tickers); no split after the stored history; new closes within
 // 25% of the previous close (BTC 40%); dividends > 0 and < 5% of the price; Coin Metrics vs Binance BTC within 2%;
@@ -96,6 +96,10 @@ export function parseYahoo(j) {
   const off = (r.meta && r.meta.gmtoffset) || 0, day = t => iso((t + off) * 1000);
   const q = (r.indicators && r.indicators.quote && r.indicators.quote[0]) || {}, closes = {};
   (r.timestamp || []).forEach((t, i) => { const c = q.close && q.close[i]; if (ok(c) && c > 0) closes[day(t)] = r4(c); });
+  // never store a preliminary close: if Yahoo says the current regular session has not ended (regularMarketTime before
+  // currentTradingPeriod.regular.end), that session's bar is dropped (round 2 review)
+  const reg = r.meta && r.meta.currentTradingPeriod && r.meta.currentTradingPeriod.regular, rmt = r.meta && r.meta.regularMarketTime;
+  if (reg && ok(reg.start) && ok(reg.end) && ok(rmt) && rmt < reg.end) delete closes[day(reg.start)];
   const divs = {}, splits = {}, ev = r.events || {};
   for (const v of Object.values(ev.dividends || {})) if (ok(v.amount)) divs[day(v.date)] = r5(v.amount);
   for (const v of Object.values(ev.splits || {})) splits[day(v.date)] = (v.numerator || '?') + ':' + (v.denominator || '?');

@@ -26,7 +26,7 @@ const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf
   // a tick only refreshes tickers + FX: no kline re-fetch while the close is unchanged
   const k0 = g.__fetchLog.filter(u => /klines/.test(u)).length; await settle(g, g.run('LIVE.tick("timer")'));
   t('same close: no klines refetched', g.__fetchLog.filter(u => /klines/.test(u)).length === k0);
-  t('ticker + FX fetched each tick', g.__fetchLog.slice(-20).some(u => /ticker\/price/.test(u)) && g.__fetchLog.slice(-20).some(u => /er-api/.test(u)));
+  t('ticker fetched each tick, FX at most hourly', g.__fetchLog.slice(-20).some(u => /ticker\/price/.test(u)) && !g.__fetchLog.slice(-20).some(u => /er-api/.test(u)));
   // new UTC close → MTPI recompute + RSPS re-run + other pages marked stale
   const c0 = g.run('LIVE.state().close'), f0 = g.__fetchLog.length;
   g.__FDate._off = (g.__FDate._off || 0) + 864e5; g.__vt += 864e5;

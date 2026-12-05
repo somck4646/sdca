@@ -2591,13 +2591,14 @@
   function render(){
     $('sdb-asof').textContent = D.asof;
     const A = D.A, M = D.meta || null;
+    const LB = (M && D.labels) || {}, lab = (k, d) => LB[k] || d;   // round 2: exact labels of what was run (computed mode)
     { const el = $('sdb-src'); if(el) el.innerHTML = M ? 'Computed in this browser on ' + esc(M.at) + ' from <b>sdca_history.json</b> (closes to <b>' + esc(D.asof) + '</b>), the dashboard\'s MTPI (' + esc(M.mtpi) + ') and its RSPS backtest engine on your current settings (' + esc(M.rsps) + '). Recomputed when the data or your settings change.' : '<b style="color:var(--gold)">Embedded snapshot of ' + esc(D.asof) + '</b> — ' + esc((window.SDLAB && SDLAB.status && SDLAB.status()) || 'live recompute not available') + '. It does not change when you change settings.'; }
     if(M){ const h1 = $('sdb-h1'); if(h1) h1.textContent = fmtD(M.from) + ' → ' + fmtD(M.to) + ' (' + M.years.toFixed(1) + ' years: the longest window where the dashboard\'s MTPI, the RSPS price history and the SDCA score all exist).';
       const ps = $('sdb-phsum'); if(ps) ps.textContent = 'Every MTPI phase (' + D.ph.length + ' phases)';
       const h4 = $('sdb-h4'); if(h4) h4.textContent = M.bFrom.slice(0, 4) + ' → ' + fmtD(D.asof);
       const a = $('sdb-senshy'); if(a) a.textContent = fmtD(M.from) + ' → ' + fmtD(M.to); const b = $('sdb-senssd'); if(b) b.textContent = M.bFrom.slice(0, 4) + ' → now'; }
     $('sdb-kp').innerHTML = [
-      ['Hybrid (as run)', A.HY_H[0], 'with hindsight'], ['Hybrid', A.HY_P[0], 'no hindsight'], ['RSPS only', A.RS_N[0], 'no hindsight'], ['SDCA only (full cycle)', A.SD_P[0], 'no hindsight'], ['BTC buy & hold', A.BTC[0], 'same period']]
+      [M ? 'Hybrid' : 'Hybrid (as run)', A.HY_H[0], M ? LB._kH : 'with hindsight'], ['Hybrid', A.HY_P[0], M ? LB._kN : 'no hindsight'], ['RSPS only', A.RS_N[0], M ? LB._kRN : 'no hindsight'], ['SDCA only (full cycle)', A.SD_P[0], M ? 'reduced-hindsight score' : 'no hindsight'], ['BTC buy & hold', A.BTC[0], 'same period']]
       .map(([t, m, s]) => '<div>' + t + ' · ' + s + '<b>' + pp(m[0]) + ' a year</b>Sharpe ' + nf(m[3]) + ' · Calmar ' + nf(m[5]) + ' · max DD ' + pp(m[6]) + '</div>').join('');
     $('sdb-verdict').innerHTML = (M && D.verdict) ? D.verdict.map(s => '<li>' + s + '</li>').join('') : [
       '<b>Snapshot of ' + D.asof + '.</b> <b>The hybrid is the best of the three.</b> Over the full cycle it made ' + pp(A.HY_H[0][0]) + ' a year with hindsight and <b>' + pp(A.HY_P[0][0]) + ' without</b>, versus ' + pp(A.RS_H[0][0]) + ' / ' + pp(A.RS_N[0][0]) + ' for the RSPS alone and ' + pp(A.BTC[0][0]) + ' for BTC. Sharpe, Calmar and days-to-recover are as good or better than the RSPS alone in both versions.',
@@ -2606,10 +2607,12 @@
       '<b>Hindsight barely matters for the SDCA signal</b> (the score built only from point-in-time on-chain data has a ' + D.agree.corrHP.toFixed(2) + ' correlation with the live score and flags the same buy zones). It matters a lot for the RSPS coin lists, which is where the hindsight and no-hindsight results differ most.',
       '<b>The rules are not fragile.</b> Changing the start zone (0.70–0.80), window (30–120 days), switch, multipliers, 1-day lag or doubled costs moves the hybrid by only a few points of CAGR. Expect live results nearer the no-hindsight row.'
     ].map(s => '<li>' + s + '</li>').join('');
-    $('sdb-main').innerHTML = HEAD + '<tbody>' + ROWS.map((r, i) => mrow(A[r[0]][0], r[1], r[2], r[3], i === 2 || i === 4 || i === 6)).join('') + '</tbody>';
+    $('sdb-main').innerHTML = HEAD + '<tbody>' + ROWS.map((r, i) => mrow(A[r[0]][0], lab(r[0], r[1]), r[2], r[3], i === 2 || i === 4 || i === 6)).join('') + '</tbody>';
+    { const tb = document.querySelectorAll('#sdb-ctabs button'); if(M && tb.length > 1){ tb[0].textContent = LB._tabH || 'With hindsight'; tb[1].textContent = LB._tabN || 'Reduced hindsight'; } }
+    { const tb = document.querySelectorAll('#sdb-camptabs button'); if(M && tb.length > 1) tb[1].textContent = 'Campaigns — reduced-hindsight score'; }
     // years
     const Y = (M && M.yearsA) || ['2021 (from Jul)', '2022', '2023', '2024', '2025', '2026 (to 25 Nov)'];
-    $('sdb-years').innerHTML = '<thead><tr><th class="l">Calendar-year return</th>' + Y.map(y => '<th>' + y + '</th>').join('') + '</tr></thead><tbody>' + ROWS.slice(0, 8).map(r => '<tr><td class="l">' + sw(r[2]) + r[1] + '</td>' + A[r[0]][1].map(x => '<td class="' + cls(x) + '">' + pc(x, 0) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+    $('sdb-years').innerHTML = '<thead><tr><th class="l">Calendar-year return</th>' + Y.map(y => '<th>' + y + '</th>').join('') + '</tr></thead><tbody>' + ROWS.slice(0, 8).map(r => '<tr><td class="l">' + sw(r[2]) + lab(r[0], r[1]) + '</td>' + A[r[0]][1].map(x => '<td class="' + cls(x) + '">' + pc(x, 0) + '</td>').join('') + '</tr>').join('') + '</tbody>';
     chart('H');
     document.querySelectorAll('#sdb-ctabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#sdb-ctabs button').forEach(x => x.classList.toggle('on', x === b)); chart(b.dataset.k); });
     // phases
@@ -2626,12 +2629,12 @@
     const g = D.agree;
     $('sdb-hind').innerHTML = 'Three things in the SDCA could use hindsight. <b>(1) The indicator readings.</b> Seven of the nine checkonchain scores are quantile-regression oscillators that are re-fitted on the full history, so an old reading on today\'s chart is not exactly what you would have seen then. To remove that, the backtest also uses (a) a <b>reduced-hindsight score</b>: each of the 9 raw readings ranked against its own past only, and (b) a <b>fully point-in-time score</b>: price against 7 on-chain cost bases that are never re-fitted (200-day and 200-week averages, Realised Price, True Market Mean, STH cost basis, Cointime Price, 365-day on-chain VWAP), each ranked against its own past. Over ' + g.n.toLocaleString() + ' days the live score correlates ' + g.corrHR + ' with the reduced-hindsight score and ' + g.corrHP + ' with the point-in-time one; it spent ' + g.buyH + ' days in the buy zone (≥ 0.75) vs ' + g.buyP + ' for the point-in-time score (' + g.buyHP + ' days in common), and ' + g.sellH + ' vs ' + g.sellP + ' days ≤ 0.25. <b>(2) The 61-day window and the 0.75 / 0.90 thresholds</b> came from studies of past bottoms, including 2022; the robustness table shows results barely move from 30 to 120 days or 0.70 to 0.80. <b>(3) The RSPS coin lists</b>, which the no-hindsight runs replace with the monthly High Beta rule picked from all Binance coins. The MTPI itself was designed in 2026 and cannot be un-known; that hindsight is in every hybrid and RSPS row.';
     const hr = [['HY_H', 'Hybrid · live score · today\'s coin lists'], ['HY_R', 'Hybrid · reduced-hindsight score · point-in-time coin lists'], ['HY_P', 'Hybrid · fully point-in-time score · point-in-time coin lists'], ['HY_H0', 'Hybrid without the RSPS 25% trend sleeve in risk-off · with hindsight'], ['HY_P0', 'Hybrid without the RSPS 25% trend sleeve in risk-off · no hindsight']];
-    $('sdb-hindt').innerHTML = HEAD + '<tbody>' + hr.map((r, i) => mrow(A[r[0]][0], r[1], C.HY, i === 0 || i === 2, i === 3)).join('') + '</tbody>';
+    $('sdb-hindt').innerHTML = HEAD + '<tbody>' + hr.map((r, i) => mrow(A[r[0]][0], lab('h_' + r[0], r[1]), C.HY, i === 0 || i === 2, i === 3)).join('') + '</tbody>';
     // long run
     const B = D.B, LR = [['SD_H', 'SDCA full cycle · live score · 60/30/10', C.SD, true], ['SD_R', 'SDCA full cycle · reduced-hindsight score', C.SD], ['SD_P', 'SDCA full cycle · fully point-in-time score', C.SD, true], ['SD_Hb', 'SDCA full cycle · BTC only', C.SD], ['SD_H100', 'SDCA full cycle · 100% bucket (no 25–50% reserve)', C.SD], ['SDA_H', 'SDCA buys, never sells', C.HOLD], ['BTC', 'BTC buy and hold', C.BTC]];
-    $('sdb-long').innerHTML = HEAD + '<tbody>' + LR.map((r, i) => mrow(B[r[0]][0], r[1], r[2], r[3], i === 5)).join('') + '</tbody>';
+    $('sdb-long').innerHTML = HEAD + '<tbody>' + LR.map((r, i) => mrow(B[r[0]][0], lab('b_' + r[0], r[1]), r[2], r[3], i === 5)).join('') + '</tbody>';
     const LY = (M && M.yearsB) || ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024','2025','2026'];
-    $('sdb-lyears').innerHTML = '<thead><tr><th class="l">Calendar-year return</th>' + LY.map(y => '<th>' + y + '</th>').join('') + '</tr></thead><tbody>' + [LR[0], LR[2], LR[5], LR[6]].map(r => '<tr><td class="l">' + sw(r[2]) + r[1] + '</td>' + B[r[0]][1].map(x => '<td class="' + cls(x) + '">' + pc(x, 0) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+    $('sdb-lyears').innerHTML = '<thead><tr><th class="l">Calendar-year return</th>' + LY.map(y => '<th>' + y + '</th>').join('') + '</tr></thead><tbody>' + [LR[0], LR[2], LR[5], LR[6]].map(r => '<tr><td class="l">' + sw(r[2]) + lab('b_' + r[0], r[1]) + '</td>' + B[r[0]][1].map(x => '<td class="' + cls(x) + '">' + pc(x, 0) + '</td>').join('') + '</tr>').join('') + '</tbody>';
     lchart();
     camp('H'); document.querySelectorAll('#sdb-camptabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#sdb-camptabs button').forEach(x => x.classList.toggle('on', x === b)); camp(b.dataset.k); });
     // sensitivity
@@ -2676,6 +2679,7 @@
   function chart(k){
     const V = D.Av, S = k === 'H' ? [{v: V.HY_H, c: C.HY, w: 2.4, l: 'Hybrid'}, {v: V.RS_H, c: C.RS, l: 'RSPS only'}, {v: V.SD_H, c: C.SD, l: 'SDCA only'}, {v: V.BTC, c: C.BTC, l: 'BTC'}]
       : [{v: V.HY_P, c: C.HY, w: 2.4, l: 'Hybrid'}, {v: V.RS_N, c: C.RS, l: 'RSPS only'}, {v: V.SD_P, c: C.SD, l: 'SDCA only'}, {v: V.BTC, c: C.BTC, l: 'BTC'}];
+    if(D.meta && D.labels){ S[0].l = k === 'H' ? D.labels._cH : D.labels._cN; }
     const shade = D.Aex.map(x => x < 0 ? 'rgba(167,139,250,.07)' : x > 0 ? 'rgba(240,180,41,' + (0.05 + 0.18 * x).toFixed(3) + ')' : null);
     const lv = (() => { try{ const L = window.LIVE && LIVE.livePoint ? LIVE.livePoint('BTC') : null; return L && L.px > 0 && D.lastBtc > 0 && L.date > D.asof ? L : null; }catch(e){ return null; } })();
     let tail = '';
@@ -6412,11 +6416,13 @@ async function pfFreshRun(){
     const jobs = []; for(const n of PF_ROWS){ const p = PROFILES[n]; for(const vr of ['main','noZEC']) for(let off=0; off<p.rebalDays; off++) jobs.push({n, off, vr}); }
     const out = {}, caches = {}; let i = 0, to = null;
     const el = () => document.getElementById('prof-meta');
+    // round 2: each run goes in ~40 ms slices (btRunAsync); the profile's settings are applied only inside a slice and the
+    // settings in force are restored between slices (a change you make meanwhile is kept, and re-triggers the measurement)
     while(i < jobs.length){
-      const t = performance.now();
-      while(i < jobs.length && performance.now() - t < 50){ const j = jobs[i++], p = PROFILES[j.n];
-        try{ Object.assign(CFG, JSON.parse(JSON.stringify(p))); const ck = String(p.trendEma||0)+'|'+j.vr; caches[ck] = caches[ck] || {};
-          const r = btRun(prep, j.vr === 'noZEC' ? pcNoZ : pcAll, Object.assign({startDate: PF_FRESH_START, capital: 1, feeRate: (CFG.btFeeBps||10)/10000, rebalanceEvery: p.rebalDays, caps: {majors: p.capMajors, alts: p.capAlts, hb: p.capHB}, scoreCache: caches[ck], rebal: {mode: 'calendar', offset: j.off}, detail: j.vr === 'main'}, btRealism()));
+      { const j = jobs[i++], p = PROFILES[j.n]; let sv = null;
+        const hooks = {enter: () => { sv = {}; for(const k of keys) sv[k] = CFG[k]; Object.assign(CFG, JSON.parse(JSON.stringify(p))); }, exit: () => { if(sv){ for(const k of keys) CFG[k] = sv[k]; sv = null; } }};
+        try{ const ck = String(p.trendEma||0)+'|'+j.vr; caches[ck] = caches[ck] || {}; let opts; hooks.enter(); try{ opts = Object.assign({startDate: PF_FRESH_START, capital: 1, feeRate: (CFG.btFeeBps||10)/10000, rebalanceEvery: p.rebalDays, caps: {majors: p.capMajors, alts: p.capAlts, hb: p.capHB}, scoreCache: caches[ck], rebal: {mode: 'calendar', offset: j.off}, detail: j.vr === 'main'}, btRealism()); } finally { hooks.exit(); }
+          const r = await btRunAsync(prep, j.vr === 'noZEC' ? pcNoZ : pcAll, opts, hooks);
           const v = r.eq.map(q => q.value), n = v.length-1, mid = Math.floor(n/2); to = r.eq[n].time;
           const o = (out[j.n] = out[j.n] || {main: [], noZEC: []});
           if(j.vr === 'noZEC'){ const q = labQuick(v, rf); if(q) o.noZEC.push(q.sharpe); continue; }
@@ -6424,8 +6430,7 @@ async function pfFreshRun(){
           const rs = []; for(let k=1;k<=n;k++) rs.push(v[k]/v[k-1]-1-rf/365); const m = rs.reduce((x,y)=>x+y,0)/rs.length, dn = Math.sqrt(rs.reduce((x,y)=>x+Math.min(0,y)**2,0)/rs.length);
           const turn = r.hist ? r.hist.turnover.reduce((x,y)=>x+y.v,0)/2/(n/365) : NaN;
           o.main.push({sh: q.sharpe, so: dn > 0 ? m*365/(dn*Math.sqrt(365)) : NaN, cagr: q.cagr, dd: q.mdd, cal: q.cagr/Math.abs(q.mdd || NaN), h1: a ? a.sharpe : NaN, h2: b ? b.sharpe : NaN, turn, maxw: r.maxW});
-        }catch(e){ console.warn('profile fresh', j.n, e); }
-        finally { for(const k of keys) CFG[k] = save[k]; } }
+        }catch(e){ console.warn('profile fresh', j.n, e); } }
       if(el()) el().innerHTML = '<b>Re-measuring every profile on your current settings\u2026</b> '+i+' / '+jobs.length+' runs (in the background; the table below is the stored result until this finishes).';
       await new Promise(r => setTimeout(r, 0));
     }
@@ -6618,7 +6623,7 @@ async function univSetMode(m){
   UNIV.mode = m === 'Dynamic' ? 'Dynamic' : 'Static'; try{ localStorage.setItem(UNIV_KEY, JSON.stringify({mode: UNIV.mode})); }catch(e){}
   await univEnsure(true); univRender();
   try{ lstRenderReminder(); }catch(e){}   // the monthly list-review reminder only applies to the Static lists
-  if(hasRun) await run();
+  if(hasRun) await run(true);
 }
 const univWarnText = () => UNIV.mode === 'Dynamic' && UNIV.err ? 'Universe: Dynamic is selected but the STATIC lists are in force — ' + UNIV.err : null;
 function univRenderAlert(){
@@ -7878,7 +7883,11 @@ function renderCashPanel(){
 }
 
 /* ── main ── */
-async function run(){
+// round 2: one RSPS run at a time — a new-close re-run (window.LIVE) and a click on "Fetch & Compute" share the run in
+// progress instead of fetching and computing twice in parallel
+let RUN_P = null;
+function run(after){ if(RUN_P){ if(after !== true) return RUN_P; return RUN_P.catch(() => {}).then(() => run()); } RUN_P = runOnce().finally(() => { RUN_P = null; }); return RUN_P; }   /* run(true): a fresh run after the one in progress (settings / universe changed) */
+async function runOnce(){
   const btn = document.getElementById('rsps-run');
   btn.disabled = true;
   hasRun = true;
@@ -8195,7 +8204,17 @@ function btCapsAt(t, prep, pc, caps, cache){
   return {R, K};
 }
 /* Walk-forward simulation with unit-based accounting */
-function btRun(prep, pc, opts){
+/* live-data round 2: btRun is a generator underneath so long in-browser studies can run in ~40 ms slices (btRunAsync)
+   without changing a single number: the synchronous btRun() below drives it to the end in one go, exactly as before. */
+function btRun(prep, pc, opts){ const g = btRunGen(prep, pc, opts); for(;;){ const r = g.next(); if(r.done) return r.value; } }
+// hooks.enter()/exit() run around every slice (e.g. apply / undo a study's settings, so the page between slices sees yours)
+async function btRunAsync(prep, pc, opts, hooks, sliceMs){
+  const g = btRunGen(prep, pc, Object.assign({}, opts, {__slice: sliceMs || 40}));
+  for(;;){ if(hooks && hooks.enter) hooks.enter(); let r; try{ r = g.next(); } finally { if(hooks && hooks.exit) hooks.exit(); }
+    if(r.done) return r.value; await new Promise(res => setTimeout(res, 0)); }
+}
+function* btRunGen(prep, pc, opts){
+  const SLICE = opts.__slice || 0; let sliceT = SLICE ? performance.now() : 0;
   const {startDate, capital, feeRate, rebalanceEvery} = opts;
   const slip = opts.slip || 0, lag = opts.lag || 0, cashYield = opts.cashYield || 0, endDate = opts.endDate || null;
   const costRate = feeRate + slip;
@@ -8286,6 +8305,7 @@ function btRun(prep, pc, opts){
   const eqLo=[], eqHi=[], eqMLo=[], eqMHi=[], eqHLo=[], eqHHi=[];
 
   for(let t=t0;t<T;t++){
+    if(SLICE && performance.now() - sliceT > SLICE){ yield t; sliceT = performance.now(); }
     if(t > t0 && cashYield && cash > 0) cash *= (1 + cashYield/365);
     if(t > t0 && cashYield && mCash > 0) mCash *= (1 + cashYield/365);   // audit R11: MTPI-only benchmark cash earns the same yield
     if(t > t0 && prep.fund) for(const a in units){ const f = prep.fund[a]; if(f && f[t] && prep.px[a][t] != null){ const c = units[a]*prep.px[a][t]*f[t]; cash -= c; fundingPaid += c; } }   // audit R5: perp funding on perp days (long pays)
@@ -10041,6 +10061,28 @@ function robBook(W, cfg, o){
     return {v:V, d:D, bv:BV, runs, liveOff: 0, w: AV.map((m,i) => { const q = {}; for(const a in m) q[a] = m[a]/V[i]; return q; })};
   } finally { undo(); }
 }
+// round 2: the same book in ~40 ms slices (used by the in-browser SDCA deep-dive). The study's settings are applied
+// only while a slice runs and undone between slices, so the live page never sees them.
+async function robBookAsync(W, cfg, o, sliceMs){
+  o = o || {}; if(cfg && cfg._start && !o.start) o = Object.assign({}, o, {start: cfg._start});
+  let undo = null, keepBG = null; const hooks = {enter: () => { undo = robApply(cfg); if(cfg && cfg._dyn){ if(keepBG) BT_GROUPS = keepBG; else keepBG = BT_GROUPS; } }, exit: () => { if(undo){ undo(); undo = null; } }};   /* the dynamic-rule schedule is built once, not per slice */
+  hooks.enter(); let pc, cache, N, O, offs;
+  try{ const ex = [...new Set((o.excl||[]).concat((cfg && cfg._excl)||[]))].sort(); pc = robPC(W, ex);
+    const ck = JSON.stringify([ROB_SCORE_KEYS.map(k => CFG[k]), ex, MAIN_FIXED, HB_POOL, HB_SLOTS, (cfg && cfg._dyn) || null]); cache = W.caches[ck] || (W.caches[ck] = {});
+    N = Math.max(1, CFG.rebalDays|0); O = robOpts(); offs = (o.offsets || [...Array(N).keys()]).filter(x => x < N); }
+  finally { hooks.exit(); }
+  const K = offs.length, runs = []; let V = null, D = null, BV = null;
+  for(const off of offs){
+    let opts = null; hooks.enter(); try{ opts = Object.assign({startDate: o.start || O.start, capital: 1, feeRate: O.fee, rebalanceEvery: N, caps: {majors: CFG.capMajors, alts: CFG.capAlts, hb: CFG.capHB},
+      scoreCache: cache, rebal: {mode: CFG.rebalMode||'calendar', offset: off}, trackW: true, delay: o.delay||0, roAll: (cfg && cfg._roAll) || null}, btRealism(), o.costOf ? {costOf: o.costOf} : {}); } finally { hooks.exit(); }
+    const r = await btRunAsync(W.prep, pc, opts, hooks, sliceMs);
+    const v = r.eq.map(p => p.value); runs.push({off, v});
+    if(!V){ V = new Array(v.length).fill(0); D = r.eq.map(p => p.time); BV = r.eqH.map(p => p.value); }
+    for(let i=0;i<v.length;i++) V[i] += v[i]/K;
+    await new Promise(res => setTimeout(res, 0));
+  }
+  return {v: V, d: D, bv: BV, runs, liveOff: 0};
+}
 function robRets(v, a, b){ a = a||0; b = b === undefined ? v.length-1 : b; const r = []; for(let i=a+1;i<=b;i++) r.push(v[i]/v[i-1]-1); return r; }
 function robMetR(r){
   const n = r.length; if(n < 20) return null;
@@ -10647,11 +10689,11 @@ async function lstFetchRows(a){
 }
 async function lstMcap(){                                    // market-cap ranks (CoinGecko, PC only; skipped when unreachable)
   if(LST.mcap) return LST.mcap;
-  try{ const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1'); const j = await r.json();
+  try{ const r = await tFetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1', {}, 15000); const j = await r.json();
     if(!Array.isArray(j)) return null; const m = {}; for(const c of j){ const s = String(c.symbol||'').toUpperCase(); if(!(s in m)) m[s] = c.market_cap_rank; } m.ZROL = m.ZRO; LST.mcap = m; return m; }catch(e){ return null; }
 }
 async function lstDiscover(exclude){                        // monthly: the most-traded Binance USDT coins not already tracked
-  try{ const r = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr'); const j = await r.json(); if(!Array.isArray(j)) return [];
+  try{ const r = await tFetch('https://data-api.binance.vision/api/v3/ticker/24hr', {}, 15000); const j = await r.json(); if(!Array.isArray(j)) return [];
     return j.filter(t => /USDT$/.test(t.symbol)).map(t => ({a: t.symbol.replace(/USDT$/,''), qv: +t.quoteVolume}))
       .filter(x => !LST_SKIP.test(x.a) && !/(UP|DOWN|BULL|BEAR)$/.test(x.a) && !exclude.includes(x.a) && x.qv > 0).sort((x,y) => y.qv - x.qv).slice(0, 20).map(x => x.a);
   }catch(e){ return []; }
@@ -10659,14 +10701,14 @@ async function lstDiscover(exclude){                        // monthly: the most
 async function lstScreen(alts, hb){                          // High Beta rule: Binance USDT coins 180+ days old, 90-day average volume ≥ $40M, ranked by that volume, top 14 (+2 buffer for coins already in)
   const R = LST_RULES.hb, td = Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z');
   const sym = a => (SRC[a] && SRC[a].binance) || a+'USDT', back = {};
-  const tk = await (await fetch('https://data-api.binance.vision/api/v3/ticker/24hr')).json(); if(!Array.isArray(tk)) throw new Error('Binance ticker not available');
+  const tk = await (await tFetch('https://data-api.binance.vision/api/v3/ticker/24hr', {}, 15000)).json(); if(!Array.isArray(tk)) throw new Error('Binance ticker not available');
   const onBin = new Set(tk.map(t => t.symbol));
   const skip = a => LST_SKIP.test(a) || LST_NOT_COIN.test(a) || /USD|EUR/.test(a) || /(UP|DOWN|BULL|BEAR)$/.test(a) || MAJORS.includes(a) || alts.includes(a);
   const pool = tk.filter(t => /USDT$/.test(t.symbol) && +t.quoteVolume >= R.minDv * 0.25).map(t => t.symbol.slice(0, -4)).filter(a => !skip(a));
   for(const a of hb){ back[sym(a)] = a; }
   const syms = [...new Set(pool.map(a => a+'USDT').concat(hb.map(sym).filter(s => onBin.has(s))))];
   const info = {}; let k = 0;
-  const one = async s => { try{ const d = await (await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+s+'&interval=1d&limit=200')).json(); if(!Array.isArray(d)) return;
+  const one = async s => { try{ const d = await (await tFetch('https://data-api.binance.vision/api/v3/klines?symbol='+s+'&interval=1d&limit=200', {}, 15000)).json(); if(!Array.isArray(d)) return;
       const rows = d.filter(c => c[0] < td); if(rows.length < 30) return; let gap = rows.length;            // age counts from the first day after any 5+ day gap (relisting)
       for(let i = rows.length - 1; i > 0; i--) if(rows[i][0] - rows[i-1][0] > 5 * 864e5){ gap = rows.length - i; break; }
       const last = rows.slice(-90), dv = last.reduce((x, c) => x + +c[7], 0) / 90;
@@ -10994,13 +11036,25 @@ function hldAudPerUsd(){
   return {r: 1.55, src: '\u26a0 stale FX: fallback estimate' + why, stale: true};
 }
 // live USD→AUD: open.er-api.com, then Frankfurter (ECB). Called on load and on every scheduler tick (audit E1).
-async function hldRefreshFx(){
+const HLD_FX_KEY = 'live_fx_v1', HLD_FX_TTL = 3600e3, HLD_FX_RETRY = 20*60e3;
+async function hldRefreshFx(force){
+  if(!(HLD.fx > 0)){ try{ const c = JSON.parse(localStorage.getItem(HLD_FX_KEY)); if(c && c.r > 0 && Date.now() - c.t < HLD_FX_TTL){ HLD.fx = c.r; HLD.fxT = c.t; HLD.fxSrc = c.src; } }catch(e){} }
+  if(!force && HLD.fx > 0 && HLD.fxT && Date.now() - HLD.fxT < HLD_FX_TTL) return true;                 // at most hourly (open.er-api.com updates hourly)
+  if(!force && HLD.fxFailAt && Date.now() - HLD.fxFailAt < HLD_FX_RETRY) return false;                 // after a failure / 429: wait 20 minutes
+  const ok = await hldRefreshFxNow(); if(ok){ HLD.fxFailAt = 0; try{ localStorage.setItem(HLD_FX_KEY, JSON.stringify({r: HLD.fx, t: HLD.fxT, src: HLD.fxSrc})); }catch(e){} } else HLD.fxFailAt = Date.now();
+  return ok;
+}
+async function hldRefreshFxNow(){
   HLD.fxTried = Date.now();
   try{ const j = await hldFetchJSON('https://open.er-api.com/v6/latest/USD'); if(j && j.rates && j.rates.AUD > 0){ HLD.fx = j.rates.AUD; HLD.fxT = Date.now(); HLD.fxErr = null; HLD.fxSrc = 'open.er-api.com '+(j.time_last_update_utc||'').slice(5,16); return true; } throw new Error('no AUD rate'); }
   catch(e){ try{ const j = await hldFetchJSON('https://api.frankfurter.app/latest?from=USD&to=AUD'); if(j && j.rates && j.rates.AUD > 0){ HLD.fx = j.rates.AUD; HLD.fxT = Date.now(); HLD.fxErr = null; HLD.fxSrc = 'Frankfurter (ECB) '+(j.date||''); return true; } throw new Error('no AUD rate'); }
     catch(e2){ HLD.fxErr = (e2 && e2.message) || 'unavailable'; return false; } }
 }
-async function hldFetchJSON(url, ms){ const c = new AbortController(); const t = setTimeout(()=>c.abort(), ms||8000); try{ const r = await fetch(url, {signal: c.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); } finally { clearTimeout(t); } }
+/* live-data round 2: every request the scheduler can wait on goes through tFetch — abort AND a racing timer, so a
+   request that never settles (stalled proxy, a fetch that ignores the abort) cannot hold a busy flag forever */
+function tFetch(url, init, ms){ ms = ms || 8000; const c = typeof AbortController !== 'undefined' ? new AbortController() : null; let tm = null;
+  return Promise.race([fetch(url, Object.assign({}, init || {}, c ? {signal: c.signal} : {})), new Promise((_, rej) => { tm = setTimeout(() => { try{ if(c) c.abort(); }catch(e){} rej(new Error('timeout ' + ms/1000 + 's')); }, ms); })]).finally(() => clearTimeout(tm)); }
+async function hldFetchJSON(url, ms){ const r = await tFetch(url, {}, ms || 8000); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
 async function hldRefreshPrices(){
   if(HLD.busy) return; HLD.busy = true; const st = document.getElementById('hl-status'); if(st) st.textContent = 'refreshing prices…';
   const s = hldLoad(); const want = new Set(ASSETS);
@@ -11716,12 +11770,12 @@ async function sdcaLiveFetch(onStep){
     out.hist = Object.keys(last7).sort().filter(d => last7[d].length === 9).map(d => [d, +(last7[d].reduce((a,b)=>a+b,0)/9).toFixed(4)]);
     return out;
   };
-  const close = async d => { try{ const kk = await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=' + Date.parse(d + 'T00:00:00Z') + '&limit=1').then(r => r.json()); return Math.round(+kk[0][4]); }catch(e){ return null; } };
+  const close = async d => { try{ const kk = await tFetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=' + Date.parse(d + 'T00:00:00Z') + '&limit=1').then(r => r.json()); return Math.round(+kk[0][4]); }catch(e){ return null; } };
   const px = o => { const v = Object.values(o.ind).map(x => x[3]).filter(x => x > 0); return v[0] || null; };
   let out = build(sdcaExpectedClose()); out.binClose = out.asof ? await close(out.asof) : null;
   // checkonchain first posts each day early in that day and finalises it at its end-of-day update; until then its price is far from the close → use the day before
   const p = px(out);
-  const lateRange = async d => { try{ const t0 = Date.parse(d + 'T21:00:00Z'); const kk = await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1h&startTime=' + t0 + '&limit=3').then(r => r.json()); return kk.length ? [Math.min(...kk.map(r => +r[3])), Math.max(...kk.map(r => +r[2]))] : null; }catch(e){ return null; } };
+  const lateRange = async d => { try{ const t0 = Date.parse(d + 'T21:00:00Z'); const kk = await tFetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1h&startTime=' + t0 + '&limit=3').then(r => r.json()); return kk.length ? [Math.min(...kk.map(r => +r[3])), Math.max(...kk.map(r => +r[2]))] : null; }catch(e){ return null; } };
   const rg = out.asof && p ? await lateRange(out.asof) : null;
   const notFinal = p && (rg ? !(p >= rg[0]*0.995 && p <= rg[1]*1.005) : (out.binClose && Math.abs(p / out.binClose - 1) > 0.015));
   if(out.asof && notFinal && !out.errors.length){
@@ -11738,7 +11792,7 @@ function sdcaFeedUrl(){ try{ const S = sdcaLoad(); return (S.feedUrl || SDCA_FEE
 function sdcaGhCached(){ try{ return JSON.parse(localStorage.getItem(SDCA_GH_KEY)); }catch(e){ return null; } }
 async function sdcaGhFetch(){
   const u = sdcaFeedUrl(); if(!u) return false;
-  try{ const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache:'no-store'}); if(!r.ok) throw new Error('HTTP ' + r.status);
+  try{ const r = await tFetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache:'no-store'}, 10000); if(!r.ok) throw new Error('HTTP ' + r.status);
     const F = await r.json(); if(!F || !F.data) throw new Error('not an SDCA feed'); F.data.src = F.data.src || 'GitHub daily job';
     const c = sdcaCheckFeed(F); if(!c.ok) throw new Error(c.chk.filter(x => !x.ok).map(x => x.m).join('; '));
     try{ localStorage.setItem(SDCA_GH_KEY, JSON.stringify(F)); }catch(e){} SDL.gh = null; SDL.ghT = Date.now(); return true;
@@ -11781,10 +11835,13 @@ function sdcaPickFile(inp){ const f = inp.files && inp.files[0]; if(!f) return; 
 async function sdcaPrices(force){
   if(!force && SD.px && Date.now() - SD.pxT < 60000) return SD.px;
   const out = {};
-  try{ const q = encodeURIComponent(JSON.stringify(SDCA_ASSETS.map(a => a[2]))); const j = await fetch('https://api.binance.com/api/v3/ticker/price?symbols=' + q, {cache:'no-store'}).then(r => r.json());
+  // round 2: the Holdings refresh already fetched BTC/ETH/SOL in its single ticker batch less than a minute ago → reuse it
+  { let n = 0, src = ''; for(const a of SDCA_ASSETS){ const x = HLD.px[a[1]]; if(x && x.usd > 0 && x.t && Date.now() - x.t < 60000){ out[a[0]] = x.usd; n++; src = x.src; } }
+    if(n === 3){ SD.px = out; SD.pxT = Date.now(); SD.pxSrc = src || 'Binance live'; return SD.px; } }
+  try{ const q = encodeURIComponent(JSON.stringify(SDCA_ASSETS.map(a => a[2]))); const j = await tFetch('https://api.binance.com/api/v3/ticker/price?symbols=' + q, {cache:'no-store'}).then(r => r.json());
     for(const x of j) for(const a of SDCA_ASSETS) if(x.symbol === a[2] && +x.price > 0) out[a[0]] = +x.price;
     if(Object.keys(out).length === 3) SD.pxSrc = 'Binance live'; }catch(e){}
-  for(const a of SDCA_ASSETS) if(!out[a[0]]){ try{ const j = await fetch('https://api.bybit.com/v5/market/tickers?category=spot&symbol=' + a[2], {cache:'no-store'}).then(r => r.json()); const v = +j.result.list[0].lastPrice; if(v > 0){ out[a[0]] = v; SD.pxSrc = 'Bybit live'; } }catch(e){} }
+  for(const a of SDCA_ASSETS) if(!out[a[0]]){ try{ const j = await tFetch('https://api.bybit.com/v5/market/tickers?category=spot&symbol=' + a[2], {cache:'no-store'}).then(r => r.json()); const v = +j.result.list[0].lastPrice; if(v > 0){ out[a[0]] = v; SD.pxSrc = 'Bybit live'; } }catch(e){} }
   for(const a of SDCA_ASSETS) if(!out[a[0]]){ try{ const p = PRICES && PRICES[a[1]]; if(p && p.length){ out[a[0]] = p[p.length-1].close; SD.pxSrc = 'last daily close'; } }catch(e){} }
   if(Object.keys(out).length){ SD.px = out; SD.pxT = Date.now(); }
   return SD.px;
@@ -12244,7 +12301,7 @@ return {lists: LISTS_API, univ: UNIV_API, rob: {dynSched: robDynSchedule, abs: r
         applySettings: applySettingsUI, resetSettings: resetSettingsUI, pvChange, refreshRegime, setCashMode, setManualCash, setBaseCaps: ()=>setBaseCaps(), applyPreset: applyPresetUI,
         // read by the live-data block (window.LIVE / window.SDLAB): live tickers, the backtest engine and the dynamic-list rule
         _live:{hldPx: a => { const x = HLD.px[hldTicker(a)]; return x && x.usd > 0 ? {usd: x.usd, t: x.t, src: x.src} : null; }, fx: () => hldAudPerUsd(), refreshFx: hldRefreshFx, lastRes: () => LAST_RES, lastBt: () => LAST_BT,
-          robBook, btPrepare, dynRule: () => Object.assign({}, ROB_DYN_RULE), staticLists: univStaticLists, univEff: () => UNIV.eff, rfNow, ownerMetrics, cfgHash: () => settingsHash(curStatsCfg()), pfRun: () => pfFreshRun(), pfFresh: () => PF_FRESH, pfSchedule: d => pfFreshSchedule(d), pfStatsOf, hasRun: () => hasRun, btRunUI, labEnsureBt, costOf: a => { const r = btRealism(); return r.costOf && r.costOf[a] != null ? r.costOf[a] : (CFG.btFeeBps||10)/10000 + r.slip; }, costLabel: () => CFG.costModel === 'Flat' ? 'flat '+(CFG.btFeeBps||10)+' bp fee + '+(CFG.slipBps||0)+' bp slippage' : 'per-coin (7.5 bp fee + liquidity impact)', liveEquityTail: rspsLiveTail},
+          robBook, robBookAsync, btRunAsync, btPrepare, dynRule: () => Object.assign({}, ROB_DYN_RULE), staticLists: univStaticLists, univEff: () => UNIV.eff, rfNow, ownerMetrics, cfgHash: () => settingsHash(curStatsCfg()), pfRun: () => pfFreshRun(), pfFresh: () => PF_FRESH, pfSchedule: d => pfFreshSchedule(d), pfStatsOf, hasRun: () => hasRun, btRunUI, labEnsureBt, costOf: a => { const r = btRealism(); return r.costOf && r.costOf[a] != null ? r.costOf[a] : (CFG.btFeeBps||10)/10000 + r.slip; }, costLabel: () => CFG.costModel === 'Flat' ? 'flat '+(CFG.btFeeBps||10)+' bp fee + '+(CFG.slipBps||0)+' bp slippage' : 'per-coin (7.5 bp fee + liquidity impact)', liveEquityTail: rspsLiveTail},
         _internals:{btTrendStates, btEnsureCtx, getPrices: ()=>PRICES, LISTING, btRealism, tsStats, tsDrawdowns, compute, allocWeights, portfolioVol, mtpiRowsSync, sleeveOf, gatedTargets, btPrepare, btPrecompute, btLineAt, btAllocAt, btScoresAt, btWeights, btRun, btMetrics, btMtpiOnlyRecorded, perfMonthly, perfRolling}};
 })();
 
@@ -14228,7 +14285,13 @@ const latestClose = () => utcDate(Date.now() - DAY);                 // the last
 const hhmm = t => new Date(t).toLocaleTimeString('en-AU', {hour: '2-digit', minute: '2-digit'});   // the viewer's local time
 const hhmmss = t => new Date(t).toLocaleTimeString('en-AU', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
 const pageOn = n => { const p = $('page-' + n); return !!(p && p.classList && p.classList.contains('active')); };
-const LV = {busy: null, last: 0, next: 0, close: null, px: {}, pxT: 0, tails: [], stale: {}, err: null, ticks: 0, univT: 0, started: false};
+const LV = {busy: null, busyAt: 0, tok: 0, last: 0, next: 0, close: null, px: {}, pxT: 0, tails: [], stale: {}, err: null, ticks: 0, univT: 0, started: false, id: Math.random().toString(36).slice(2)};
+const WATCHDOG = 180e3, FETCH_MS = 8000, FILE_MS = 20000;
+// round 2: nothing the scheduler awaits may hang it — a promise that does not settle in ms rejects ('timeout')
+const withTimeout = (p, ms, what) => { let tm = null; return Promise.race([Promise.resolve(p), new Promise((_, rej) => { tm = setTimeout(() => rej(new Error((what || 'request') + ' timed out after ' + Math.round(ms/1000) + ' s')), ms); })]).finally(() => clearTimeout(tm)); };
+function tfetch(url, init, ms){ const c = (typeof AbortController !== 'undefined') ? new AbortController() : null; ms = ms || FETCH_MS;
+  return withTimeout(fetch(url, Object.assign({}, init || {}, c ? {signal: c.signal} : {})), ms, url.split('?')[0]).catch(e => { try{ if(c) c.abort(); }catch(e2){} throw e; }); }
+window.LIVE_FETCH = tfetch;
 
 function minutes(){ try{ const v = localStorage.getItem(LS_KEY); if(v != null && v !== '' && isFinite(+v)) return Math.max(0, Math.min(1440, Math.round(+v))); }catch(e){} return 5; }
 function setMinutes(n){
@@ -14266,11 +14329,12 @@ function livePx(a){
 // {px, t, hhmm, date}: date = today's UTC date, so a point is drawn only when it is newer than the last close shown
 function livePoint(a){ const L = livePx(a); return L ? {px: L.px, t: L.t, hhmm: hhmm(L.t), date: utcDate(L.t)} : null; }
 async function refreshTickers(){
+  // one Binance ticker batch per tick: the Holdings refresh fetches every universe coin (Bybit only for the few without
+  // Binance spot) + AUD/USD (at most hourly); the SDCA prices then reuse that batch instead of a second call
+  try{ if(window.RSPS && RSPS.hld && RSPS.hld.refresh) await withTimeout(RSPS.hld.refresh(), 30000, 'ticker refresh'); else if(RSPS._live) await withTimeout(RSPS._live.refreshFx(), 20000, 'FX'); }catch(e){ console.warn('live tickers', e && e.message); }
   const out = {};
-  try{ if(window.SDCA && SDCA.prices){ const p = await SDCA.prices(true); if(p){ if(p.B) out.BTC = p.B; if(p.E) out.ETH = p.E; if(p.S) out.SOL = p.S; } } }catch(e){}
+  try{ if(window.SDCA && SDCA.prices){ const p = await withTimeout(SDCA.prices(true), 20000, 'SDCA prices'); if(p){ if(p.B) out.BTC = p.B; if(p.E) out.ETH = p.E; if(p.S) out.SOL = p.S; } } }catch(e){}
   if(Object.keys(out).length){ LV.px = Object.assign({}, LV.px, out); LV.pxT = Date.now(); }
-  // every universe coin (one batched Binance call, Bybit for the few without Binance spot) + AUD/USD; re-renders Holdings
-  try{ if(window.RSPS && RSPS.hld && RSPS.hld.refresh) await RSPS.hld.refresh(); else if(RSPS._live) await RSPS._live.refreshFx(); }catch(e){}
 }
 
 // ── provisional live tails on LightweightCharts ──
@@ -14327,13 +14391,26 @@ function pmValid(j, ref){
   if(!(j.BTCd && Array.isArray(j.BTCd.P) && /^\d{4}-\d\d-\d\d$/.test(j.BTCd.start || ''))) return 'BTCd malformed';
   return null;
 }
-async function fetchJson(url, ms){
-  const c = (typeof AbortController !== 'undefined') ? new AbortController() : null, t = setTimeout(() => { try{ c && c.abort(); }catch(e){} }, ms || 15000);
-  try{ const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache: 'no-store', signal: c ? c.signal : undefined}); if(!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?')); return await r.json(); }
-  finally { clearTimeout(t); }
+// round 2: same-origin data files are revalidated (cache: 'no-cache' → a 304 when unchanged), never cache-busted
+async function fetchJson(url, ms){ const r = await tfetch(url, {cache: 'no-cache'}, ms || FILE_MS); if(!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?')); return withTimeout(r.json(), ms || FILE_MS, url); }
+// NYSE calendar (same rules as scripts/pm-data.mjs: holidays, observed days, Juneteenth from 2022, special closures)
+const NYSE_SPECIAL = ['2004-06-11', '2007-01-02', '2012-10-29', '2012-10-30', '2018-12-05', '2025-01-09'], NYSE_H = {};
+function nyseHolidays(y){
+  if(NYSE_H[y]) return NYSE_H[y]; const U = (yy, m, d) => Date.UTC(yy, m, d), H = new Set(), iso = t => utcDate(t);
+  const easter = yy => { const a = yy % 19, b = Math.floor(yy / 100), c = yy % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19*a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2*e + 2*i - h - k) % 7, m = Math.floor((a + 11*h + 22*l) / 451), x = h + l - 7*m + 114; return U(yy, Math.floor(x / 31) - 1, (x % 31) + 1); };
+  const nth = (m, wd, n) => { let t = U(y, m, 1); while(new Date(t).getUTCDay() !== wd) t += DAY; return t + (n - 1)*7*DAY; };
+  const lastWd = (m, wd) => { let t = U(y, m + 1, 0); while(new Date(t).getUTCDay() !== wd) t -= DAY; return t; };
+  const obs = t => { const w = new Date(t).getUTCDay(); return w === 6 ? t - DAY : w === 0 ? t + DAY : t; };
+  const ny = U(y, 0, 1); if(new Date(ny).getUTCDay() !== 6) H.add(iso(obs(ny)));
+  H.add(iso(nth(0, 1, 3))); H.add(iso(nth(1, 1, 3))); H.add(iso(easter(y) - 2*DAY)); H.add(iso(lastWd(4, 1)));
+  if(y >= 2022) H.add(iso(obs(U(y, 5, 19))));
+  H.add(iso(obs(U(y, 6, 4)))); H.add(iso(nth(8, 1, 1))); H.add(iso(nth(10, 4, 4))); H.add(iso(obs(U(y, 11, 25))));
+  for(const x of NYSE_SPECIAL) if(x.startsWith(y + '-')) H.add(x);
+  return (NYSE_H[y] = H);
 }
-// the newest US session that should be in the file: yesterday's (UTC) weekday; pm_data.json lands ~00:45 UTC after it
-function pmExpected(){ let t = Date.now() - DAY - 2*3600e3; let d = new Date(t); while(d.getUTCDay() === 0 || d.getUTCDay() === 6){ t -= DAY; d = new Date(t); } return utcDate(t); }
+const nyseTrading = d => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w !== 0 && w !== 6 && !nyseHolidays(+d.slice(0, 4)).has(d); };
+// the newest NYSE session that should be in pm_data.json: the job publishes it ~00:45 UTC the next day (1 h margin)
+function pmExpected(now){ now = now || Date.now(); let t = Math.floor((now - DAY - 3600e3)/DAY)*DAY; for(let k = 0; k < 15 && !nyseTrading(utcDate(t)); k++) t -= DAY; return utcDate(t); }
 async function pmLoad(force){
   if(!PMD.embedded) PMD.embedded = window.PM_DATA || null;
   const cur = pmLast(window.PM_DATA);
@@ -14343,7 +14420,7 @@ async function pmLoad(force){
   const bad = pmValid(j, PMD.embedded || window.PM_DATA); if(bad){ PMD.err = 'pm_data.json rejected: ' + bad; console.warn(PMD.err); return false; }
   PMD.err = null; PMD.fileLast = pmLast(j);
   const embLast = pmLast(PMD.embedded);
-  if(!(PMD.fileLast >= embLast) || (window.PM_DATA === j)) return false;
+  if(!(PMD.fileLast > embLast) || (window.PM_DATA === j)) return false;   // round 2: a file no newer than the embedded snapshot is not adopted
   if(window.PM_DATA !== PMD.embedded && PMD.fileLast <= cur) return false;   // already using a file at least this new
   if(window.PM_DATA === PMD.embedded && PMD.fileLast < cur) return false;
   window.PM_DATA = j; PMD.src = 'pm_data.json';
@@ -14354,12 +14431,23 @@ async function pmLoad(force){
 }
 
 // ── on a new UTC daily close: recompute everything shown, mark the rest stale ──
+// round 2: cross-tab lock — the first visible tab to see a new close does the kline fetch + recompute; another tab waits
+// until it has finished (or 150 s), so two windows never hit the exchanges with the same burst at the same moment
+const CLOSE_LOCK = 'live_close_lock_v1';
+function closeLockTry(close){ try{ const c = JSON.parse(localStorage.getItem(CLOSE_LOCK) || 'null'); if(c && c.close === close && c.id !== LV.id && !c.done && Date.now() - c.at < 150e3) return c;
+  localStorage.setItem(CLOSE_LOCK, JSON.stringify({close, id: LV.id, at: Date.now(), done: false})); return null; }catch(e){ return null; } }
+function closeLockDone(close){ try{ const c = JSON.parse(localStorage.getItem(CLOSE_LOCK) || 'null'); if(c && c.close === close && c.id === LV.id) localStorage.setItem(CLOSE_LOCK, JSON.stringify(Object.assign(c, {done: true, at: Date.now()}))); }catch(e){} }
 async function onNewClose(close){
+  for(let k = 0; k < 30 && closeLockTry(close); k++){ paint('Another tab is loading the ' + close + ' close…'); await new Promise(r => setTimeout(r, 5000)); }
+  try{ if(window.SDLAB) SDLAB.hold(true); }catch(e){}   // one deep-dive recompute after MTPI + RSPS have both settled
+  try{ return await onNewCloseRun(close); } finally { closeLockDone(close); try{ if(window.SDLAB) SDLAB.hold(false); }catch(e){} }
+}
+async function onNewCloseRun(close){
   try{ if(typeof STATE !== 'undefined' && typeof ensureMtpiCurrent === 'function' && ((typeof mtpiIsStale === 'function' && mtpiIsStale()) || STATE.liveSignals)){ STATE.liveSignals = null; await ensureMtpiCurrent(); } }catch(e){ console.warn('live: MTPI recompute', e); }
   let ran = false;
   try{ if(window.RSPS && RSPS._internals && RSPS._internals.getPrices()){ await RSPS.run(); ran = true; } }catch(e){ console.warn('live: RSPS run', e); }
   try{ if(window.SDCA && SDCA.autoTick) SDCA.autoTick(); }catch(e){}
-  try{ if(window.SDLAB) SDLAB.invalidate(); }catch(e){}
+  try{ if(window.SDLAB) SDLAB.invalidate(); }catch(e){}   /* deferred by the hold until the end */
   for(const p of ['rsps', 'trend', 'sdca', 'pm', 'today', 'holdings']) LV.stale[p] = true;
   await refreshView(activePage());
   return ran;
@@ -14387,6 +14475,7 @@ async function refreshFiles(force){
 
 function tick(reason){
   if(LV.busy) return LV.busy;
+  const tok = ++LV.tok; LV.busyAt = Date.now();
   LV.busy = (async () => {
     paint('Updating live data…');
     try{
@@ -14398,15 +14487,18 @@ function tick(reason){
       try{ if(window.SDLAB) SDLAB.liveTick(); }catch(e){}
       LV.err = null;
     }catch(e){ LV.err = (e && e.message) || 'update failed'; console.warn('live tick', e); }
-    finally { LV.last = Date.now(); LV.ticks++; LV.busy = null; reschedule(); }
+    finally { if(LV.tok === tok){ LV.last = Date.now(); LV.ticks++; LV.busy = null; reschedule(); } }   // a tick cleared by the watchdog does not touch the state when it finally ends
   })();
   return LV.busy;
 }
+function watchdog(){ if(LV.busy && Date.now() - LV.busyAt > WATCHDOG){ LV.tok++; LV.busy = null; LV.err = 'update timed out'; LV.last = Date.now(); console.warn('live: update timed out after ' + WATCHDOG/1000 + ' s — continuing'); reschedule(); return true; } return false; }
 function beat(){
+  watchdog();
   if(document.hidden) return;                                            // paused while hidden
+  if(!LV.busy && LV.close && latestClose() > LV.close){ tick('close'); return; }   // a new close is picked up even with auto-refresh 0 (0 = no periodic price ticks)
   if(LV.next && Date.now() >= LV.next && !LV.busy) tick('timer'); else paint();
 }
-function onVisible(){ if(document.hidden){ paint(); return; } const m = minutes(); if(m > 0 && (!LV.last || Date.now() - LV.last >= m*60e3)) tick('visible'); else paint(); }
+function onVisible(){ if(document.hidden){ paint(); return; } watchdog(); const m = minutes(); if(!LV.busy && ((LV.close && latestClose() > LV.close) || (m > 0 && (!LV.last || Date.now() - LV.last >= m*60e3)))) tick('visible'); else paint(); }
 function start(){
   if(LV.started) return; LV.started = true; LV.close = latestClose();
   syncInputs();
@@ -14421,7 +14513,7 @@ function start(){
   setTimeout(() => tick('load'), 2500);                                  // first tick: FX + tickers + data files
   reschedule();
 }
-window.LIVE = {_beat: beat, _onVisible: onVisible, tick, minutes, setMinutes, reschedule, livePoint, livePx, tail, redrawTails, mtpiTails, pmLoad, pmValid, pmExpected, latestClose, onNewClose, refreshView,
+window.LIVE = {_beat: beat, _onVisible: onVisible, _watchdog: watchdog, withTimeout, nyseTrading, tick, minutes, setMinutes, reschedule, livePoint, livePx, tail, redrawTails, mtpiTails, pmLoad, pmValid, pmExpected, latestClose, onNewClose, refreshView,
   state: () => ({last: LV.last, next: LV.next, close: LV.close, ticks: LV.ticks, err: LV.err, stale: Object.assign({}, LV.stale), pm: {src: PMD.src, err: PMD.err, fileLast: PMD.fileLast, last: pmLast(window.PM_DATA)}, tails: LV.tails.map(t => t.id)}), _lv: LV};
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
@@ -14445,6 +14537,8 @@ window.SDLAB = (function(){
 const DAY = 864e5;
 const S = {hist: null, err: null, tried: 0, keyV: null, keyD: null, busy: null, status: 'sdca_history.json not loaded yet', dirty: true, V: null, D: null, step: ''};
 const yieldNow = () => new Promise(r => setTimeout(r, 0));
+// round 2: yield whenever ~30 ms of work has piled up since the last yield (keeps every main-thread slice short)
+const mkY = () => { let t = performance.now(); return async () => { if(performance.now() - t > 30){ await yieldNow(); t = performance.now(); } }; };
 const dn = d => Math.round(Date.parse(d + 'T00:00:00Z') / DAY);
 const pageOn = () => { const p = document.getElementById('page-sdca'); return !!(p && p.classList && p.classList.contains('active')); };
 const r1 = x => x == null || !isFinite(x) ? null : Math.round(x*10)/10, r2 = x => x == null || !isFinite(x) ? null : Math.round(x*100)/100, ri = x => x == null || !isFinite(x) ? null : Math.round(x);
@@ -14467,8 +14561,9 @@ function validHist(h){
 async function loadHist(){
   S.tried = Date.now();
   try{
-    const r = await fetch('sdca_history.json?t=' + Date.now(), {cache: 'no-store'}); if(!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
-    const h = await r.json(); const bad = validHist(h); if(bad) throw new Error('rejected: ' + bad);
+    const F = window.LIVE_FETCH || ((u, i) => fetch(u, i));
+    const r = await F('sdca_history.json', {cache: 'no-cache'}, 20000); if(!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
+    const h = await (window.LIVE && LIVE.withTimeout ? LIVE.withTimeout(r.json(), 20000, 'sdca_history.json') : r.json()); const bad = validHist(h); if(bad) throw new Error('rejected: ' + bad);
     if(!S.hist || h.asof !== S.hist.asof || h.built !== S.hist.built){ S.hist = h; S.dirty = true; S.err = null; return true; }
     S.err = null; return false;
   }catch(e){ S.err = 'sdca_history.json ' + e.message; if(!S.hist) S.status = S.err + ' — showing the embedded snapshot'; return false; }
@@ -14477,6 +14572,8 @@ async function maybeReload(force){
   const want = new Date(Date.now() - DAY).toISOString().slice(0, 10);
   if(!force && S.hist && S.hist.asof >= want) return false;
   if(!force && !S.hist && !pageOn()) return false;                       // loaded when the SDCA page is first opened
+  // round 2: re-read only when the daily feed (sdca_data.json) already has a newer close than the loaded history
+  if(!force && S.hist){ let fa = null; try{ fa = SDCA.feedAsof(); }catch(e){} if(!(fa && fa > S.hist.asof)) return false; }
   if(!force && Date.now() - S.tried < 10*60e3) return false;               // same-origin file, but at most every 10 min while late
   const ch = await loadHist(); if(ch){ dataChanged(); } return ch;
 }
@@ -14540,7 +14637,7 @@ function sim(C, o){
     } else if(s != null){
       const s2 = Math.round(s*100)/100;
       if(o.reset != null && s < o.reset - 1e-9){ armed = true; if(camp) closeCamp(i, 'reset'); }
-      if(sp && s >= (o.sell ? o.sell.end : 0.5) - 1e-9){ out.sells.push(sp); sp = null; }
+      if(sp && s >= (o.sell ? o.sell.end : 0.5) - 1e-9){ sp.to = dates[i]; out.sells.push(sp); sp = null; }
       if(s >= o.start - 1e-9 && px.B[j]){
         if(!camp && armed){ camp = {from: dates[i], V0: val(i), pct: o.pct, sw: null, days: 0, dep: 0, u: {B: 0, E: 0, S: 0}, cost: 0, bU: 0, bC: 0, px0: px.B[i]}; if(o.reset != null) armed = false; }
         if(camp){ if(o.swOn && !camp.sw && s >= o.sw - 1e-9){ camp.sw = dates[i]; camp.pct = Math.max(o.swBucket, o.pct); }
@@ -14548,16 +14645,16 @@ function sim(C, o){
           if(amt > 1e-9 && m > 0){ buy(amt, j); camp.dep += amt; camp.days++; out.buy.push(i); } }
       }
       if(o.sell && s <= o.sell.zone + 1e-9){
-        if(!sp) sp = {from: dates[i], base: Object.assign({}, u), days: 0, to: dates[i], px0: px.B[i], bQ: 0, bP: 0};
+        if(!sp) sp = {from: dates[i], base: Object.assign({}, u), days: 0, to: null, px0: px.B[i], bQ: 0, bP: 0, frac: 0};
         const m = o.mult ? multOf(tab, Math.round((1 - s2)*100)/100) : 1; let did = false;
         for(const k of ['B', 'E', 'S']){ if(!(u[k] > 0) || !ok[k][j]) continue; const q = Math.min(u[k], sp.base[k]/o.sell.win*m); if(q <= 0) continue;
           const pr = q*px[k][j]*(1 - o.cost[k]); cash += pr; u[k] -= q; did = true; if(k === 'B'){ sp.bQ += q; sp.bP += q*px.B[j]; } }
-        if(did){ sp.days++; sp.to = dates[i]; out.sell.push(i); }
+        if(did){ sp.days++; sp.frac += m/o.sell.win; out.sell.push(i); }
       }
     }
     const v = val(i); out.v.push(v); out.ex.push(v > 0 ? coins(i)/v : 0);
   }
-  if(!hy){ if(camp) closeCamp(i1, 'open'); if(sp){ out.sells.push(sp); } }
+  if(!hy){ if(camp) closeCamp(i1, 'open'); if(sp){ sp.to = dates[i1]; out.sells.push(sp); } }
   else if(camp && camp.days > 0){ camp.to = null; const cv = camp.u.B*(px.B[i1]||0) + camp.u.E*(px.E[i1]||0) + camp.u.S*(px.S[i1]||0); camp.res = camp.cost > 0 ? (cv/camp.cost - 1)*100 : null; out.hand.push(camp); }
   return out;
 }
@@ -14618,7 +14715,7 @@ function onAxis(C, map){ const a = new Array(C.n).fill(null); let last = null, s
 function rspsReady(){ try{ const P = RSPS._internals.getPrices(); return !!(P && P.BTC && P.BTC.length > 200 && RSPS._internals.mtpiRowsSync()); }catch(e){ return false; } }
 
 function keyV(){ const h = S.hist; return h ? [h.asof, h.built, JSON.stringify(rules()), rf()].join('|') : null; }
-function keyD(){ const h = S.hist; if(!h) return null; let k = ''; try{ const P = RSPS._internals.getPrices(), m = RSPS._internals.mtpiRowsSync() || [], L = RSPS._live; k = [P && P.BTC ? P.BTC[P.BTC.length-1].date : '', m.length, m.length ? m[m.length-1].date + ':' + m[m.length-1].mtpi : '', L.cfgHash(), L.univEff(), L.costLabel(), (typeof STATE !== 'undefined' && STATE.liveSignals) ? 'L' : ''].join('|'); }catch(e){} return keyV() + '|' + k; }
+function keyD(){ const h = S.hist; if(!h) return null; let k = ''; try{ const P = RSPS._internals.getPrices(), m = RSPS._internals.mtpiRowsSync() || [], L = RSPS._live; k = [P && P.BTC ? P.BTC[P.BTC.length-1].date : '', m.length, m.length ? m[m.length-1].date + ':' + m[m.length-1].mtpi : '', L.cfgHash(), L.univEff(), L.costLabel()].join('|');   /* round 2: no 'live MTPI computed' flag — the MTPI rows already are in the key (one recompute per new close) */ }catch(e){} return keyV() + '|' + k; }
 
 // ── stage 1: the SDCA on its own (long run) + the valuation zones ──
 function base(R0, over){ return Object.assign({start: R0.start, sw: R0.sw, swOn: true, swBucket: R0.swBucket, pct: R0.pct, win: R0.window, mult: true, w: R0.w, cost: costs(1), y: rf(), lag: 0, tab: R0.mult}, over || {}); }
@@ -14630,16 +14727,16 @@ async function stageLong(C){
   while(iB < C.n - 1 && dates[iB].slice(8) !== '01') iB++;
   const i1 = C.n - 1, b = base(R0, {i0: iB, i1, sell: SELL, reset: 0.5});
   const run = o => sim(C, Object.assign({}, b, o));
-  const L = {SD_H: run({sc: C.H}), SD_R: run({sc: C.R}), SD_P: run({sc: C.P}), SD_Hb: run({sc: C.H, w: {B: 1, E: 0, S: 0}}), SDA_H: run({sc: C.H, sell: null}), SD_H100: run({sc: C.H, pct: 1, swOn: false})};
+  const Y0 = mkY(), L = {}; for(const [k, o] of [['SD_H', {sc: C.H}], ['SD_R', {sc: C.R}], ['SD_P', {sc: C.P}], ['SD_Hb', {sc: C.H, w: {B: 1, E: 0, S: 0}}], ['SDA_H', {sc: C.H, sell: null}], ['SD_H100', {sc: C.H, pct: 1, swOn: false}]]){ await Y0(); L[k] = run(o); }
   await yieldNow();
   const dts = dates.slice(iB, i1 + 1), btc = C.px.B.slice(iB, i1 + 1).map(x => x/C.px.B[iB]);
-  const B = {}; for(const k in L) B[k] = [m13(metrics(dts, L[k].v, btc)), yearly(dts, L[k].v).r];
+  const B = {}; for(const k in L){ await Y0(); B[k] = [m13(metrics(dts, L[k].v, btc)), yearly(dts, L[k].v).r]; }
   B.BTC = [m13(metrics(dts, btc, btc)), yearly(dts, btc).r];
   const months = []; for(let i=0;i<dts.length;i++) if(i === 0 || dts[i].slice(8) === '01') months.push(i);
   const Bv = {}; for(const k of ['SD_H', 'SD_P', 'SDA_H']) Bv[k] = months.map(i => +L[k].v[i].toPrecision(4)); Bv.BTC = months.map(i => +btc[i].toPrecision(4));
   const camp = (o, P) => { const out = []; const all = o.camps.map(c => ({t: 'b', d: c.from, c})).concat(o.sells.map(s => ({t: 's', d: s.from, s}))).sort((x, y) => x.d < y.d ? -1 : 1);
     for(const x of all){ if(x.t === 'b'){ const c = x.c; out.push(['b', c.from, c.to, c.days, Math.round(c.dep/c.V0*100), c.sw, c.bU > 0 ? Math.round(c.bC/c.bU) : null, Math.round(c.px0), r1(c.res)]); }
-      else { const s = x.s; out.push(['s', s.from, s.to, s.days, s.bQ > 0 ? Math.round(s.bP/s.bQ) : null, Math.round(s.px0), s.bQ > 0 ? Math.round((s.bP/s.bQ/s.px0 - 1)*100) : 0]); } }
+      else { const s = x.s; out.push(['s', s.from, s.to, s.days, s.bQ > 0 ? Math.round(s.bP/s.bQ) : null, Math.round(s.px0), Math.round(s.frac*100)]); } }   // c[6] = % of the phase's starting holdings scheduled for sale (as the snapshot)
     return out; };
   // sensitivity: SDCA alone, one rule at a time (live score | point-in-time score)
   const SV = [['Live rules (base)', {}], ['Start zone 0.70', {start: 0.70}], ['Start zone 0.80', {start: 0.80}], ['No 0.90 switch (' + Math.round(R0.pct*100) + '% bucket)', {swOn: false}], ['Switch to 100% bucket', {swBucket: 1}], ['100% bucket from day one', {pct: 1, swOn: false}],
@@ -14647,9 +14744,9 @@ async function stageLong(C){
     ['BTC only', {w: {B: 1, E: 0, S: 0}}], ['50% BTC / 30% ETH / 20% SOL', {w: {B: 0.5, E: 0.3, S: 0.2}}], ['70% BTC / 30% ETH', {w: {B: 0.7, E: 0.3, S: 0}}],
     ['Sell zone ≤ 0.15', {sell: Object.assign({}, SELL, {zone: 0.15})}], ['Sell zone ≤ 0.20', {sell: Object.assign({}, SELL, {zone: 0.20})}], ['Sell zone ≤ 0.30', {sell: Object.assign({}, SELL, {zone: 0.30})}], ['Sell zone ≤ 0.35', {sell: Object.assign({}, SELL, {zone: 0.35})}],
     ['Sell over 30 days', {sell: Object.assign({}, SELL, {win: 30})}], ['Sell over 120 days', {sell: Object.assign({}, SELL, {win: 120})}], ['Campaign reset at 0.40', {reset: 0.40}], ['Campaign reset at 0.60', {reset: 0.60}], ['Never sell (accumulate & hold)', {sell: null}]];
-  const sSD = []; for(const [lab, o] of SV){ sSD.push([lab, m8(metrics(dts, run(Object.assign({sc: C.H}, o)).v, btc)), m8(metrics(dts, run(Object.assign({sc: C.P}, o)).v, btc))]); }
+  const Y = mkY(); const sSD = []; for(const [lab, o] of SV){ await Y(); sSD.push([lab, m8(metrics(dts, run(Object.assign({sc: C.H}, o)).v, btc)), m8(metrics(dts, run(Object.assign({sc: C.P}, o)).v, btc))]); }
   await yieldNow();
-  const stSD = []; for(let y = +dates[iB].slice(0, 4) + 1; ; y++){ const d = y + '-01-01', i0 = dates.indexOf(d); if(i0 < 0 || i1 - i0 < 365) break;
+  const stSD = []; for(let y = +dates[iB].slice(0, 4) + 1; ; y++){ await Y(); const d = y + '-01-01', i0 = dates.indexOf(d); if(i0 < 0 || i1 - i0 < 365) break;
     const dd = dates.slice(i0, i1 + 1), bb = C.px.B.slice(i0, i1 + 1).map(x => x/C.px.B[i0]), o = Object.assign({}, b, {i0});
     stSD.push([d, m8(metrics(dd, sim(C, Object.assign({}, o, {sc: C.H})).v, bb)), m8(metrics(dd, sim(C, Object.assign({}, o, {sc: C.P})).v, bb)), m8(metrics(dd, bb, bb))]); }
   return {iB, L, B, Bv, months, dts, btc, cH: camp(L.SD_H), cP: camp(L.SD_P), sSD, stSD};
@@ -14671,11 +14768,11 @@ async function stageHybrid(C, LR){
   const L = RSPS._live, I = RSPS._internals, P = I.getPrices(), M = mtpiRows(); if(!M) throw new Error('MTPI not available');
   const W = {prep: L.btPrepare(P, M.rows), pcs: {}, caches: {}}, eff = L.univEff(), start = '2021-07-01';
   S.step = 'RSPS backtest (as you run it)'; await yieldNow();
-  const main = L.robBook(W, {}, {start, offsets: [0]});
+  const main = await L.robBookAsync(W, {}, {start, offsets: [0]});   // round 2: ~40 ms slices
   S.step = 'RSPS backtest (other coin lists)'; await yieldNow();
   let alt = null, altLab;
-  try{ if(eff === 'Dynamic'){ const sl = L.staticLists(); alt = L.robBook(W, {_alts: sl.alts, _hb: sl.hb}, {start, offsets: [0]}); altLab = 'today\'s Static lists'; }
-    else { alt = L.robBook(W, {_dyn: L.dynRule()}, {start, offsets: [0]}); altLab = 'the dynamic Alts / High Beta rule (top 5 by 90-day $ volume, re-rated monthly from data known then; today\'s coin pool)'; } }catch(e){ console.warn('sdlab alt RSPS', e); }
+  try{ if(eff === 'Dynamic'){ const sl = L.staticLists(); alt = await L.robBookAsync(W, {_alts: sl.alts, _hb: sl.hb}, {start, offsets: [0]}); altLab = 'today\'s Static lists'; }
+    else { alt = await L.robBookAsync(W, {_dyn: L.dynRule()}, {start, offsets: [0]}); altLab = 'the dynamic Alts / High Beta rule — top 5 by 90-day $ volume, re-rated monthly from data known then, but picked from today\'s coin pool (survivorship remains)'; } }catch(e){ console.warn('sdlab alt RSPS', e); }
   await yieldNow();
   const bk = {H: eff === 'Dynamic' ? (alt || main) : main, N: eff === 'Dynamic' ? main : (alt || main)};
   const toAxis = b => { const m = new Map(); b.d.forEach((d, i) => m.set(d, b.runs && b.runs[0] ? b.runs[0].v[i] : b.v[i])); return onAxis(C, m); };
@@ -14689,13 +14786,14 @@ async function stageHybrid(C, LR){
   const dts = C.dates.slice(i0, i1 + 1), btc = C.px.B.slice(i0, i1 + 1).map(x => x/C.px.B[i0]);
   const nr = a => a.slice(i0, i1 + 1).map(x => x/a[i0]);
   const sdw = Object.assign({}, base(R0, {i0, i1, sell: SELL, reset: 0.5}));
-  const X = {HY_H: runH({}), HY_P: runN({}), HY_R: sim(C, Object.assign({}, hb, {sc: C.R, R: RN})), HY_H0: runH({ro: 'cash'}), HY_P0: runN({ro: 'cash'}),
-    SD_H: sim(C, Object.assign({}, sdw, {sc: C.H})), SD_P: sim(C, Object.assign({}, sdw, {sc: C.P})), SDA_H: sim(C, Object.assign({}, sdw, {sc: C.H, sell: null}))};
+  const Y1 = mkY(), X = {};
+  for(const [k, f] of [['HY_H', () => runH({})], ['HY_P', () => runN({})], ['HY_R', () => sim(C, Object.assign({}, hb, {sc: C.R, R: RN}))], ['HY_H0', () => runH({ro: 'cash'})], ['HY_P0', () => runN({ro: 'cash'})],
+    ['SD_H', () => sim(C, Object.assign({}, sdw, {sc: C.H}))], ['SD_P', () => sim(C, Object.assign({}, sdw, {sc: C.P}))], ['SDA_H', () => sim(C, Object.assign({}, sdw, {sc: C.H, sell: null}))]]){ await Y1(); X[k] = f(); }
   const V = {RS_H: nr(RH), RS_N: nr(RN), BTC: btc};
   for(const k in X) V[k] = X[k].v;
   { const w = R0.w, e = C.px.E, s = C.px.S, b0 = C.px.B[i0]; V.B633 = dts.map((_, q) => { const i = i0 + q; let v = 0.6*C.px.B[i]/b0; v += e[i0] > 0 ? 0.3*e[i]/e[i0] : 0.3*C.px.B[i]/b0; v += s[i0] > 0 ? 0.1*s[i]/s[i0] : 0.1*C.px.B[i]/b0; return v; }); }
   S.step = 'metrics'; await yieldNow();
-  const A = {}; for(const k of ['HY_H', 'HY_P', 'HY_R', 'HY_H0', 'HY_P0', 'RS_H', 'RS_N', 'SD_H', 'SD_P', 'SDA_H', 'BTC', 'B633']) A[k] = [m13(metrics(dts, V[k], btc)), yearly(dts, V[k]).r];
+  const A = {}; for(const k of ['HY_H', 'HY_P', 'HY_R', 'HY_H0', 'HY_P0', 'RS_H', 'RS_N', 'SD_H', 'SD_P', 'SDA_H', 'BTC', 'B633']){ await Y1(); A[k] = [m13(metrics(dts, V[k], btc)), yearly(dts, V[k]).r]; }
   const yl = yearly(dts, btc).lab, fmtM = d => new Date(Date.parse(d + 'T00:00:00Z')).toLocaleDateString('en-AU', {day: 'numeric', month: 'short', timeZone: 'UTC'});
   const yearsA = yl.map((y, k) => k === 0 && dts[0].slice(5) !== '01-01' ? y + ' (from ' + fmtM(dts[0]) + ')' : k === yl.length - 1 ? y + ' (to ' + fmtM(dts[dts.length-1]) + ')' : y);
   // samples: the 1st and 15th of each month + the last close
@@ -14714,10 +14812,10 @@ async function stageHybrid(C, LR){
   const HV = [['Live rules (base)', {}], ['Start zone 0.70', {start: 0.70}], ['Start zone 0.80', {start: 0.80}], ['No 0.90 switch (' + Math.round(R0.pct*100) + '% bucket)', {swOn: false}], ['Switch to 100% bucket', {swBucket: 1}], ['100% bucket from day one', {pct: 1, swOn: false}],
     ['Window 30 days', {win: 30}], ['Window 45 days', {win: 45}], ['Window 90 days', {win: 90}], ['Window 120 days', {win: 120}], ['No multipliers (flat 1×)', {mult: false}], ['1-day execution lag (SDCA buys)', {lag: 1}], ['SDCA costs doubled', {cost: costs(2)}], ['No interest on the SDCA\'s cash', {y: 0}],
     ['BTC only', {w: {B: 1, E: 0, S: 0}}], ['50% BTC / 30% ETH / 20% SOL', {w: {B: 0.5, E: 0.3, S: 0.2}}], ['70% BTC / 30% ETH', {w: {B: 0.7, E: 0.3, S: 0}}], ['No RSPS trend sleeve in risk-off (SDCA + cash only)', {ro: 'cash'}]];
-  const sHY = HV.map(([lab, o]) => [lab, m8(metrics(dts, runH(o).v, btc)), m8(metrics(dts, runN(o).v, btc))]);
+  const Y = mkY(); const sHY = []; for(const [lab, o] of HV){ await Y(); sHY.push([lab, m8(metrics(dts, runH(o).v, btc)), m8(metrics(dts, runN(o).v, btc))]); }
   await yieldNow();
   const stHY = []; { const cand = [dts[0]]; for(let y = +dts[0].slice(0, 4); y <= +dts[dts.length-1].slice(0, 4); y++) for(const md of ['-01-01', '-07-01']){ const d = y + md; if(d > dts[0]) cand.push(d); }
-    for(const d of cand){ const j0 = C.dates.indexOf(d); if(j0 < 0 || i1 - j0 < 365 || stHY.length >= 6) continue; const dd = C.dates.slice(j0, i1 + 1), bb = C.px.B.slice(j0, i1 + 1).map(x => x/C.px.B[j0]), nr2 = arr => arr.slice(j0, i1 + 1).map(x => x/arr[j0]);
+    for(const d of cand){ await Y(); const j0 = C.dates.indexOf(d); if(j0 < 0 || i1 - j0 < 365 || stHY.length >= 6) continue; const dd = C.dates.slice(j0, i1 + 1), bb = C.px.B.slice(j0, i1 + 1).map(x => x/C.px.B[j0]), nr2 = arr => arr.slice(j0, i1 + 1).map(x => x/arr[j0]);
       stHY.push([d, m8(metrics(dd, sim(C, Object.assign({}, hb, {i0: j0, sc: C.H, R: RH})).v, bb)), m8(metrics(dd, nr2(RH), bb)), m8(metrics(dd, sim(C, Object.assign({}, hb, {i0: j0, sc: C.P, R: RN})).v, bb)), m8(metrics(dd, nr2(RN), bb)), m8(metrics(dd, bb, bb))]); } }
   return {i0, i1, dts, A, Av, Aex, AdDates: sIdx.map(q => dts[q]), ph, phAgg: {H: agg(5, 6), N: agg(7, 8)}, hcH: hc(X.HY_H), hcN: hc(X.HY_P), sHY, stHY, yearsA, mt, hyH: X.HY_H, eff, altLab, mtLab: (() => { try{ return (typeof mtpiModeLabelBase === 'function' ? mtpiModeLabelBase() : 'dashboard MTPI') + (M.pre ? '; before ' + M.rows[M.pre].date + ' recomputed in the browser from the indicator recipes' : ''); }catch(e){ return 'dashboard MTPI'; } })()};
 }
@@ -14725,15 +14823,15 @@ function verdictOf(D, HY){
   const A = D.A, p = x => x == null ? '—' : x.toFixed(1) + '%', s = [];
   const beatH = A.HY_H[0][0] >= A.RS_H[0][0], beatN = A.HY_P[0][0] >= A.RS_N[0][0];
   const shb = [A.HY_H[0][3] >= A.RS_H[0][3], A.HY_P[0][3] >= A.RS_N[0][3]].filter(Boolean).length, cab = [A.HY_H[0][5] >= A.RS_H[0][5], A.HY_P[0][5] >= A.RS_N[0][5]].filter(Boolean).length;
-  s.push('<b>' + (beatH && beatN ? 'The hybrid beats the RSPS alone on return' : !beatH && !beatN ? 'The hybrid trails the RSPS alone on return' : 'Hybrid vs RSPS alone is mixed') + '.</b> Over ' + D.meta.from + ' → ' + D.meta.to + ' it made ' + p(A.HY_H[0][0]) + ' a year with hindsight and <b>' + p(A.HY_P[0][0]) + ' without</b>, versus ' + p(A.RS_H[0][0]) + ' / ' + p(A.RS_N[0][0]) + ' for the RSPS alone and ' + p(A.BTC[0][0]) + ' for BTC. Sharpe is as good or better than the RSPS alone in ' + shb + ' of 2 versions, Calmar in ' + cab + ' of 2.');
+  s.push('<b>' + (beatH && beatN ? 'The hybrid beats the RSPS alone on return' : !beatH && !beatN ? 'The hybrid trails the RSPS alone on return' : 'Hybrid vs RSPS alone is mixed') + '.</b> Over ' + D.meta.from + ' → ' + D.meta.to + ' it made ' + p(A.HY_H[0][0]) + ' a year (' + D.labels._kH + ') and <b>' + p(A.HY_P[0][0]) + ' (' + D.labels._kN + ')</b>, versus ' + p(A.RS_H[0][0]) + ' / ' + p(A.RS_N[0][0]) + ' for the RSPS alone and ' + p(A.BTC[0][0]) + ' for BTC. Sharpe is as good or better than the RSPS alone in ' + shb + ' of 2 versions, Calmar in ' + cab + ' of 2.');
   const o = D.phAgg.N[0];
-  s.push('<b>The SDCA only acts in risk-off.</b> It never touches the RSPS phases (the MTPI hands everything over), so the difference comes from the ' + o.n + ' risk-off phases: the hybrid made ' + (o.hy > 0 ? '+' : '') + p(o.hy) + ' across them without hindsight where the RSPS alone made ' + (o.rs > 0 ? '+' : '') + p(o.rs) + ' and BTC ' + (o.btc > 0 ? '+' : '') + p(o.btc) + ' (it helped in ' + o.win + ' phases and hurt in ' + o.loss + ').');
+  s.push('<b>The SDCA only acts in risk-off.</b> It never touches the RSPS phases (the MTPI hands everything over), so the difference comes from the ' + o.n + ' risk-off phases: the hybrid made ' + (o.hy > 0 ? '+' : '') + p(o.hy) + ' across them (' + D.labels._kN + ') where the RSPS alone made ' + (o.rs > 0 ? '+' : '') + p(o.rs) + ' and BTC ' + (o.btc > 0 ? '+' : '') + p(o.btc) + ' (it helped in ' + o.win + ' phases and hurt in ' + o.loss + ').');
   const B = D.B, sv = B.SD_H[0], bv = B.BTC[0], fs = (D.cH || []).find(c => c[0] === 's' && c[3] > 0);
-  s.push('<b>SDCA on its own, ' + D.meta.bFrom.slice(0, 4) + ' → now:</b> ' + p(sv[0]) + ' a year (' + p(B.SD_P[0][0]) + ' with the point-in-time score), volatility ' + p(sv[1]) + ', worst drawdown ' + p(sv[6]) + ', Sharpe ' + (sv[3] == null ? '—' : sv[3].toFixed(2)) + ' — against ' + p(bv[0]) + ', ' + p(bv[1]) + ', ' + p(bv[6]) + ' and ' + (bv[3] == null ? '—' : bv[3].toFixed(2)) + ' for BTC.' + (fs ? ' Selling on valuation exits bull markets early (its first selling phase began ' + fs[1] + ' at an average of about $' + (fs[4] || 0).toLocaleString('en-US') + ').' : ''));
+  s.push('<b>SDCA on its own, ' + D.meta.bFrom.slice(0, 4) + ' → now:</b> ' + p(sv[0]) + ' a year (' + p(B.SD_P[0][0]) + ' with the reduced-hindsight score), volatility ' + p(sv[1]) + ', worst drawdown ' + p(sv[6]) + ', Sharpe ' + (sv[3] == null ? '—' : sv[3].toFixed(2)) + ' — against ' + p(bv[0]) + ', ' + p(bv[1]) + ', ' + p(bv[6]) + ' and ' + (bv[3] == null ? '—' : bv[3].toFixed(2)) + ' for BTC.' + (fs ? ' Selling on valuation exits bull markets early (its first selling phase began ' + fs[1] + ' at an average of about $' + (fs[4] || 0).toLocaleString('en-US') + ').' : ''));
   const g = D.agree, dc = Math.abs(A.RS_H[0][0] - A.RS_N[0][0]);
-  s.push('<b>Hindsight in the SDCA signal:</b> the point-in-time score has a ' + (g.corrHP == null ? '—' : g.corrHP.toFixed(2)) + ' correlation with the live score and ' + g.buyHP + ' of its ' + g.buyP + ' buy-zone days are also buy-zone days of the live score (' + g.buyH + '). <b>Coin lists:</b> RSPS with hindsight vs without differ by ' + dc.toFixed(1) + ' points of CAGR.');
+  s.push('<b>Hindsight in the SDCA signal:</b> the reduced-hindsight score has a ' + (g.corrHP == null ? '—' : g.corrHP.toFixed(2)) + ' correlation with the live score and ' + g.buyHP + ' of its ' + g.buyP + ' buy-zone days are also buy-zone days of the live score (' + g.buyH + '). <b>Coin lists:</b> RSPS on the two coin-list versions differs by ' + dc.toFixed(1) + ' points of CAGR.');
   const xs = D.sHY.slice(1).map(r => r[1][0]).filter(x => x != null);
-  if(xs.length) s.push('<b>One rule at a time:</b> the hybrid\'s CAGR (with hindsight) ranges from ' + p(Math.min(...xs)) + ' to ' + p(Math.max(...xs)) + ' across the variants in section 5 (base ' + p(D.sHY[0][1][0]) + '). Expect live results nearer the no-hindsight rows.');
+  if(xs.length) s.push('<b>One rule at a time:</b> the hybrid\'s CAGR (with hindsight) ranges from ' + p(Math.min(...xs)) + ' to ' + p(Math.max(...xs)) + ' across the variants in section 5 (base ' + p(D.sHY[0][1][0]) + '). Expect live results nearer the reduced-hindsight rows.');
   return s;
 }
 function howOf(D, R0){
@@ -14743,7 +14841,7 @@ function howOf(D, R0){
     '<b>Hybrid, as you run it:</b> while the MTPI is > 0 the portfolio is the RSPS backtest. When it closes ≤ 0 the RSPS does what its settings say in risk-off and the SDCA starts a campaign sized on the whole portfolio, paid from the cash; when the MTPI turns positive all SDCA coins are sold at that close and the money joins the RSPS. The RSPS part is scaled from its own backtest curve (exact while it holds enough cash). A variant with cash only in risk-off is also shown.',
     '<b>SDCA on its own (full cycle):</b> the live buying rules plus a mirror-image selling rule (the live SDCA has no sell side): sell every day the score is ≤ 0.25, 1/61 of the holdings at the start of the selling phase × the mirrored multiplier; a selling phase ends when the score is back at 0.50; a new buy campaign needs the score to drop below 0.50 first. Not tuned; other levels are in section 5.',
     '<b>Costs and cash:</b> the RSPS backtest\'s own cost model (' + M.cost + ': BTC ' + (c.B*1e4).toFixed(1) + ' bp, ETH ' + (c.E*1e4).toFixed(1) + ' bp, SOL ' + (c.S*1e4).toFixed(1) + ' bp per trade); cash earns ' + (y*100).toFixed(1) + '% a year (your cash-yield setting, also the risk-free rate). No taxes.',
-    '<b>No hindsight:</b> the SDCA score ranked only against data known that day (reduced-hindsight score; the true live record from ' + (M.liveFrom || '—') + ') and the RSPS on point-in-time coin lists (' + M.alt + ').',
+    '<b>Reduced hindsight (not zero):</b> the SDCA score with each reading ranked only against its own past (the 9 readings are still checkonchain\'s refitted history; the true live record replaces them from ' + (M.liveFrom || '—') + '), and the RSPS on coin lists not taken from today (' + M.alt + '). The MTPI was designed in 2026 and is in every hybrid and RSPS row.',
     '<b>Metrics</b> as in the RSPS backtests: CAGR, annualised volatility, CAGR ÷ volatility, Sharpe and Sortino (daily, 365-day year, vs the cash yield), Calmar, days from the peak before the worst drawdown back to that peak, longest time under water, and up / down capture against BTC from monthly returns.',
     '<b>Limits:</b> the hybrid window is limited by the RSPS price history the dashboard loads (' + M.from + ' →) and the MTPI history; the valuation bands are an estimate (see the chart notes). Recomputed in this browser whenever the data or your settings change; the latest close is ' + D.asof + '.'];
 }
@@ -14756,7 +14854,7 @@ async function compute(force){
     S.LR = await stageLong(C); S.keyV = kV; S.dirty = false;
     // V without the hybrid (cash in risk-off) until the RSPS is ready
     let hy0 = null, mt0 = null; try{ const M = mtpiRows(); if(M){ mt0 = onAxis(C, new Map(M.rows.map(r => [r.date, r.mtpi]))); const R1 = new Array(C.n).fill(1); const i0 = mt0.findIndex(x => x != null); if(i0 >= 0) hy0 = sim(C, Object.assign(base(rules(), {i0, i1: C.n - 1, mt: mt0, R: R1, ro: 'cash'}), {sc: C.H})); } }catch(e){}
-    S.V = makeV(C, S.LR, hy0, mt0); try{ SDV.set(S.V); }catch(e){ console.warn('sdv set', e); }
+    await yieldNow(); S.V = makeV(C, S.LR, hy0, mt0); await yieldNow(); try{ SDV.set(S.V); }catch(e){ console.warn('sdv set', e); }
     S.status = 'valuation zones current to ' + C.asof + '; deep-dive waiting for the RSPS prices + MTPI';
   }
   if(!rspsReady()){ try{ RSPS.autorun(); }catch(e){} return false; }
@@ -14771,30 +14869,49 @@ async function compute(force){
     cH: LR.cH, cP: LR.cP, agree, sHY: X.sHY, sSD: LR.sSD, stSD: LR.stSD, stHY: X.stHY, lastBtc: C.px.B[C.n - 1],
     meta: {at: new Date().toLocaleString('en-AU', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}), from: X.dts[0], to: X.dts[X.dts.length-1], years: (X.dts.length - 1)/365, bFrom: LR.dts[0], built: C.h.built, mtpi: X.mtLab,
       rsps: (() => { try{ return RSPS.CFG.preset + ' profile, ' + X.eff + ' universe, settings #' + RSPS._live.cfgHash(); }catch(e){ return 'current settings'; } })(), alt: X.altLab, cost: RSPS._live.costLabel(), liveFrom: C.h.live && C.h.live.dates && C.h.live.dates[0], yearsA: X.yearsA, yearsB: yearly(LR.dts, LR.btc).lab}};
+  { const dyn = X.eff === 'Dynamic';
+    // round 2 (precise labels): which hybrid is the one the owner runs depends on the universe mode
+    D.labels = dyn ? {
+      HY_H: 'Hybrid — refitted score + today\'s Static lists (hindsight; not what you run)', HY_P: 'Hybrid — as you run it: Dynamic lists (point-in-time) + reduced-hindsight score',
+      RS_H: 'RSPS only — today\'s Static lists (hindsight)', RS_N: 'RSPS only — as you run it: Dynamic lists (point-in-time)',
+      SD_H: 'SDCA only, full cycle — refitted score (hindsight)', SD_P: 'SDCA only, full cycle — reduced-hindsight score',
+      h_HY_H: 'Hybrid · refitted score · today\'s Static lists', h_HY_R: 'Hybrid · reduced-hindsight score · Dynamic lists', h_HY_P: 'Hybrid · reduced-hindsight score + live record · Dynamic lists (as you run it)',
+      h_HY_H0: 'Hybrid without the RSPS risk-off sleeve · refitted score · Static lists', h_HY_P0: 'Hybrid without the RSPS risk-off sleeve · reduced hindsight · Dynamic lists',
+      _tabH: 'Refitted score + Static lists', _tabN: 'As you run it (Dynamic, reduced hindsight)', _kH: 'Static lists, hindsight', _kN: 'as you run it (Dynamic)', _kRN: 'as you run it (Dynamic)', _cH: 'Hybrid (Static lists)', _cN: 'Hybrid (as you run it)'}
+    : {
+      HY_H: 'Hybrid — as you run it: Static lists + refitted score (hindsight)', HY_P: 'Hybrid — reduced hindsight: point-in-time score + lists re-rated monthly (today\'s coin pool)',
+      RS_H: 'RSPS only — as you run it: today\'s Static lists (hindsight)', RS_N: 'RSPS only — reduced hindsight: lists re-rated monthly from today\'s coin pool',
+      SD_H: 'SDCA only, full cycle — refitted score (hindsight)', SD_P: 'SDCA only, full cycle — reduced-hindsight score',
+      h_HY_H: 'Hybrid · refitted score · today\'s Static lists (as you run it)', h_HY_R: 'Hybrid · reduced-hindsight score · lists re-rated monthly (today\'s coin pool)', h_HY_P: 'Hybrid · reduced-hindsight score + live record · lists re-rated monthly (today\'s coin pool)',
+      h_HY_H0: 'Hybrid without the RSPS risk-off sleeve · hindsight', h_HY_P0: 'Hybrid without the RSPS risk-off sleeve · reduced hindsight',
+      _tabH: 'As you run it (Static lists, hindsight)', _tabN: 'Reduced hindsight', _kH: 'as you run it (hindsight)', _kN: 'reduced hindsight', _kRN: 'reduced hindsight (today\'s coin pool)', _cH: 'Hybrid (as you run it)', _cN: 'Hybrid (reduced hindsight)'};
+    Object.assign(D.labels, {b_SD_H: 'SDCA full cycle · refitted score (hindsight) · 60/30/10', b_SD_R: 'SDCA full cycle · reduced-hindsight score', b_SD_P: 'SDCA full cycle · reduced-hindsight score + live record'}); }
   D.verdict = verdictOf(D); D.how = howOf(D, R0);
   S.D = D; S.keyD = kD;
-  try{ SDB.set(D); }catch(e){ console.warn('sdb set', e); }
+  await yieldNow(); try{ SDB.set(D); }catch(e){ console.warn('sdb set', e); } await yieldNow();
   // the valuation chart's hybrid ticks / MTPI bands now come from the real hybrid run
   try{ const hy = Object.assign({}, X.hyH, {fromRsps: true, buy: X.hyH.buy}); S.V = makeV(C, LR, hy, X.mt); SDV.set(S.V); }catch(e){ console.warn('sdv set', e); }
   S.status = 'current to ' + C.asof;
   return true;
 }
-function ensure(force){
-  if(S.busy) return S.busy;
+function ensure(force, fromHold){
+  if(S.hold && !fromHold){ S.pending = true; return Promise.resolve(false); }   // a new close is being loaded: one compute when it settles
+  if(S.busy){ S.again = true; if(force) S.againForce = true; return S.busy; }   // round 2: re-checked once the running compute ends
   S.busy = (async () => {
     try{
       if(!S.hist) await loadHist();
       if(!S.hist){ try{ SDV.redraw(); }catch(e){} return false; }
       return await compute(!!force);
     }catch(e){ S.status = 'live recompute failed (' + ((e && e.message) || e) + ') — showing the last good result or the embedded snapshot'; console.warn('SDLAB', e); try{ SDV.redraw(); }catch(e2){} return false; }
-    finally { S.busy = null; }
+    finally { S.busy = null; if(S.again && !S.hold){ const f = !!S.againForce; S.again = false; S.againForce = false; if(pageOn()) setTimeout(() => ensure(f), 0); } }
   })();
   return S.busy;
 }
-function dataChanged(){ if(pageOn()) ensure(); }   // compute() compares the data/settings key, so this is cheap when nothing changed
-function invalidate(){ S.dirty = true; S.keyD = null; if(pageOn()) ensure(); }
+function dataChanged(){ if(S.hold){ S.pending = true; return; } if(pageOn()) ensure(); }   // compute() compares the data/settings key, so this is cheap when nothing changed
+function invalidate(){ S.dirty = true; S.keyD = null; if(S.hold){ S.pending = true; return; } if(pageOn()) ensure(); }
+function hold(on){ S.hold = !!on; if(!on && (S.pending || S.again)){ S.pending = false; S.again = false; if(pageOn()) ensure(false, true); } }
 function liveTick(){ if(!pageOn()) return; try{ SDV.redraw(); }catch(e){} try{ SDB.redraw(); }catch(e){} }
-return {ensure, maybeReload, loadHist, dataChanged, invalidate, liveTick, status, sim, metrics, bands, forward, validHist, buildCtx, rules, _S: S};
+return {ensure, maybeReload, loadHist, dataChanged, invalidate, hold, liveTick, status, sim, metrics, bands, forward, validHist, buildCtx, rules, _S: S};
 })();
 </script>
 <script>

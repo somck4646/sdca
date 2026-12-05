@@ -5,12 +5,12 @@ name: Market data (Portfolio / Trend)
 # Append-only: stored history is never rewritten (only values marked provisional in meta.provisional are replaced by
 # FRED's official value once published). On bad or inconsistent data the job fails (GitHub emails you), pm_data.json
 # stays as it was, and the dashboard keeps using the last good file (or its embedded snapshot).
-# A day is appended once its BTC close (end of that UTC day) exists, so the 22:41 UTC run (after the US close) mostly
+# A day is appended once its BTC close (end of that UTC day) exists, so the 23:41 UTC run (after the US close) mostly
 # catches up missed days and the 00:41 UTC run adds the US day that has just ended.
 
 on:
   schedule:
-    - cron: '41 22 * * 1-5'   # Mon–Fri 22:41 UTC, after the US close
+    - cron: '41 23 * * 1-5'   # Mon–Fri 23:41 UTC, ≥ 2h40 after the US close (no preliminary closes)
     - cron: '41 0 * * 2-6'    # Tue–Sat 00:41 UTC, after that day's UTC (BTC) close
   workflow_dispatch:
     inputs:
