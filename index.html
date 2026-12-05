@@ -11203,6 +11203,13 @@ function hldMarkRebalanced(){
   const tg = hldTargets(); if(!tg || !LAST_RES) return;
   const s = hldLoad(), book = hldBook(), m = tg.m;
   if(hldBlockers(book).length && !confirm('Trade instructions are blocked (stale or missing data). Mark the rebalance as done anyway?')) return;
+  // round 3: what was executed decides what is stored, exactly as btRun: a residual trend trade changes nothing (btRun keeps
+  // roBase / rmLast from the last FULL rebalance), an early resize only moves the sleeve (rmLast.sl = sleeve now); only a
+  // full rebalance (scheduled, flip, early-resize-full, or a voluntary one) replaces date, sleeve, floor state and base
+  let td = null; try{ td = hldToday(book, tg); }catch(e){}
+  const prev = s.lastReb && s.lastReb.date ? s.lastReb : null;
+  if(prev && td && td.mode === 'trend'){ s.lastReb = Object.assign({}, prev, {lastPartial: {mode: 'trend', date: LAST_RES.lastDate, coins: td.only, at: new Date().toISOString()}}); hldSave(); hldRenderAll(); return; }
+  if(prev && td && td.mode === 'resize'){ s.lastReb = Object.assign({}, prev, {sl: tg.g.sleeve, lastPartial: {mode: 'resize', date: LAST_RES.lastDate, ratio: td.ratio, at: new Date().toISOString()}}); hldSave(); hldRenderAll(); return; }
   const roBase = {}; for(const r of LAST_RES.rows) if(r.alloc > 1e-6) roBase[r.asset] = r.alloc;
   s.lastReb = {date: LAST_RES.lastDate, sl: tg.g.sleeve, held: !!tg.g.held, residual: !!tg.g.residual, inv: tg.inv, mtpi: m ? m.mtpi : null, mtpiDate: m ? m.date : null, roBase: (tg.g.residual || tg.g.held) ? roBase : null, at: new Date().toISOString()};
   hldSave();
@@ -11264,6 +11271,7 @@ function hldPlanRows(book, tg, mode, td){
   order.push(...MAIN_TAIL);
   for(const a in book.byAsset) if(!order.includes(a)) order.push(a);
   for(const a in tg.t) if(!order.includes(a)) order.push(a);
+  if(mode === 'trend' && td && td.only) for(const a of td.only) if(!order.includes(a)) order.push(a);   // round 3: a residual coin from the last rebalance's base that is no longer in today's RSPS allocation was dropped from the plan, so its trend-up BUY never showed
   const rows = order.map(a => {
     const c = book.w(a); const t = hldExcluded().includes(a) ? c : mode === 'resize' ? c*ratio : mode === 'trend' ? (td && td.only.includes(a) ? (td.ttg[a] || 0) : c) : (tg.t[a] || 0);
     const price = book.byAsset[a] ? book.byAsset[a].price : (HLD.px[a] && HLD.px[a].usd) || hldLastClose(a);

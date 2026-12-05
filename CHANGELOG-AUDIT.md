@@ -737,3 +737,15 @@ Needs data / to watch on the first GitHub runs:
 - Yahoo's chart API, Coin Metrics' community API and FRED were not reachable from the build sandbox. Parsers are written to their documented formats and tested on fixtures only. Check the first market-data run's log (`meta.update.sources` shows Yahoo or Stooq per ticker).
 - Stooq is accepted only if its closes on the last stored days match the stored ones within 0.5%. A dividend-adjusted Stooq series is refused.
 - The restatement of the refitted checkonchain history against the live record, over the last 15 days, is at most 0.0015 on score9 and 0.003 per indicator. It reaches 0.0075 on 2026-11-18, which is outside those 15 days.
+
+## Round 3 — live == btRun at every rebalance-calendar alignment (residual trend trades)
+- `tests/test_eqgate_multiday.js` now runs every sequence at all 3 alignments of the 3-day UTC rebalance calendar (end
+  date shifted 0/1/2 days, forced trend pattern shifted with it), so it no longer passes or fails depending on the run date.
+- Root cause 1 (`hldPlanRows`): on a risk-off "trend" day, a coin from the last full rebalance's residual base that had
+  dropped out of today's RSPS allocation was left out of the plan table, so its trend-up BUY never appeared (banner said
+  TRADE TODAY, list said "Already on target"). Fixed: trend-trade coins are always listed.
+- Root cause 2 (`hldMarkRebalanced`): pressing "Mark rebalance done" after a residual trend trade or an early resize
+  replaced the stored rebalance (date, floor state and residual base) with today's, whereas btRun keeps the base from
+  the last FULL rebalance (a resize only moves the sleeve). Later trend trades before the next scheduled rebalance then
+  used the wrong base (could buy a coin btRun would not, or miss one). Fixed: trend → nothing replaced; resize → sleeve
+  only; full/flip → everything, as btRun.
