@@ -80,7 +80,9 @@ ok(H.validate(SEED, {pxTail: true}).length === 0, 'seed passes the job’s valid
 ok(SEED.asof === '2026-12-03' && SEED.start === '2010-07-17' && SEED.dates[0] === SEED.start && SEED.dates[n - 1] === SEED.asof, 'seed covers 2010-07-17..2026-12-03 (' + n + ' days)');
 ok(SEED.score9.every((v, i) => (v == null) === IDS.some(id => SEED.ind[id].score[i] == null)), 'score9 is null exactly where an indicator is missing (first full day ' + SEED.dates[SEED.score9.findIndex(v => v != null)] + ')');
 ok(SEED.px.ETH.findIndex(v => v != null) === A['2017-08-17'] && SEED.px.SOL.findIndex(v => v != null) === A['2020-08-11'] && SEED.px.BTC[0] != null, 'px: ETH from 2017-08-17, SOL from 2020-08-11, BTC from the start (checkonchain before Binance)');
-const HL = fs.readFileSync(path.join(ROOT, 'history.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
+// history.jsonl grows every day on main (sdca.yml); the committed seed is a snapshot that the same job rebuilds after the
+// new line is written. Compare only the days the seed covers, so a newer history.jsonl line never fails this test.
+const HL = fs.readFileSync(path.join(ROOT, 'history.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l)).filter(l => l.d <= SEED.asof);
 ok(JSON.stringify(SEED.live.dates) === JSON.stringify(HL.map(l => l.d)) && SEED.live.score9.every((v, i) => v === HL[i].bottom), 'seed live block = history.jsonl (' + HL.length + ' days)');
 // (4) research-data checks
 const last15 = HL.slice(-15); const diffs = last15.map(l => ({d: l.d, s9: +(SEED.score9[A[l.d]] - l.bottom).toFixed(4), worst: Math.max(...IDS.map(id => Math.abs(SEED.ind[id].score[A[l.d]] - l.ind[id])))}));
