@@ -42,12 +42,23 @@ jobs:
         env:
           FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}
         run: node scripts/update.mjs
+      # Full-history file for the dashboard's valuation chart and backtests. Its failure must never block the daily
+      # feed: the step may fail (continue-on-error), and then sdca_history.json is restored and not committed.
+      - name: Build sdca_history (full history; optional)
+        id: history
+        continue-on-error: true
+        env:
+          FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}
+        run: node scripts/sdca-history.mjs
+      - name: Discard sdca_history if its build failed
+        if: steps.history.outcome != 'success'
+        run: git checkout -- sdca_history.json 2>/dev/null || true
       - name: Save if changed
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "sdca-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add sdca_data.json sdca_data.js history.jsonl
+            git add sdca_data.json sdca_data.js history.jsonl sdca_history.json
             git commit -m "SDCA data update"
             # another job (e.g. the RSPS universe job) may have pushed to main meanwhile: rebase and retry
             for i in 1 2 3 4 5; do
