@@ -2,20 +2,26 @@
 // hold exactly what btRun holds, day by day, through risk-off → band → hand-over floor → risk-on → flip back,
 // including scheduled rebalances, early resizes and residual trend trades. Extends the reviewer's eqgate.js (last day only).
 const F = require('./lib/fixture.js'), A = require('./lib/assert.js');
-const SCEN = [
+const SCEN0 = [
   ['risk-off → band → floor → risk-on → flip back', 45, j => j < 8 ? -0.3 : j < 13 ? 0.05 : j < 18 ? 0.2 : j < 26 ? 0.45 : j < 34 ? 0.9 : j < 38 ? 0.3 : -0.2],
   ['long risk-off + band (real trend model)', 70, j => j < 55 ? -0.3 : 0.06],
   ['risk-off with forced trend flips every few days', 40, j => j < 30 ? -0.3 : 0.05, true]];
+const SCEN = process.env.ONLY ? SCEN0.filter((x, i) => String(i) === process.env.ONLY) : SCEN0;
 const allModes = new Set();
-(async () => { for(const [name, K, path, forced] of SCEN) await scen(name, K, path, forced);
+// Every sequence runs at all 3 alignments of the 3-day UTC rebalance calendar (end date shifted by 0/1/2 days), so the
+// result no longer depends on the day the test is run (round 3).
+(async () => { for(const [name, K, path, forced] of SCEN) for(const shift of (process.env.SHIFT ? [+process.env.SHIFT] : [0, 1, 2])) await scen(name + ' [calendar shift ' + shift + ']', K, path, forced, shift);
   A.ok(allModes.has('trend') && allModes.has('resize') && allModes.has('flip'), 'sequences exercised flip, scheduled, early resize and residual trend trades: ' + [...allModes].join(', '));
   A.done('test_eqgate_multiday');
 })().catch(e => { console.error(e); process.exit(1); });
-async function scen(name, K, path, forced){
-  const f = F.build({mtpi: i => i <= K ? path(K - i) : Math.sin(i/40)*0.8}); await f.R.run();
-  const {T, g, rows} = f, CFG = T.get('CFG');
-  const ALL = T.get('PRICES'), FULL = {}; for(const a in ALL){ FULL[a] = ALL[a]; }
-  const dates = ALL.BTC.map(d => d.date), lastIdx = dates.length - 1, i0 = lastIdx - K + 1;
+async function scen(name, K, path, forced, shift){
+  shift = shift || 0;
+  const f = F.build({mtpi: i => { const j = i - shift; return j < 1 ? path(K - 1) : j <= K ? path(K - j) : Math.sin(i/40)*0.8; }}); await f.R.run();
+  const {T, g} = f, CFG = T.get('CFG');
+  const ALL = T.get('PRICES'), dates = ALL.BTC.map(d => d.date).slice(0, ALL.BTC.length - shift), lastIdx = dates.length - 1, i0 = lastIdx - K + 1;
+  const FULL = {}; for(const a in ALL){ const arr = ALL[a].filter(x => x.date <= dates[lastIdx]); if(arr.length){ FULL[a] = arr; FULL[a].listing = ALL[a].listing; } }
+  const rows = f.rows.filter(r => r.date <= dates[lastIdx]);
+  console.log('  ' + name + ': ends ' + dates[lastIdx] + ' (dayNum % ' + CFG.rebalDays + ' = ' + (T.get('dayNum')(dates[lastIdx]) % CFG.rebalDays) + ')');
   T.run("hldBlockers = () => Object.assign([], {coins: []}); confirm = () => true;");
   g.confirm = () => true;
   const allRows = rows.slice();
@@ -31,13 +37,14 @@ async function scen(name, K, path, forced){
     T.run("HLD.s = Object.assign(hldDefault(), HLD.s || {}, {positions: [" + ps.join(',') + "], cashUSD: " + cash + ", countAud: false});"); };
   T.get('hldLoad()');
   // forced trend: deterministic per-coin up/down pattern that flips every 3–6 days (same states for live and btRun)
-  const fst = (a, k) => { let h = 0; for(const c of a) h = (h*31 + c.charCodeAt(0)) >>> 0; const per = 3 + (h % 4); return Math.floor((k + h % 7) / per) % 2 ? 1 : -1; };
+  const fst = (a, k) => { k += shift; let h = 0; for(const c of a) h = (h*31 + c.charCodeAt(0)) >>> 0; const per = 3 + (h % 4); return Math.floor((k + h % 7) / per) % 2 ? 1 : -1; };
   if(forced){ g.__fst = fst; g.__dates = dates; T.run("holdTrend = (a, back) => { const arr = PRICES[a]; if(!arr) return null; const d = arr[arr.length-1-(back||0)].date; return {state: globalThis.__fst(a, globalThis.__dates.indexOf(d)), avg: 0}; }"); }
   const liveW = [], modes = [];
   for(let k = i0; k <= lastIdx; k++){
     setDay(k); writeBook(k);
     const book = T.get('hldBook()'), tg = T.get('hldTargets()');
     let td = k === i0 ? {mode: 'full'} : T.get('hldToday')(book, tg); modes.push(dates[k].slice(5) + ':' + td.mode);
+    if(process.env.DBG === dates[k] && forced) console.log('DBG', dates[k], td.mode, JSON.stringify(tg.t), 'AAVE fst', fst('AAVE', k), fst('AAVE', k-1), 'alloc', JSON.stringify(T.get('LAST_RES').rows.filter(r => r.alloc > 1e-6).map(r => [r.asset, +r.alloc.toFixed(3)])), 'g', JSON.stringify({sl: tg.g.sleeve, res: tg.g.residual, held: tg.g.held}), 'lr', JSON.stringify(T.get('hldLoad()').lastReb && T.get('hldLoad()').lastReb.roBase));
     // weights held now (before trading) — compare with btRun's W for this day
     const w = {}; for(const a in book.byAsset){ const v = book.byAsset[a].usd / book.total; if(v > 1e-4) w[a] = v; } liveW.push(w);
     if(['full','flip','resize','trend'].includes(td.mode)){
