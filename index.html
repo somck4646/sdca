@@ -13350,7 +13350,7 @@ function quick(cfg){ const r = E.simulate(D, Object.assign({}, cfg, {record:fals
   return {cagr: Math.pow(eq[n-1]/eq[0], 1/yrs)-1, vol: E.stdev(ret)*Math.sqrt(252), sharpe: E.mean(ex)/E.stdev(ex)*Math.sqrt(252), mdd}; }
 function drawSens(){
   if(!R) return;
-  const k = $('pm-sens-asset').value || 'BTC', mx = +$('pm-sens-max').value || 0.6;   // never divide by an empty select (NaN x-positions) const base = Object.assign({}, R.cfg.w); const ws = sumW()||1; for(const x in base) base[x] = (base[x]||0)/ws;
+  const k = $('pm-sens-asset').value || 'BTC', mx = +$('pm-sens-max').value || 0.6;   /* never divide by an empty select (NaN x-positions) */ const base = Object.assign({}, R.cfg.w); const ws = sumW()||1; for(const x in base) base[x] = (base[x]||0)/ws;
   const others = Object.keys(base).filter(x=>x!==k && base[x]>0); const os = others.reduce((s,x)=>s+base[x],0);
   const steps = 12, pts = [];
   for(let i=0;i<=steps;i++){ const x = mx*i/steps; const w = {}; w[k] = x;
