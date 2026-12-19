@@ -7,39 +7,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light;--bg:#fff;--up:#f2f2f2;--line:#c4c4c4;--ink:#000;--soft:#000;--g1:#cfcfcf;--g2:#e2e2e2;--g3:#f3f3f3;--g4:#b8b8b8}
+:root{color-scheme:light;--bg:#fff;--page:#f3f4f5;--bar:#e6e7e9;--up:#f2f3f4;--line:#e0e2e4;--mute:#5c6066;--ink:#000;--soft:#000;--g1:#cfcfcf;--g2:#e2e2e2;--g3:#f3f3f3;--g4:#b8b8b8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 .w{max-width:1440px;margin:auto;padding-inline:max(16px,4vw)}
 h1,h2,p{margin:0}h2{font:500 26px/1.15 "Inter Tight",Inter,sans-serif}
 .s{color:var(--soft);font-size:14px}
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+button{min-height:44px;padding:0 18px;border:1px solid #b9bcc0;border-radius:8px;background:none;cursor:pointer}
 button:hover{background:var(--up)}button.p{background:var(--g2);border-color:#000;font-weight:600}button.p:hover{background:var(--g1)}::placeholder{color:#666;opacity:1}.ic{width:28px;height:28px;flex:none;display:block}.ci{display:flex;gap:12px;align-items:center}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-input,select,textarea{width:100%;min-height:44px;padding:8px 12px;font-size:16px;background:var(--bg);border:1px solid #767676;border-radius:8px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;font-size:16px;background:#fff;border:1px solid #767676;border-radius:8px}
 label{display:grid;gap:5px;font-size:14px;color:var(--soft)}label>*{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-block:18px}
-h1{font:500 18px/1.2 Inter,sans-serif}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--g2);font-weight:600}nav{display:flex;gap:22px;margin-right:auto}nav a{color:#000;text-decoration:none;font-size:18px;min-height:44px;display:flex;align-items:center;border-block:3px solid transparent}nav a[aria-current]{font-weight:600;border-bottom-color:#000}
-#total{font:300 clamp(44px,8vw,96px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin-block:clamp(10px,2vw,26px) 10px;overflow-wrap:anywhere}
-#sub{display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--soft)}#sub b{color:var(--ink);font-weight:600}
+header{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;min-height:80px;padding:14px var(--pad);border-bottom:1px solid var(--line)}
+.seg{display:flex;background:var(--bar);border-radius:12px;padding:4px}.seg button{border:0;border-radius:9px;min-height:40px}.seg button:hover{background:#d9dbde}.seg [aria-pressed=true],.seg [aria-pressed=true]:hover{background:#fff;font-weight:600}
+#total{font:500 clamp(40px,5.4vw,62px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:8px 0 12px;overflow-wrap:anywhere}
+#total i,#cbal i{font-style:normal;color:#767a80}#sub{display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--soft)}#sub b{color:var(--ink);font-weight:600}
 #live{margin-top:6px;min-height:21px}
 #note{margin-top:14px;padding:12px 16px;background:var(--up);border:1px solid #000;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}#note p{flex:1 1 260px}
-#blocks{display:flex;gap:3px;height:clamp(150px,16vw,210px);margin-top:26px}
-.b{flex-basis:0;padding:14px;overflow:hidden;color:#000;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.25;border:0;border-radius:0;text-align:left;align-items:flex-start;min-width:5px}
-.b.n{padding:0}.b.n *{display:none}
-.b b{font:500 22px/1.15 "Inter Tight",Inter,sans-serif}.b span{font-size:14px}
-.b.crypto{background:var(--g1)}.b.usd{background:var(--g2)}.b.aud{background:var(--g3)}.b.asset{background:var(--g4)}.b .ic{margin-bottom:8px}
-@media(max-width:600px){#blocks{flex-direction:column;height:260px;flex:none}.b{min-height:4px;min-width:0;width:100%;padding:8px 16px;flex-direction:row;align-items:center;gap:10px}.b b{font-size:18px}.b .ic{margin:0}.b span{margin-left:auto}}
 </style>
 <div class="w">
-<header><span style="margin-right:auto"></span><div class="seg" role="group" aria-label="Show values in"><button id="cA" aria-pressed="true">AUD</button><button id="cU" aria-pressed="false">USD</button></div><button id="lock" hidden>Lock</button></header>
 <style>
 #gate{max-width:560px;padding-block:clamp(20px,6vw,70px) 60px}#gate h1,#gate h2{font:500 clamp(30px,5vw,44px)/1.1 "Inter Tight",Inter,sans-serif;margin-bottom:10px}#gate form{display:grid;gap:16px;margin-top:22px}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}.ck input{width:20px;min-height:20px;height:20px;accent-color:#000}#gerr{font-weight:600}
@@ -54,33 +46,39 @@ h1{font:500 18px/1.2 Inter,sans-serif}
 <p id="gerr" role="alert"></p><div class="acts"><button class="p" id="g-go"></button><button type="button" id="g-sug">Suggest a strong password</button></div></form></div>
 </div>
 <style>
-#dash.two-up{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0 clamp(28px,4vw,64px);align-items:start}
-#dash.two-up #side{border-right:1px solid var(--line);padding:4px 24px 40px 0}
-#side h2{font-size:20px}#side ul{list-style:none;margin:0;padding:0}
-#side .it{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;margin-inline:-10px;line-height:1.3;color:#000;text-decoration:none;border-radius:8px}
-#side a.it:hover{background:var(--up)}#side a.it[aria-current]{background:var(--g2)}
-#side .ic{width:34px;height:34px}#side b{display:block;font-weight:500}#side .amt{font-size:14px;color:#444;overflow-wrap:anywhere}#side .val{text-align:right;font-weight:500}
-#side .tk{margin-left:17px;padding-left:21px;border-left:2px dotted #8a8a8a}#side .tk .it{grid-template-columns:26px minmax(0,1fr) auto}#side .tk .ic{width:26px;height:26px}
-#side .gp{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
-#right .w{padding-inline:0}
-@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;align-items:stretch}#right{display:contents}#top{order:0}#dash.two-up #side{border:0;padding:26px 0 0}#assets{order:1}#dash.two-up #side{order:2}#blocks{order:3}#main{order:4}#dash.oncoin #side{display:none}}
+#dash.two-up{--pad:clamp(20px,2.6vw,46px);display:grid;grid-template-columns:350px minmax(0,1fr);min-height:100vh}
+#right>:not(header):not(style){margin-inline:var(--pad)}#right header{margin-bottom:34px}
+header h1{font:500 clamp(26px,3vw,38px)/1.15 "Inter Tight",Inter,sans-serif}header h1 .ic{width:38px;height:38px}
+#side{background:var(--bar);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;border-right:1px solid #d6d8db}
+#side ul{list-style:none;margin:0;padding:0}
+#nav,#foot{padding:12px 10px}#nav{border-bottom:1px solid #d2d4d8}#foot{border-top:1px solid #d2d4d8;display:grid;gap:2px}
+.nv{display:grid;grid-template-columns:26px 1fr;gap:18px;align-items:center;min-height:50px;width:100%;padding:0 14px;border:0;border-radius:12px;color:#000;text-decoration:none;text-align:left;font-size:17px}.nv svg{width:25px;height:25px;fill:none;stroke:#000;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.nv:hover{background:#dcdee1}.nv[aria-current]{background:#fff}
+#side h2{font:500 16px/1.3 Inter,sans-serif;color:var(--mute);padding:18px 24px 8px}#tree{flex:1;overflow-y:auto;padding:0 10px 12px!important}
+#side .it{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 14px;line-height:1.3;color:#000;text-decoration:none;border-radius:12px}
+#side a.it:hover{background:#dcdee1}#side a.it[aria-current]{background:#fff}
+#tree .ic{width:32px;height:32px}#side b{display:block;font-weight:500}#side .amt{font-size:14px;color:#4a4e54;overflow-wrap:anywhere}#side .val{text-align:right;font-weight:500}
+#side .tk{margin-left:30px;padding-left:8px;border-left:2px dotted #8a8a8a}#side .tk .it{grid-template-columns:26px minmax(0,1fr) auto;padding-left:8px}#side .tk .ic{width:26px;height:26px}
+#side .gp{border-top:1px solid #d2d4d8;margin-top:8px;padding-top:8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px clamp(16px,2vw,28px);margin-bottom:20px}
+body.hide :is(#total,#sub b,#sub span:first-child,#tree .val,#tree .amt,#assets .ar:not(.hd)>:last-child,#expo .s .m,#cbal,#camt,#cac b,#cac .s){filter:blur(9px);user-select:none}
+@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;--pad:16px;padding-bottom:30px}#right{display:contents}#dash>#right>:not(header):not(style),#side{margin-inline:16px}#right header{order:0;min-height:68px;margin-bottom:18px}#coin{order:1}#top{order:1}#assets{order:2}#side{order:3;position:static;height:auto;border:1px solid var(--line);border-radius:20px;margin-bottom:20px}#nav{display:none}#tree{overflow:visible}#main{order:4}#dash.oncoin #tree,#dash.oncoin #side h2{display:none}}
 </style>
 <div class="w" id="dash">
-<aside id="side" hidden aria-label="Holdings by chain"><div class="h"><h2>Accounts</h2></div><ul id="tree"></ul></aside>
-<div id="right"><style>
-#coin{padding-bottom:60px;order:0}#back{color:#000;display:inline-flex;align-items:center;min-height:44px}
-#coin h1{font:500 28px/1.2 "Inter Tight",Inter,sans-serif;margin:6px 0 18px}#coin h1 .ic{width:38px;height:38px}
-.card{border:1px solid var(--line);border-radius:16px;padding:22px clamp(16px,2.4vw,28px);margin-bottom:20px}
+<aside id="side" hidden aria-label="Navigation and accounts"><div id="nav"><a class="nv" id="home" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 10.500 12 3.500l8.500 7V20a.8.8 0 0 1-.8.8H4.300a.8.8 0 0 1-.8-.8zM9.500 20.500V14h5v6.500"/></svg>Home</a></div>
+<h2>Accounts</h2><ul id="tree"></ul>
+<div id="foot"><button class="nv" id="eye" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Hide amounts</span></button><button class="nv" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg>Lock</button></div></aside>
+<div id="right"><header hidden><h1 class="ci" id="cn">Home</h1><div class="seg" role="group" aria-label="Show values in"><button id="cA" aria-pressed="true">AUD</button><button id="cU" aria-pressed="false">USD</button></div></header><style>
+#coin{padding-bottom:60px;order:0}#back{color:#000;display:none;align-items:center;min-height:44px;margin-top:-10px}@media(max-width:860px){#back{display:inline-flex}}
 .ch{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
 #cpx{font:500 clamp(34px,5vw,54px)/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:4px 0 8px;overflow-wrap:anywhere}
 #rg{display:flex;background:var(--up);border-radius:24px;padding:4px}#rg button{border:0;border-radius:20px;min-height:40px;padding:0 clamp(9px,1.3vw,18px)}#rg [aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px #0003}
 #cs{display:block;width:100%;height:320px;margin-top:14px;touch-action:pan-y;cursor:crosshair}#cs text{font-size:13px;fill:#000}
 #cbal{font:500 clamp(30px,4vw,42px)/1.15 "Inter Tight",Inter,sans-serif;margin-top:8px}#cac{list-style:none;margin:14px 0 0;padding:0}#cac li{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:11px 0}
 </style>
-<div id="coin" hidden><a id="back" href="#">← Total Balance</a><h1 class="ci" id="cn"></h1>
-<div class="card"><div class="ch"><div><div>Market price</div><div id="cpx"></div><div id="cch"></div></div><div id="rg" role="group" aria-label="Chart period"></div></div><svg id="cs" role="img" tabindex="0"></svg><p class="s" id="cnote" role="status"></p></div>
+<div id="coin" hidden><a id="back" href="#">← Total Balance</a><div class="card"><div class="ch"><div><div>Market price</div><div id="cpx"></div><div id="cch"></div></div><div id="rg" role="group" aria-label="Chart period"></div></div><svg id="cs" role="img" tabindex="0"></svg><p class="s" id="cnote" role="status"></p></div>
 <div class="card"><div>My balance</div><div id="cbal"></div><div id="camt"></div><ul id="cac"></ul></div></div>
-<div id="top"><h1>Total Balance</h1><div id="total">Loading…</div>
+<div id="top" class="card"><p>Total Balance</p><div id="total">Loading…</div>
 <div id="sub"></div>
 <p id="bad" role="alert" hidden style="font-weight:600;margin-top:8px"></p>
 <p class="s" id="live" role="status">Opening your saved holdings</p>
@@ -88,27 +86,25 @@ h1{font:500 18px/1.2 Inter,sans-serif}
 <p id="none" hidden style="margin-block:24px">holdings.txt has no amounts in it yet.</p>
 </div>
 <style>
-#assets{margin-top:28px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#assets{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:20px}
 #assets .ar{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:center;padding:13px clamp(12px,2vw,24px);color:#000;text-decoration:none;line-height:1.35}
 #assets .ar+.ar{border-top:1px solid var(--line)}#assets a.ar:hover{background:var(--up)}#assets a.ar:focus-visible{outline-offset:-3px}
-#assets b{display:block;font-weight:600}#assets small{font-size:14px;overflow-wrap:anywhere}#assets .hd{font-size:14px;padding-block:11px}#assets .r{text-align:right}
+#assets b{display:block;font-weight:600}#assets small{font-size:14px;overflow-wrap:anywhere}#assets .hd{font-size:15px;color:var(--mute);padding-block:11px}#assets .r{text-align:right}
 .bi{position:relative;flex:none}.bi>.ic{width:40px;height:40px}.bi .ic+.ic{position:absolute;right:-5px;bottom:-3px;width:20px;height:20px;border:2px solid #fff;border-radius:50%;background:#fff}
 .gu{color:#177a41}.gd{color:#a3201f}
-@media(max-width:600px){#assets{margin-top:22px}#assets .ar{gap:8px}#assets .ci{gap:10px}.bi>.ic{width:32px;height:32px}.bi .ic+.ic{width:17px;height:17px}#assets b{font-size:15px}#assets small{font-size:13px}}
+@media(max-width:600px){#assets .ar{gap:8px}#assets .ci{gap:10px}.bi>.ic{width:32px;height:32px}.bi .ic+.ic{width:17px;height:17px}#assets b{font-size:15px}#assets small{font-size:13px}}
 </style>
 <div id="assets" hidden></div>
-<div id="blocks" hidden></div>
-<div id="main" hidden>
+<div id="main" class="card" hidden>
 <section><div class="h"><h2>Where your money sits</h2></div><div id="expo"></div></section>
 </div>
 </div></div>
 <style>
-#main{padding-block:clamp(34px,5vw,64px);display:grid;gap:clamp(40px,6vw,72px)}
 .h{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
 #others{list-style:none;margin:0;padding:0}
 #others li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.2fr);gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 #others li{grid-template-columns:minmax(0,1fr) auto auto}#others div span{display:block}.r{text-align:right}.v{font-size:18px;font-weight:600}
-.ex{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 110px;gap:14px;align-items:center;padding:8px 0}.ex i{display:block;height:34px;border:1px solid #000}.ex .r{font-size:22px}
+.ex{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 110px;gap:14px;align-items:center;padding:8px 0}.ex i{display:block;height:26px;border-radius:7px;border:1px solid #8a8d92}.ex .r{font-size:22px}
 @media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr) auto}.ex>:nth-child(2){grid-column:1/3;grid-row:2}.ex i{height:20px}}
 details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;min-height:32px}details .g{display:grid;gap:12px;max-width:620px;margin-top:10px}
 </style>
@@ -145,6 +141,7 @@ const num=s=>{s=String(s).replace(/[,\s$]/g,'');return /^\d*\.?\d+(e-?\d+)?$|^\d
 const fx=()=>last.fx||FX0;                       // USD per 1 AUD
 const conv=u=>cur==='USD'?u:u/fx().v;
 const money=(u,o)=>conv(u).toLocaleString('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',maximumFractionDigits:2,...o});
+const cents=u=>(u<0?'−':'')+esc(money(Math.abs(u))).replace(/^(\D+)/,'<i>$1</i>').replace(/(\.\d+)$/,'<i>$1</i>');
 const qty=n=>n.toLocaleString('en-AU',{maximumFractionDigits:8});
 const pct=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2)+'%';
 const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -156,20 +153,17 @@ const holds=()=>Object.entries(docs).filter(([k])=>k.startsWith('h-')).map(([k,d
 /* ---------- drawing ---------- */
 function render(){
   $('cA').setAttribute('aria-pressed',cur==='AUD');$('cU').setAttribute('aria-pressed',cur==='USD');
-  const shut=!loaded;$('gate').hidden=!gate||!shut;$('lock').hidden=shut;document.querySelector('.seg').style.visibility=shut?'hidden':'';
-  if(!loaded){$('top').hidden=gate;$('main').hidden=$('blocks').hidden=$('assets').hidden=$('side').hidden=$('coin').hidden=true;$('dash').className='w';return}
+  const shut=!loaded;$('gate').hidden=!gate||!shut;document.querySelector('header').hidden=shut;
+  if(!loaded){$('top').hidden=gate;$('main').hidden=$('assets').hidden=$('side').hidden=$('coin').hidden=true;$('dash').className='w';return}
   const H=holds(),none=!H.length,miss=H.filter(h=>h.usd==null),tot=H.reduce((s,h)=>s+(h.usd||0),0);
-  const at=route();$('side').hidden=false;$('top').hidden=!!at;$('coin').hidden=!at;$('main').hidden=$('blocks').hidden=$('assets').hidden=none||!!at;$('none').hidden=!none;$('dash').className='w two-up'+(at?' oncoin':'');$('bad').hidden=!faults.length;$('bad').textContent=faults.join(' ');
+  const at=route();$('side').hidden=false;$('top').hidden=!!at;$('coin').hidden=!at;$('main').hidden=$('assets').hidden=none||!!at;$('none').hidden=!none;$('dash').className='two-up'+(at?' oncoin':'');at?$('home').removeAttribute('aria-current'):$('home').setAttribute('aria-current','page');if(!at)$('cn').textContent='Home';$('bad').hidden=!faults.length;$('bad').textContent=faults.join(' ');
   const waiting=miss.length&&(!fresh||miss.length===H.length);
-  $('total').textContent=none?money(0):waiting?'—':money(tot,{maximumFractionDigits:Math.abs(conv(tot))>=1e5?0:2});
+  $('total').innerHTML=waiting?'—':cents(none?0:tot);
   
   const mv=H.filter(h=>h.ch!=null&&h.usd!=null),was=mv.reduce((s,h)=>s+h.usd/(1+h.ch/100),0),now=mv.reduce((s,h)=>s+h.usd,0);
   const alt=cur==='AUD'?tot.toLocaleString('en-AU',{style:'currency',currency:'USD',currencyDisplay:'code',maximumFractionDigits:0}):(tot/fx().v).toLocaleString('en-AU',{style:'currency',currency:'AUD',currencyDisplay:'code',maximumFractionDigits:0});
   $('sub').innerHTML=none?'':[waiting?'':`<span>${esc(alt)}</span>`,was?`<span>Coin prices in 24 hours <b>${esc((now>=was?'+':'−')+money(Math.abs(now-was),{maximumFractionDigits:0}))}</b> (${pct((now/was-1)*100)})</span>`:'',miss.length?`<span>Not counted, no price yet: <b>${esc(miss.map(h=>h.sym).join(', '))}</b></span>`:''].join('');
   const pos=H.filter(h=>h.usd>0),ps=pos.reduce((s,h)=>s+h.usd,0);
-  const by={};for(const h of pos){const k=h.kind==='crypto'?h.coin:h.k;by[k]?by[k].usd+=h.usd:by[k]={...h}} // same coin on two chains is one block
-  $('blocks').innerHTML=['crypto','usd','aud','asset'].flatMap(g=>Object.values(by).filter(h=>h.grp===g).sort((a,b)=>b.usd-a.usd)).map(h=>{const p=h.usd/ps*100;return `<div class="b ${h.grp}" title="${esc(h.sym)} ${p.toFixed(1)}%" style="flex-grow:${p.toFixed(3)}">${icon(ik(h))}<b>${esc(h.sym)}</b><span>${p.toFixed(p<10?1:0)}%</span></div>`}).join('');
-  fit();
   const val=h=>h.usd==null?'No price':(h.usd<0?'−':'')+money(Math.abs(h.usd),h.usd?{}:{maximumFractionDigits:0}),row=(ic,n,a,v,c,to)=>{const t=`${ic}<span><b>${esc(n)}</b><span class="amt">${esc(a)}</span></span><span class="val">${esc(v)}</span>`;return `<li class="${c}">${to?`<a class="it" href="#${esc(to)}"${at&&to===at.id?' aria-current="page"':''}>${t}</a>`:`<div class="it">${t}</div>`}</li>`},foc=document.activeElement?.closest?.('#tree a')?.hash;
   $('tree').innerHTML=CH.map(c=>{const A=H.filter(h=>chainOf(h)===c[0]),N=A.filter(h=>h.coin===c[2]),n={amt:N.reduce((s,h)=>s+h.amt,0),usd:N.some(h=>h.usd==null)?null:N.reduce((s,h)=>s+h.usd,0)};
     return row(cic(c),c[1],qty(n.amt)+' '+c[3],val(n),'',c[0]+'-'+c[2])+A.filter(h=>h.coin!==c[2]).map(h=>row(icon(h.coin),h.sym,qty(h.amt)+' '+h.sym,val(h),'tk',c[0]+'-'+h.coin)).join('')}).join('')
@@ -180,11 +174,10 @@ function render(){
   if(afoc)[...$('assets').querySelectorAll('a')].find(a=>a.hash===afoc)?.focus({preventScroll:true});
   if(foc)document.querySelector(`#tree a[href="${CSS.escape(foc).replace(/^\\#/,'#')}"]`)?.focus({preventScroll:true});
   const G=[['crypto','Crypto','--g1'],['usd','US dollars and stablecoins','--g2'],['aud','Australian dollars','--g3'],['asset','Other assets','--g4']];
-  $('expo').innerHTML=G.map(([g,n,c])=>{const v=pos.filter(h=>h.grp===g).reduce((s,h)=>s+h.usd,0),p=ps?v/ps*100:0;return v?`<div class="ex"><span>${n}<br><span class="s">${esc(money(v,{maximumFractionDigits:0}))}</span></span><i style="width:${Math.max(p,.5)}%;background:var(${c})"></i><span class="r">${p.toFixed(1)}%</span></div>`:''}).join('');
+  $('expo').innerHTML=G.map(([g,n,c])=>{const v=pos.filter(h=>h.grp===g).reduce((s,h)=>s+h.usd,0),p=ps?v/ps*100:0;return v?`<div class="ex"><span>${n}<br><span class="s"><span class="m">${esc(money(v,{maximumFractionDigits:0}))}</span></span></span><i style="width:${Math.max(p,.5)}%;background:var(${c})"></i><span class="r">${p.toFixed(1)}%</span></div>`:''}).join('');
   coinView(H);status();
 }
 let gate=false,faults=[];
-function fit(){const row=matchMedia('(max-width:600px)').matches;for(const b of $('blocks').children){b.classList.remove('n');b.classList.toggle('n',row?b.offsetHeight<34:b.offsetWidth<62)}}
 /* ---------- coin page ---------- */
 const RG=[['1D',1,'5m',288],['1W',7,'1h',168],['1M',30,'4h',180],['6M',180,'1d',180],['1Y',365,'1d',365],['All',0,'1w',1000]],PAIR={bitcoin:'BTC',ethereum:'ETH',solana:'SOL','usd-coin':'USDC',binancecoin:'BNB',hyperliquid:'HYPE',dogecoin:'DOGE',chainlink:'LINK',ripple:'XRP',cardano:'ADA','avalanche-2':'AVAX',sui:'SUI',litecoin:'LTC',near:'NEAR',aave:'AAVE',uniswap:'UNI',pepe:'PEPE',tron:'TRX','pax-gold':'PAXG'};
 let rng=ls.get('.rng')||'1W',hov=null,plot=null;const CC={}; // loaded charts
@@ -205,7 +198,7 @@ function coinView(H){
   if(pts){const f=pts[0][1],d=now-f;$('cch').innerHTML=`${p?esc(new Date(p[0]).toLocaleString('en-AU',RG.findIndex(x=>x[0]===rng)<3?{dateStyle:'medium',timeStyle:'short'}:{dateStyle:'medium'})):{['1D']:'24 hours',['1W']:'7 days',['1M']:'30 days',['6M']:'6 months',['1Y']:'1 year',All:'Since '+new Date(f&&pts[0][0]).getFullYear()}[rng]} &nbsp; <b class="${d<0?'gd':'gu'}">${d<0?'▼ −':'▲ +'}${esc(pf(Math.abs(d),c))}</b> &nbsp; <b class="${d<0?'gd':'gu'}">${pct(d/f*100)}</b>`}else $('cch').textContent='';
   $('cnote').textContent=e?.bad?(pts?'The chart could not be refreshed. Showing the last one loaded.':rng==='All'&&!PAIR[a.coin]?'The full history is not available for this coin. Choose a shorter period.':'The chart could not be loaded. It will try again in a minute.'):!pts?'Loading the chart…':e.bn?'This chart is in US dollars, using Binance prices against USDT.':'';
   for(const b of $('rg').children)b.setAttribute('aria-pressed',b.textContent===rng);
-  const amt=A.reduce((s,h)=>s+h.amt,0),usd=amt?live==null?null:amt*live:0;$('cbal').textContent=usd==null?'—':money(usd);$('camt').textContent=qty(amt)+' '+a.sym;
+  const amt=A.reduce((s,h)=>s+h.amt,0),usd=amt?live==null?null:amt*live:0;$('cbal').innerHTML=usd==null?'—':cents(usd);$('camt').textContent=qty(amt)+' '+a.sym;
   $('cac').innerHTML=A.length>1?A.map(h=>`<li><span>${esc(CH.find(x=>x[0]===chainOf(h))[1])}<br><span class="s">${esc(qty(h.amt))} ${esc(a.sym)}</span></span><b>${h.usd==null?'—':esc(money(h.usd))}</b></li>`).join(''):A.length?`<li><span>Held on</span><b>${esc(CH.find(x=>x[0]===chainOf(A[0]))[1])}</b></li>`:'';
   draw(pts,c,a);loadChart(a.coin);
 }
@@ -224,7 +217,7 @@ $('cs').onpointerleave=$('cs').onblur=()=>point(null);
 $('cs').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&plot){e.preventDefault();point(Math.max(0,Math.min(plot.pts.length-1,(hov??plot.pts.length-1)+d)))}};
 $('rg').innerHTML=RG.map(x=>`<button>${x[0]}</button>`).join('');$('rg').onclick=e=>{if(e.target.tagName==='BUTTON'){rng=e.target.textContent;hov=null;ls.set('.rng',rng);render()}};
 addEventListener('hashchange',()=>{hov=null;render();if(loaded)scrollTo(0,0)});
-$('back').onclick=e=>{e.preventDefault();history.pushState(null,'',location.pathname);hov=null;render();scrollTo(0,0)};addEventListener('popstate',()=>{hov=null;render()});
+$('home').onclick=$('back').onclick=e=>{e.preventDefault();history.pushState(null,'',location.pathname);hov=null;render();scrollTo(0,0)};addEventListener('popstate',()=>{hov=null;render()});
 function status(){
   if(!loaded)return;const s=last.at?Math.round((Date.now()-last.at)/1000):0,age=!last.at?'':s<60?s+' s ago':s<3600?Math.round(s/60)+' min ago':new Date(last.at).toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'});
   $('live').textContent=[fresh&&!err&&s<180?`Live, prices updated ${age}`:busy?'Getting live prices'+(age?`. Showing prices from ${age}`:''):age?`Not live. Showing prices from ${age}`:'No live prices yet'].filter(Boolean).join('. ');
@@ -326,11 +319,13 @@ async function publish(t){ // the earlier version may have left a token here tha
     $('gh-copy').onclick=async()=>{try{await navigator.clipboard.writeText(t);bad('Copied.')}catch{$('gh-txt').select();bad('Selected. Press Ctrl or Cmd and C to copy.')}};
     $('gh-chk').onclick=async()=>{bad('Checking…');const f=await readLocked().catch(()=>null);if(f?.j?.data===JSON.parse(t).data){file=f;d.onclose=null;d.close();y()}else bad('GitHub does not have this text yet. Commit it, wait a moment, then check again.')};
     d.onclose=()=>n(wrap('Not finished. Press Connect to try again.'));d.showModal()})}
+const veil=v=>{document.body.classList.toggle('hide',v);$('eye').setAttribute('aria-pressed',v);$('eye').lastElementChild.textContent=v?'Show amounts':'Hide amounts'};veil(!!ls.get('.hide'));
+$('eye').onclick=()=>{const v=!document.body.classList.contains('hide');ls.set('.hide',v);veil(v)};
 $('lock').onclick=()=>{try{sessionStorage.removeItem(LS)}catch{}for(const k of['.key','.tok'])try{localStorage.removeItem(LS+k)}catch{}location.reload()};
 for(const[b,c]of[['cA','AUD'],['cU','USD']])$(b).onclick=()=>{cur=c;ls.set('.cur',c);render()};
 $('retry').onclick=()=>refresh(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(Date.now()-last.at>30000)refresh()}});
-const ro=new ResizeObserver(()=>{if(!loaded)return;if($('coin').hidden)fit();else coinView(holds())});ro.observe($('right'));
+const ro=new ResizeObserver(()=>{if(!loaded)return;if(!$('coin').hidden)coinView(holds())});ro.observe($('right'));
 const tick=setInterval(status,5000);
 async function boot(){
   const stop=m=>{$('total').textContent='—';$('live').textContent=m};
