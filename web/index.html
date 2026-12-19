@@ -57,26 +57,39 @@ h1{font:500 18px/1.2 Inter,sans-serif}
 #dash.two-up{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0 clamp(28px,4vw,64px);align-items:start}
 #dash.two-up #side{border-right:1px solid var(--line);padding:4px 24px 40px 0}
 #side h2{font-size:20px}#side ul{list-style:none;margin:0;padding:0}
-#side li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;line-height:1.3}
+#side .it{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;margin-inline:-10px;line-height:1.3;color:#000;text-decoration:none;border-radius:8px}
+#side a.it:hover{background:var(--up)}#side a.it[aria-current]{background:var(--g2)}
 #side .ic{width:34px;height:34px}#side b{display:block;font-weight:500}#side .amt{font-size:14px;color:#444;overflow-wrap:anywhere}#side .val{text-align:right;font-weight:500}
-#side .tk{margin-left:17px;padding-left:21px;border-left:2px dotted #8a8a8a;grid-template-columns:26px minmax(0,1fr) auto}#side .tk .ic{width:26px;height:26px}
+#side .tk{margin-left:17px;padding-left:21px;border-left:2px dotted #8a8a8a}#side .tk .it{grid-template-columns:26px minmax(0,1fr) auto}#side .tk .ic{width:26px;height:26px}
 #side .gp{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 #right .w{padding-inline:0}
-@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;align-items:stretch}#right{display:contents}#top{order:0}#dash.two-up #side{order:1;border:0;padding:26px 0 0}#blocks{order:2}#main{order:3}}
+@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;align-items:stretch}#right{display:contents}#top{order:0}#dash.two-up #side{order:1;border:0;padding:26px 0 0}#blocks{order:2}#main{order:3}#dash.oncoin #side{display:none}}
 </style>
 <div class="w" id="dash">
-<aside id="side" hidden aria-label="Holdings by chain"><div class="h"><h2>Accounts</h2><a id="edit" target="_blank" rel="noopener noreferrer" style="color:#000">Edit on GitHub</a></div><ul id="tree"></ul></aside>
-<div id="right"><div id="top"><h1>Total Balance</h1><div id="total">Loading…</div>
+<aside id="side" hidden aria-label="Holdings by chain"><div class="h"><h2>Accounts</h2></div><ul id="tree"></ul></aside>
+<div id="right"><style>
+#coin{padding-bottom:60px;order:0}#back{color:#000;display:inline-flex;align-items:center;min-height:44px}
+#coin h1{font:500 28px/1.2 "Inter Tight",Inter,sans-serif;margin:6px 0 18px}#coin h1 .ic{width:38px;height:38px}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px clamp(16px,2.4vw,28px);margin-bottom:20px}
+.ch{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+#cpx{font:500 clamp(34px,5vw,54px)/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:4px 0 8px;overflow-wrap:anywhere}
+#rg{display:flex;background:var(--up);border-radius:24px;padding:4px}#rg button{border:0;border-radius:20px;min-height:40px;padding:0 clamp(9px,1.3vw,18px)}#rg [aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px #0003}
+#cs{display:block;width:100%;height:320px;margin-top:14px;touch-action:pan-y;cursor:crosshair}#cs text{font-size:13px;fill:#000}
+#cbal{font:500 clamp(30px,4vw,42px)/1.15 "Inter Tight",Inter,sans-serif;margin-top:8px}#cac{list-style:none;margin:14px 0 0;padding:0}#cac li{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:11px 0}
+</style>
+<div id="coin" hidden><a id="back" href="#">← Total Balance</a><h1 class="ci" id="cn"></h1>
+<div class="card"><div class="ch"><div><div>Market price</div><div id="cpx"></div><div id="cch"></div></div><div id="rg" role="group" aria-label="Chart period"></div></div><svg id="cs" role="img" tabindex="0"></svg><p class="s" id="cnote" role="status"></p></div>
+<div class="card"><div>My balance</div><div id="cbal"></div><div id="camt"></div><ul id="cac"></ul></div></div>
+<div id="top"><h1>Total Balance</h1><div id="total">Loading…</div>
 <div id="sub"></div>
 <p id="bad" role="alert" hidden style="font-weight:600;margin-top:8px"></p>
 <p class="s" id="live" role="status">Opening your saved holdings</p>
 <div id="note" hidden><p></p><button id="retry">Try prices again</button></div>
-<p id="none" hidden style="margin-block:24px">holdings.txt has no amounts in it yet. Use Edit on GitHub to add them.</p>
+<p id="none" hidden style="margin-block:24px">holdings.txt has no amounts in it yet.</p>
 </div>
 <div id="blocks" hidden></div>
 <div id="main" hidden>
-<section><div class="h"><h2>Where your money sits</h2></div><div id="expo"></div><p class="s" id="fxline" style="margin-top:10px"></p></section>
-<section><div class="h"><h2>History</h2><span class="s" id="hsum"></span></div><svg id="chart" role="img" aria-label="Total Balance by day"></svg><p class="s" id="hnote"></p></section>
+<section><div class="h"><h2>Where your money sits</h2></div><div id="expo"></div></section>
 </div>
 </div></div>
 <style>
@@ -87,7 +100,6 @@ h1{font:500 18px/1.2 Inter,sans-serif}
 #others li{grid-template-columns:minmax(0,1fr) auto auto}#others div span{display:block}.r{text-align:right}.v{font-size:18px;font-weight:600}
 .ex{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 110px;gap:14px;align-items:center;padding:8px 0}.ex i{display:block;height:34px;border:1px solid #000}.ex .r{font-size:22px}
 @media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr) auto}.ex>:nth-child(2){grid-column:1/3;grid-row:2}.ex i{height:20px}}
-#chart{display:block;width:100%;height:280px}#chart text{fill:var(--soft);font-size:13px}
 details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;min-height:32px}details .g{display:grid;gap:12px;max-width:620px;margin-top:10px}
 </style>
 <style>
@@ -135,9 +147,9 @@ const holds=()=>Object.entries(docs).filter(([k])=>k.startsWith('h-')).map(([k,d
 function render(){
   $('cA').setAttribute('aria-pressed',cur==='AUD');$('cU').setAttribute('aria-pressed',cur==='USD');
   const shut=!loaded;$('gate').hidden=!gate||!shut;$('lock').hidden=shut;document.querySelector('.seg').style.visibility=shut?'hidden':'';
-  if(!loaded){$('top').hidden=gate;$('main').hidden=$('blocks').hidden=$('side').hidden=true;$('dash').className='w';return}
+  if(!loaded){$('top').hidden=gate;$('main').hidden=$('blocks').hidden=$('side').hidden=$('coin').hidden=true;$('dash').className='w';return}
   const H=holds(),none=!H.length,miss=H.filter(h=>h.usd==null),tot=H.reduce((s,h)=>s+(h.usd||0),0);
-  $('top').hidden=$('side').hidden=false;$('main').hidden=$('blocks').hidden=none;$('none').hidden=!none;$('dash').className='w two-up';$('bad').hidden=!faults.length;$('bad').textContent=faults.join(' ');
+  const at=route();$('side').hidden=false;$('top').hidden=!!at;$('coin').hidden=!at;$('main').hidden=$('blocks').hidden=none||!!at;$('none').hidden=!none;$('dash').className='w two-up'+(at?' oncoin':'');$('bad').hidden=!faults.length;$('bad').textContent=faults.join(' ');
   const waiting=miss.length&&(!fresh||miss.length===H.length);
   $('total').textContent=none?money(0):waiting?'—':money(tot,{maximumFractionDigits:Math.abs(conv(tot))>=1e5?0:2});
   
@@ -148,31 +160,57 @@ function render(){
   const by={};for(const h of pos){const k=h.kind==='crypto'?h.coin:h.k;by[k]?by[k].usd+=h.usd:by[k]={...h}} // same coin on two chains is one block
   $('blocks').innerHTML=['crypto','usd','aud','asset'].flatMap(g=>Object.values(by).filter(h=>h.grp===g).sort((a,b)=>b.usd-a.usd)).map(h=>{const p=h.usd/ps*100;return `<div class="b ${h.grp}" title="${esc(h.sym)} ${p.toFixed(1)}%" style="flex-grow:${p.toFixed(3)}">${icon(ik(h))}<b>${esc(h.sym)}</b><span>${p.toFixed(p<10?1:0)}%</span></div>`}).join('');
   fit();
-  const val=h=>h.usd==null?'No price':(h.usd<0?'−':'')+money(Math.abs(h.usd),h.usd?{}:{maximumFractionDigits:0}),row=(ic,n,a,v,c)=>`<li class="${c}">${ic}<div><b>${esc(n)}</b><span class="amt">${esc(a)}</span></div><div class="val">${esc(v)}</div></li>`;
+  const val=h=>h.usd==null?'No price':(h.usd<0?'−':'')+money(Math.abs(h.usd),h.usd?{}:{maximumFractionDigits:0}),row=(ic,n,a,v,c,to)=>{const t=`${ic}<span><b>${esc(n)}</b><span class="amt">${esc(a)}</span></span><span class="val">${esc(v)}</span>`;return `<li class="${c}">${to?`<a class="it" href="#${esc(to)}"${at&&to===at.id?' aria-current="page"':''}>${t}</a>`:`<div class="it">${t}</div>`}</li>`},foc=document.activeElement?.closest?.('#tree a')?.hash;
   $('tree').innerHTML=CH.map(c=>{const A=H.filter(h=>chainOf(h)===c[0]),N=A.filter(h=>h.coin===c[2]),n={amt:N.reduce((s,h)=>s+h.amt,0),usd:N.some(h=>h.usd==null)?null:N.reduce((s,h)=>s+h.usd,0)};
-    return row(cic(c),c[1],qty(n.amt)+' '+c[3],val(n),'')+A.filter(h=>h.coin!==c[2]).map(h=>row(icon(h.coin),h.sym,qty(h.amt)+' '+h.sym,val(h),'tk')).join('')}).join('')
+    return row(cic(c),c[1],qty(n.amt)+' '+c[3],val(n),'',c[0]+'-'+c[2])+A.filter(h=>h.coin!==c[2]).map(h=>row(icon(h.coin),h.sym,qty(h.amt)+' '+h.sym,val(h),'tk',c[0]+'-'+h.coin)).join('')}).join('')
     +H.filter(h=>h.kind!=='crypto').map((h,i)=>row(icon(ik(h)),h.sym,h.full===h.sym?h.cur+' '+qty(h.amt):h.full,val(h),i?'':'gp')).join('');
+  if(foc)document.querySelector(`#tree a[href="${CSS.escape(foc).replace(/^\\#/,'#')}"]`)?.focus({preventScroll:true});
   const G=[['crypto','Crypto','--g1'],['usd','US dollars and stablecoins','--g2'],['aud','Australian dollars','--g3'],['asset','Other assets','--g4']];
   $('expo').innerHTML=G.map(([g,n,c])=>{const v=pos.filter(h=>h.grp===g).reduce((s,h)=>s+h.usd,0),p=ps?v/ps*100:0;return v?`<div class="ex"><span>${n}<br><span class="s">${esc(money(v,{maximumFractionDigits:0}))}</span></span><i style="width:${Math.max(p,.5)}%;background:var(${c})"></i><span class="r">${p.toFixed(1)}%</span></div>`:''}).join('');
-  $('fxline').textContent=`1 AUD = ${fx().v.toFixed(4)} USD, from ${fx().src}.`+(H.some(h=>h.usd<0)?' Percentages are of assets, before debts.':'');
-  chart();status();
+  coinView(H);status();
 }
-let gate=false,faults=[],HIST=[],histErr='';
+let gate=false,faults=[];
 function fit(){const row=matchMedia('(max-width:600px)').matches;for(const b of $('blocks').children){b.classList.remove('n');b.classList.toggle('n',row?b.offsetHeight<34:b.offsetWidth<62)}}
-function hist(){ // days worked out from the file's history, then today's live value
-  const H=holds();if(!H.length||H.some(h=>h.usd==null))return HIST;const u=H.reduce((s,h)=>s+h.usd,0);return[...HIST,[day(),u,u/fx().v]]}
-function chart(){
-  const s=$('chart'),A=hist(),i=cur==='USD'?1:2,f=v=>v.toLocaleString('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}),nice=d=>{const[y,m,x]=d.split('-');return new Date(y,m-1,x).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'})};
-  s.style.display=A.length>1?'':'none';
-  $('hnote').textContent=histErr||(A.length>1?'Each day uses the amounts in holdings.txt on that day and that day\'s prices. Deposits, withdrawals and corrections count as changes too.':'The line starts tomorrow. It is worked out from the edit history of holdings.txt, so every computer shows the same chart.');
-  const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);const t=day(d);return A.filter(x=>x[0]<=t).pop()};
-  const L=A[A.length-1];$('hsum').textContent=A.length>1?[...new Set([1,7,30].map(ago))].filter(x=>x&&x!==L&&x[i]>0).map(x=>pct((L[i]/x[i]-1)*100)+' since '+nice(x[0])).join(', '):'';
-  if(A.length<2)return;
-  const W=s.clientWidth||600,Hh=280,T=d=>{const[y,m,x]=d.split('-');return Date.UTC(y,m-1,x)},t0=T(A[0][0]),t1=T(L[0]),vs=A.map(a=>a[i]);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=(hi-lo)*.15||Math.abs(hi)*.05||1;lo-=pad;hi+=pad;
-  const X=d=>(T(d)-t0)/(t1-t0)*(W-8)+4,Y=v=>34+(hi-v)/(hi-lo)*(Hh-64),pts=A.map(a=>X(a[0]).toFixed(1)+','+Y(a[i]).toFixed(1));
-  s.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
-  s.innerHTML=`<path d="M${pts[0].split(',')[0]},${Hh-26} L${pts.join(' L')} V${Hh-26}Z" fill="#ececec"/><polyline points="${pts.join(' ')}" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(L[0])}" cy="${Y(L[i])}" r="5" fill="#000"/><text x="4" y="${Hh-6}">${nice(A[0][0])}</text><text x="${W-4}" y="${Hh-6}" text-anchor="end">${nice(L[0])}</text><text x="4" y="16">Low ${f(Math.min(...vs))}, high ${f(Math.max(...vs))}</text>`+A.map(a=>`<circle cx="${X(a[0])}" cy="${Y(a[i])}" r="9" fill="transparent"><title>${nice(a[0])}: ${f(a[i])}</title></circle>`).join('');
+/* ---------- coin page ---------- */
+const RG=[['1D',1,'5m',288],['1W',7,'1h',168],['1M',30,'4h',180],['6M',180,'1d',180],['1Y',365,'1d',365],['All',0,'1w',1000]],PAIR={bitcoin:'BTC',ethereum:'ETH',solana:'SOL','usd-coin':'USDC',binancecoin:'BNB',hyperliquid:'HYPE',dogecoin:'DOGE',chainlink:'LINK',ripple:'XRP',cardano:'ADA','avalanche-2':'AVAX',sui:'SUI',litecoin:'LTC',near:'NEAR',aave:'AAVE',uniswap:'UNI',pepe:'PEPE',tron:'TRX','pax-gold':'PAXG'};
+let rng=ls.get('.rng')||'1W',hov=null,plot=null;const CC={}; // loaded charts
+function route(){const m=decodeURIComponent(location.hash.slice(1)).match(/^([a-z]+)-([a-z0-9._-]+)$/);if(!m||!CH.some(c=>c[0]===m[1]))return null;
+  const c=CH.find(c=>c[0]===m[1]),own=c[2]===m[2],h=holds().find(h=>h.coin===m[2]);return own||h?{id:m[1]+'-'+m[2],coin:m[2],sym:CM[m[2]]?.[1]||h.sym,name:CM[m[2]]?.[2]||h.full}:null}
+const ckey=(c)=>c+'|'+rng+'|'+(rng==='All'?'USD':cur);
+async function cgChart(coin){const d=RG.find(x=>x[0]===rng)[1],r=await fetch(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(coin)}/market_chart?vs_currency=${cur.toLowerCase()}&days=${d}`,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return{c:cur,pts:(await r.json()).prices.filter(p=>p[1]>0)}}
+async function bnChart(coin){if(!PAIR[coin])throw Error('pair');const[,,iv,n]=RG.find(x=>x[0]===rng),r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${PAIR[coin]}USDT&interval=${iv}&limit=${n}`,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);const j=await r.json();return{c:'USD',bn:true,pts:j.map(k=>[Math.min(k[6],Date.now()),+k[4]])}}
+async function loadChart(coin){const k=ckey(coin),e=CC[k];if(e?.busy||(e&&Date.now()-e.at<(e.bad?30000:rng==='1D'?300000:900000)))return;
+  CC[k]={...e,busy:true,at:Date.now()};let v;try{v=rng==='All'?await bnChart(coin):await cgChart(coin).catch(()=>bnChart(coin));if(v.pts.length<2)throw 0}catch{v=e?.pts?{...e,bad:true}:{bad:true}}
+  CC[k]={...v,busy:false,at:Date.now()};render()}
+const pf=(v,c)=>v.toLocaleString('en-AU',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',...(v>=100?{minimumFractionDigits:2,maximumFractionDigits:2}:v>=1?{minimumFractionDigits:2,maximumFractionDigits:4}:{maximumSignificantDigits:5})});
+function coinView(H){
+  const a=route();if(!a)return;const A=H.filter(h=>h.coin===a.coin),e=CC[ckey(a.coin)],c=rng==='All'||e?.c==='USD'?'USD':cur,live=last.p[a.coin]?.usd,px=live==null?null:c==='USD'?live:live/fx().v;
+  $('cn').innerHTML=icon(a.coin)+`<span>${esc(a.name)} (${esc(a.sym)})</span>`;
+  const pts=e?.pts?[...e.pts,...(px&&fresh?[[Math.max(Date.now(),e.pts[e.pts.length-1][0]+1),px]]:[])]:null,p=hov!=null&&pts?pts[Math.min(hov,pts.length-1)]:null,now=p?p[1]:px??pts?.[pts.length-1][1];
+  $('cpx').textContent=now==null?'—':pf(now,c);
+  if(pts){const f=pts[0][1],d=now-f;$('cch').innerHTML=`${p?esc(new Date(p[0]).toLocaleString('en-AU',RG.findIndex(x=>x[0]===rng)<3?{dateStyle:'medium',timeStyle:'short'}:{dateStyle:'medium'})):{['1D']:'24 hours',['1W']:'7 days',['1M']:'30 days',['6M']:'6 months',['1Y']:'1 year',All:'Since '+new Date(f&&pts[0][0]).getFullYear()}[rng]} &nbsp; <b>${d<0?'▼ −':'▲ +'}${esc(pf(Math.abs(d),c))}</b> &nbsp; <b>${pct(d/f*100)}</b>`}else $('cch').textContent='';
+  $('cnote').textContent=e?.bad?(pts?'The chart could not be refreshed. Showing the last one loaded.':rng==='All'&&!PAIR[a.coin]?'The full history is not available for this coin. Choose a shorter period.':'The chart could not be loaded. It will try again in a minute.'):!pts?'Loading the chart…':e.bn?'This chart is in US dollars, using Binance prices against USDT.':'';
+  for(const b of $('rg').children)b.setAttribute('aria-pressed',b.textContent===rng);
+  const amt=A.reduce((s,h)=>s+h.amt,0),usd=amt?live==null?null:amt*live:0;$('cbal').textContent=usd==null?'—':money(usd);$('camt').textContent=qty(amt)+' '+a.sym;
+  $('cac').innerHTML=A.length>1?A.map(h=>`<li><span>${esc(CH.find(x=>x[0]===chainOf(h))[1])}<br><span class="s">${esc(qty(h.amt))} ${esc(a.sym)}</span></span><b>${h.usd==null?'—':esc(money(h.usd))}</b></li>`).join(''):A.length?`<li><span>Held on</span><b>${esc(CH.find(x=>x[0]===chainOf(A[0]))[1])}</b></li>`:'';
+  draw(pts,c,a);loadChart(a.coin);
 }
+function draw(pts,c,a){
+  const s=$('cs');plot=null;if(!pts){s.innerHTML='';return}
+  const W=s.clientWidth||600,Hh=320,T=34,B=Hh-34,v=pts.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v),t0=pts[0][0],t1=pts[pts.length-1][0],X=t=>4+(t-t0)/(t1-t0||1)*(W-12),Y=y=>hi===lo?(T+B)/2:T+(hi-y)/(hi-lo)*(B-T);
+  const ih=v.indexOf(hi),il=v.indexOf(lo),lab=(i,y,t)=>{const x=X(pts[i][0]);return `<text x="${Math.max(2,Math.min(W-2,x))}" y="${y}" text-anchor="${x<60?'start':x>W-60?'end':'middle'}">${t}</text>`};
+  const h=hov!=null?pts[Math.min(hov,pts.length-1)]:null,L=pts[pts.length-1];
+  s.setAttribute('viewBox',`0 0 ${W} ${Hh}`);s.setAttribute('aria-label',`${a.sym} price, ${rng}. Low ${pf(lo,c)}, high ${pf(hi,c)}. Use the left and right arrow keys to read prices.`);
+  s.innerHTML=`<line x1="0" x2="${W}" y1="${T}" y2="${T}" stroke="#999" stroke-dasharray="2 5"/><polyline points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#2c9f5c" stroke-width="2.2" stroke-linejoin="round"/>`+lab(ih,T-10,esc(pf(hi,c)))+lab(il,B+22,esc(pf(lo,c)))+(h?`<line x1="${X(h[0])}" x2="${X(h[0])}" y1="${T}" y2="${B}" stroke="#000"/><circle cx="${X(h[0])}" cy="${Y(h[1])}" r="5" stroke="#fff" stroke-width="2"/>`:`<circle cx="${X(L[0])}" cy="${Y(L[1])}" r="4.500" fill="#2c9f5c"/>`);
+  plot={pts,t0,t1,W};
+}
+const point=i=>{if(hov!==i){hov=i;coinView(holds())}};
+$('cs').onpointermove=$('cs').onpointerdown=e=>{if(!plot)return;const t=plot.t0+(e.clientX-$('cs').getBoundingClientRect().left-4)/(plot.W-12)*(plot.t1-plot.t0);let b=0,n=plot.pts.length-1;while(b<n){const m=(b+n)>>1;plot.pts[m][0]<t?b=m+1:n=m}if(b&&t-plot.pts[b-1][0]<plot.pts[b][0]-t)b--;point(b)};
+$('cs').onpointerleave=$('cs').onblur=()=>point(null);
+$('cs').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&plot){e.preventDefault();point(Math.max(0,Math.min(plot.pts.length-1,(hov??plot.pts.length-1)+d)))}};
+$('rg').innerHTML=RG.map(x=>`<button>${x[0]}</button>`).join('');$('rg').onclick=e=>{if(e.target.tagName==='BUTTON'){rng=e.target.textContent;hov=null;ls.set('.rng',rng);render()}};
+addEventListener('hashchange',()=>{hov=null;render();if(loaded)scrollTo(0,0)});
+$('back').onclick=e=>{e.preventDefault();history.pushState(null,'',location.pathname);hov=null;render();scrollTo(0,0)};addEventListener('popstate',()=>{hov=null;render()});
 function status(){
   if(!loaded)return;const s=last.at?Math.round((Date.now()-last.at)/1000):0,age=!last.at?'':s<60?s+' s ago':s<3600?Math.round(s/60)+' min ago':new Date(last.at).toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'});
   $('live').textContent=[fresh&&!err&&s<180?`Live, prices updated ${age}`:busy?'Getting live prices'+(age?`. Showing prices from ${age}`:''):age?`Not live. Showing prices from ${age}`:'No live prices yet'].filter(Boolean).join('. ');
@@ -205,7 +243,7 @@ async function refresh(byHand){
     const r=await direct(ids);
     last={p:{...last.p,...r.p},fx:r.fx||last.fx,at:Date.now()};fresh=true;ls.set('.px',last);
     const lost=holds().filter(h=>h.kind==='crypto'&&!r.p[h.coin]);if(lost.length)err='No new price for '+[...new Set(lost.map(h=>h.sym))].join(', ')+'. An older or backup price is used if there is one. If this stays, check the CoinGecko ID.';
-    busy=false;render();history_();
+    busy=false;render();
   }catch(e){fresh=false;err=e.say||'Could not reach CoinGecko. Check your connection; prices will retry by themselves.';if(STOP.includes(e.code))go=false;quiet=!go&&!['server_not_connected','needs_reauth'].includes(e.code)}
   busy=false;render();if(go)next();
 }
@@ -247,31 +285,9 @@ async function readLocked(){
   try{const r=await gapi(`${REPO}/contents/${DIR}/${LOCKED}`);if(r.ok){const j=await r.json();return{sha:j.sha,j:JSON.parse(text(j))}}if(r.status===404)return null}catch{}
   const q=await fetch(LOCKED+'?t='+Date.now(),{cache:'no-store'});if(q.ok)return{j:await q.json()};if(q.status===404)return null;throw wrap('GitHub did not answer. Check your connection and reload the page.')}
 function use(f){sha=f.sha;const p=parse(f.txt);docs=p.D;faults=p.bad}
-async function open_(s){const f=await readTxt(s);src=s;use(f);loaded=true;gate=false;for(const i of['g-pw','g-pw2','g-tok'])$(i).value='';$('edit').href=`https://github.com/${OWNER}/${s.repo}/edit/main/${s.path}`;render();refresh()}
-async function sync(){if(!loaded||document.hidden)return;try{const f=await readTxt(src);if(f.sha!==sha){use(f);HIST=[];histDay='';render();refresh()}}catch(e){if(e.code==='token'){faults=[e.say];render()}}}
+async function open_(s){const f=await readTxt(s);src=s;use(f);loaded=true;gate=false;for(const i of['g-pw','g-pw2','g-tok'])$(i).value='';render();refresh()}
+async function sync(){if(!loaded||document.hidden)return;try{const f=await readTxt(src);if(f.sha!==sha){use(f);render();refresh()}}catch(e){if(e.code==='token'){faults=[e.say];render()}}}
 const syncT=setInterval(sync,300000);
-/* ---------- history: each day's file x each day's price ---------- */
-let histDay='',histBusy=false;
-async function history_(){
-  if(histBusy||histDay===day()||!holds().length)return;histBusy=true;const own=sha;
-  try{
-    const r=await gapi(`${src.repo}/commits?path=${encodeURIComponent(src.path)}&per_page=100`,src.tok);if(!r.ok)throw 0;
-    const V={};for(const c of(await r.json()).reverse())V[day(new Date(c.commit.committer.date))]=c.sha; // last edit of each day
-    const today=day(),D=[];let d=new Date(Object.keys(V)[0]+'T12:00:00');const min=new Date();min.setDate(min.getDate()-364);if(d<min)d=min;
-    for(;day(d)<today;d.setDate(d.getDate()+1))D.push(day(d));
-    if(!D.length){if(own===sha){HIST=[];histDay=today;histErr=''}return}
-    const E=Object.keys(V).filter(x=>x<today).sort(),need=E.filter((x,i)=>!E[i+1]||E[i+1]>D[0]),P={};for(const x of need)P[x]=Object.values(parse((await readTxt(src,V[x])).txt).D);
-    const coins=[...new Set(['usd-coin',...Object.values(P).flat().filter(h=>h.kind==='crypto').map(h=>h.coin)])],C=ls.get('.ch')?.day===today?ls.get('.ch'):{day:today,len:0,p:{}};
-    if(C.len<D.length){C.len=D.length;C.p={}}
-    for(const c of coins)if(!C.p[c]){const q=await fetch(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(c)}/market_chart?vs_currency=aud&days=${Math.min(365,C.len+1)}&interval=daily`);if(!q.ok)throw 0;
-      const m={};for(const[t,p]of(await q.json()).prices)m[day(new Date(t))]??=p;C.p[c]=m;ls.set('.ch',C)}
-    const O=[],px={};let cur_=null;for(const x of E)if(x<D[0]&&P[x])cur_=P[x];
-    for(const x of D){if(P[x])cur_=P[x];for(const c of coins)if(C.p[c][x])px[c]=C.p[c][x];if(!cur_?.length||!px['usd-coin'])continue;
-      let a=0,ok=true;for(const h of cur_){if(h.kind==='crypto'){if(px[h.coin])a+=h.amt*px[h.coin];else ok=false}else a+=h.amt*(h.cur==='USD'?px['usd-coin']:1)*(h.kind==='debt'?-1:1)}
-      if(ok)O.push([x,a/px['usd-coin'],a])}
-    if(own===sha){HIST=O;histDay=today;histErr=''}
-  }catch{histErr='The history could not be loaded just now. It will try again in a minute.'}
-  finally{histBusy=false;chart()}}
 /* ---------- password ---------- */
 function keep(k,salt){const v={k,salt};try{sessionStorage.setItem(LS,JSON.stringify(v))}catch{}if($('g-keep').checked)ls.set('.key',v)}
 function ask(isNew,msg){gate=true;loaded=false;$('gf').dataset.n=isNew?1:'';$('gh').textContent=isNew?'Connect your holdings':'Total Balance';$('gp').textContent=isNew?`Your amounts stay in ${TXT} in a private repository. This page locks the token that reads it with your password, so you only type the password on other computers.`:'Enter your password to see your Total Balance.';
@@ -300,7 +316,7 @@ $('lock').onclick=()=>{try{sessionStorage.removeItem(LS)}catch{}for(const k of['
 for(const[b,c]of[['cA','AUD'],['cU','USD']])$(b).onclick=()=>{cur=c;ls.set('.cur',c);render()};
 $('retry').onclick=()=>refresh(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(Date.now()-last.at>30000)refresh()}});
-const ro=new ResizeObserver(()=>{if(loaded&&!$('main').hidden){fit();chart()}});ro.observe($('main'));
+const ro=new ResizeObserver(()=>{if(!loaded)return;if($('coin').hidden)fit();else coinView(holds())});ro.observe($('right'));
 const tick=setInterval(status,5000);
 async function boot(){
   const stop=m=>{$('total').textContent='—';$('live').textContent=m};
@@ -312,7 +328,7 @@ async function boot(){
     ask(false);
   }catch(x){stop(x.say||'Something went wrong. Reload the page.')}
 }
-if(location.hash)history.replaceState(null,"",location.pathname);
+if(/^#(summary|holdings)$/.test(location.hash))history.replaceState(null,"",location.pathname);
 render();boot();
 }
 </script>
