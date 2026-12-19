@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Home</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8'/%3E%3Cg fill='none' stroke='white' stroke-width='2.6'%3E%3Crect x='8' y='14.500' width='16' height='10.500' rx='2'/%3E%3Cpath d='M11.500 14.500V11a4.500 4.500 0 0 1 9 0v3.500M16 18.200v3'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--up:#f2f2f2;--line:#c4c4c4;--ink:#000;--soft:#000;--g1:#cfcfcf;--g2:#e2e2e2;--g3:#f3f3f3;--g4:#b8b8b8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.w{max-width:1440px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,p{margin:0}h2{font:500 26px/1.15 "Inter Tight",Inter,sans-serif}
+.s{color:var(--soft);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+button:hover{background:var(--up)}button.p{background:var(--g2);border-color:#000;font-weight:600}button.p:hover{background:var(--g1)}::placeholder{color:#666;opacity:1}.ic{width:28px;height:28px;flex:none;display:block}.ci{display:flex;gap:12px;align-items:center}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;font-size:16px;background:var(--bg);border:1px solid #767676;border-radius:8px}
+label{display:grid;gap:5px;font-size:14px;color:var(--soft)}label>*{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-block:18px}
+h1{font:500 18px/1.2 Inter,sans-serif}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--g2);font-weight:600}nav{display:flex;gap:22px;margin-right:auto}nav a{color:#000;text-decoration:none;font-size:18px;min-height:44px;display:flex;align-items:center;border-block:3px solid transparent}nav a[aria-current]{font-weight:600;border-bottom-color:#000}
+#total{font:300 clamp(44px,8vw,96px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin-block:clamp(10px,2vw,26px) 10px;overflow-wrap:anywhere}
+#sub{display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--soft)}#sub b{color:var(--ink);font-weight:600}
+#live{margin-top:6px;min-height:21px}
+#note{margin-top:14px;padding:12px 16px;background:var(--up);border:1px solid #000;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}#note p{flex:1 1 260px}
+#blocks{display:flex;gap:3px;height:clamp(150px,16vw,210px);margin-top:26px}
+.b{flex-basis:0;padding:14px;overflow:hidden;color:#000;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.25;border:0;border-radius:0;text-align:left;align-items:flex-start;min-width:5px}
+.b.n{padding:0}.b.n *{display:none}
+.b b{font:500 22px/1.15 "Inter Tight",Inter,sans-serif}.b span{font-size:14px}
+.b.crypto{background:var(--g1)}.b.usd{background:var(--g2)}.b.aud{background:var(--g3)}.b.asset{background:var(--g4)}.b .ic{margin-bottom:8px}
+@media(max-width:600px){#blocks{flex-direction:column;height:260px;flex:none}.b{min-height:4px;min-width:0;width:100%;padding:8px 16px;flex-direction:row;align-items:center;gap:10px}.b b{font-size:18px}.b .ic{margin:0}.b span{margin-left:auto}}
+</style>
+<div class="w">
+<header><span style="margin-right:auto"></span><div class="seg" role="group" aria-label="Show values in"><button id="cA" aria-pressed="true">AUD</button><button id="cU" aria-pressed="false">USD</button></div><button id="lock" hidden>Lock</button></header>
+<style>
+#gate{max-width:560px;padding-block:clamp(20px,6vw,70px) 60px}#gate h1,#gate h2{font:500 clamp(30px,5vw,44px)/1.1 "Inter Tight",Inter,sans-serif;margin-bottom:10px}#gate form{display:grid;gap:16px;margin-top:22px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}.ck input{width:20px;min-height:20px;height:20px;accent-color:#000}#gerr{font-weight:600}
+#ghd ol{margin:0;padding-left:22px;display:grid;gap:8px}#ghd a{color:#000;font-weight:600}#ghd details{border:0;padding:0}
+</style>
+<div id="gate" hidden><h2 id="gh"></h2><p id="gp"></p><form id="gf">
+<div id="setup" style="display:grid;gap:16px"><label>Private repository with holdings.txt<input id="g-repo" autocomplete="off" spellcheck="false"></label>
+<label>Read-only GitHub token<input id="g-tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label></div>
+<label>Password<input id="g-pw" type="password" autocomplete="current-password"></label>
+<label id="l-pw2">Password again<input id="g-pw2" type="password" autocomplete="new-password"></label>
+<label class="ck"><input type="checkbox" id="g-keep">Stay unlocked on this computer</label>
+<p id="gerr" role="alert"></p><div class="acts"><button class="p" id="g-go"></button><button type="button" id="g-sug">Suggest a strong password</button></div></form></div>
+</div>
+<style>
+#dash.two-up{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0 clamp(28px,4vw,64px);align-items:start}
+#dash.two-up #side{border-right:1px solid var(--line);padding:4px 24px 40px 0}
+#side h2{font-size:20px}#side ul{list-style:none;margin:0;padding:0}
+#side li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;line-height:1.3}
+#side .ic{width:34px;height:34px}#side b{display:block;font-weight:500}#side .amt{font-size:14px;color:#444;overflow-wrap:anywhere}#side .val{text-align:right;font-weight:500}
+#side .tk{margin-left:17px;padding-left:21px;border-left:2px dotted #8a8a8a;grid-template-columns:26px minmax(0,1fr) auto}#side .tk .ic{width:26px;height:26px}
+#side .gp{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+#right .w{padding-inline:0}
+@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;align-items:stretch}#right{display:contents}#top{order:0}#dash.two-up #side{order:1;border:0;padding:26px 0 0}#blocks{order:2}#main{order:3}}
+</style>
+<div class="w" id="dash">
+<aside id="side" hidden aria-label="Holdings by chain"><div class="h"><h2>Accounts</h2><a id="edit" target="_blank" rel="noopener noreferrer" style="color:#000">Edit on GitHub</a></div><ul id="tree"></ul></aside>
+<div id="right"><div id="top"><h1>Total Balance</h1><div id="total">Loading…</div>
+<div id="sub"></div>
+<p id="bad" role="alert" hidden style="font-weight:600;margin-top:8px"></p>
+<p class="s" id="live" role="status">Opening your saved holdings</p>
+<div id="note" hidden><p></p><button id="retry">Try prices again</button></div>
+<p id="none" hidden style="margin-block:24px">holdings.txt has no amounts in it yet. Use Edit on GitHub to add them.</p>
+</div>
+<div id="blocks" hidden></div>
+<div id="main" hidden>
+<section><div class="h"><h2>Where your money sits</h2></div><div id="expo"></div><p class="s" id="fxline" style="margin-top:10px"></p></section>
+<section><div class="h"><h2>History</h2><span class="s" id="hsum"></span></div><svg id="chart" role="img" aria-label="Total Balance by day"></svg><p class="s" id="hnote"></p></section>
+</div>
+</div></div>
+<style>
+#main{padding-block:clamp(34px,5vw,64px);display:grid;gap:clamp(40px,6vw,72px)}
+.h{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+#others{list-style:none;margin:0;padding:0}
+#others li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.2fr);gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+#others li{grid-template-columns:minmax(0,1fr) auto auto}#others div span{display:block}.r{text-align:right}.v{font-size:18px;font-weight:600}
+.ex{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 110px;gap:14px;align-items:center;padding:8px 0}.ex i{display:block;height:34px;border:1px solid #000}.ex .r{font-size:22px}
+@media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr) auto}.ex>:nth-child(2){grid-column:1/3;grid-row:2}.ex i{height:20px}}
+#chart{display:block;width:100%;height:280px}#chart text{fill:var(--soft);font-size:13px}
+details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;min-height:32px}details .g{display:grid;gap:12px;max-width:620px;margin-top:10px}
+</style>
+<style>
+dialog{width:min(520px,calc(100% - 24px));background:#fff;color:#000;border:1px solid #000;border-radius:12px;padding:22px}dialog::backdrop{background:#0006}
+dialog form{display:grid;gap:14px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.acts{display:flex;flex-wrap:wrap;gap:10px}.acts #del{margin-left:auto}#err{font-weight:600}
+</style>
+<dialog id="ghd" aria-labelledby="ghh"><form id="ghf" method="dialog">
+<h2 id="ghh">Last step: save the locked key</h2>
+<p>This computer can't save to <b class="rp"></b> by itself, so add the file by hand.</p>
+<ol><li>Copy the text below.</li><li><a id="gh-open" target="_blank" rel="noopener noreferrer">Open the file on GitHub</a> and replace everything in it with the text.</li><li>Commit to the main branch, then press Check.</li></ol>
+<textarea id="gh-txt" rows="4" readonly aria-label="Locked key text"></textarea>
+<p id="gh-err" role="alert" style="font-weight:600"></p>
+<div class="acts"><button type="button" id="gh-copy">Copy text</button><button type="button" class="p" id="gh-chk">Check</button><button>Close</button></div></form></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COINS=[['usd-coin','USDC','USD Coin'],['tether','USDT','Tether'],['dai','DAI','Dai'],['bitcoin','BTC','Bitcoin'],['ethereum','ETH','Ethereum'],['solana','SOL','Solana'],['hyperliquid','HYPE','Hyperliquid'],['pax-gold','PAXG','PAX Gold'],['tether-gold','XAUT','Tether Gold'],['monero','XMR','Monero'],['zcash','ZEC','Zcash'],['binancecoin','BNB','BNB'],['ripple','XRP','XRP'],['dogecoin','DOGE','Dogecoin'],['cardano','ADA','Cardano'],['chainlink','LINK','Chainlink'],['sui','SUI','Sui'],['avalanche-2','AVAX','Avalanche'],['tron','TRX','Tron'],['litecoin','LTC','Litecoin'],['bitcoin-cash','BCH','Bitcoin Cash'],['near','NEAR','NEAR'],['aave','AAVE','Aave'],['bittensor','TAO','Bittensor'],['uniswap','UNI','Uniswap'],['the-open-network','TON','Toncoin'],['stellar','XLM','Stellar'],['polkadot','DOT','Polkadot'],['staked-ether','stETH','Lido staked ETH'],['wrapped-bitcoin','WBTC','Wrapped Bitcoin'],['mantle','MNT','Mantle'],['render-token','RENDER','Render'],['ondo-finance','ONDO','Ondo'],['pepe','PEPE','Pepe'],['hedera-hashgraph','HBAR','Hedera']];
+const IC={bitcoin:['#f7a541','<text x="16" y="22.5" font-size="19">₿</text>'],ethereum:['#b9c4f5','<text x="16" y="22.5" font-size="19">Ξ</text>'],binancecoin:['#f3d04e','<g fill="none" stroke="#000" stroke-width="2.2"><path d="M16 7.5l8.5 8.5-8.5 8.5L7.500 16z"/><path d="M16 13l3 3-3 3-3-3z" fill="#000"/></g>'],hyperliquid:['#a5eedd','<text x="16" y="22.5" font-size="18">H</text>'],dogecoin:['#e3cb7c','<text x="16" y="22.5" font-size="19">Ð</text>'],arb:['#a9cdf0','<text x="16" y="22.5" font-size="18">A</text>'],solana:['#8fe8c8','<g fill="none" stroke="#000" stroke-width="2.2"><circle cx="16" cy="16" r="8"/><circle cx="16" cy="16" r="3"/></g>'],'usd-coin':['#8dbdf2','<text x="16" y="22.5" font-size="19">$</text>'],aud:['#f4d35e','<text x="16" y="21" font-size="14">A$</text>']};
+const icon=h=>{const k=IC[h]?h:'',[c,g]=IC[k]||['#e2e2e2','<circle cx="16" cy="16" r="4"/>'];return `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="600"><circle cx="16" cy="16" r="15" fill="${c}" stroke="#000"/>${g}</svg>`};
+const ik=h=>h.kind==='crypto'?h.coin:h.kind==='cash'&&h.cur==='AUD'?'aud':'';
+// id, name, coin id of the chain's own balance, its ticker. Arbitrum's own balance is ETH.
+const CH=[['btc','Bitcoin','bitcoin','BTC'],['eth','Ethereum','ethereum','ETH'],['sol','Solana','solana','SOL'],['bnb','BNB Smart Chain','binancecoin','BNB'],['hype','Hyperliquid','hyperliquid','HYPE'],['doge','Dogecoin','dogecoin','DOGE'],['arb','Arbitrum','ethereum','ETH']];
+const cic=c=>icon(c[0]==='arb'?'arb':c[2]);
+const chainOf=h=>h.kind!=='crypto'?'':CH.some(c=>c[0]===h.chain)?h.chain:CH.find(c=>c[2]===h.coin)?.[0]||(h.coin==='usd-coin'?'arb':'eth'); // holdings saved before chains existed
+const CM=Object.fromEntries(COINS.map(c=>[c[0],c])),STABLE=['usd-coin','tether','dai'],AUDD='novatti-australian-digital-dollar';
+const FX0={v:.6463,src:'a fixed rate from 19 Dec 2026, because a live one is not available'};
+const LS='networth.gh';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(LS+k))}catch{return null}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));return true}catch{return false}}};
+let docs={},loaded=false,cur=ls.get('.cur')||'AUD',last=ls.get('.px')||{p:{},fx:null,at:0},err=null,fresh=false,busy=false,quiet=false,timer;
+/* ---------- numbers ---------- */
+const num=s=>{s=String(s).replace(/[,\s$]/g,'');return /^\d*\.?\d+(e-?\d+)?$|^\d+\.$/i.test(s)?+s:NaN};
+const fx=()=>last.fx||FX0;                       // USD per 1 AUD
+const conv=u=>cur==='USD'?u:u/fx().v;
+const money=(u,o)=>conv(u).toLocaleString('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',maximumFractionDigits:2,...o});
+const qty=n=>n.toLocaleString('en-AU',{maximumFractionDigits:8});
+const pct=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2)+'%';
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const holds=()=>Object.entries(docs).filter(([k])=>k.startsWith('h-')).map(([k,d])=>{
+  const h={k,...d};
+  if(h.kind==='crypto'){const q=last.p[h.coin],px=q?.usd??(h.mp||null);h.sym=CM[h.coin]?.[1]||h.name||h.coin;h.full=CM[h.coin]?.[2]||h.coin;h.px=px;h.ch=q?.ch??null;h.usd=px==null?null:px*h.amt;h.grp=STABLE.includes(h.coin)?'usd':'crypto';h.man=!q&&px!=null}
+  else{h.sym=h.name;h.full=h.kind==='cash'?h.cur+' cash':h.kind==='debt'?'Debt':'Other asset';h.usd=h.amt*(h.cur==='AUD'?fx().v:1)*(h.kind==='debt'?-1:1);h.grp=h.kind==='cash'?(h.cur==='AUD'?'aud':'usd'):h.kind;h.ch=null}
+  return h}).sort((a,b)=>(b.usd??0)-(a.usd??0));
+/* ---------- drawing ---------- */
+function render(){
+  $('cA').setAttribute('aria-pressed',cur==='AUD');$('cU').setAttribute('aria-pressed',cur==='USD');
+  const shut=!loaded;$('gate').hidden=!gate||!shut;$('lock').hidden=shut;document.querySelector('.seg').style.visibility=shut?'hidden':'';
+  if(!loaded){$('top').hidden=gate;$('main').hidden=$('blocks').hidden=$('side').hidden=true;$('dash').className='w';return}
+  const H=holds(),none=!H.length,miss=H.filter(h=>h.usd==null),tot=H.reduce((s,h)=>s+(h.usd||0),0);
+  $('top').hidden=$('side').hidden=false;$('main').hidden=$('blocks').hidden=none;$('none').hidden=!none;$('dash').className='w two-up';$('bad').hidden=!faults.length;$('bad').textContent=faults.join(' ');
+  const waiting=miss.length&&(!fresh||miss.length===H.length);
+  $('total').textContent=none?money(0):waiting?'—':money(tot,{maximumFractionDigits:Math.abs(conv(tot))>=1e5?0:2});
+  
+  const mv=H.filter(h=>h.ch!=null&&h.usd!=null),was=mv.reduce((s,h)=>s+h.usd/(1+h.ch/100),0),now=mv.reduce((s,h)=>s+h.usd,0);
+  const alt=cur==='AUD'?tot.toLocaleString('en-AU',{style:'currency',currency:'USD',currencyDisplay:'code',maximumFractionDigits:0}):(tot/fx().v).toLocaleString('en-AU',{style:'currency',currency:'AUD',currencyDisplay:'code',maximumFractionDigits:0});
+  $('sub').innerHTML=none?'':[waiting?'':`<span>${esc(alt)}</span>`,was?`<span>Coin prices in 24 hours <b>${esc((now>=was?'+':'−')+money(Math.abs(now-was),{maximumFractionDigits:0}))}</b> (${pct((now/was-1)*100)})</span>`:'',miss.length?`<span>Not counted, no price yet: <b>${esc(miss.map(h=>h.sym).join(', '))}</b></span>`:''].join('');
+  const pos=H.filter(h=>h.usd>0),ps=pos.reduce((s,h)=>s+h.usd,0);
+  const by={};for(const h of pos){const k=h.kind==='crypto'?h.coin:h.k;by[k]?by[k].usd+=h.usd:by[k]={...h}} // same coin on two chains is one block
+  $('blocks').innerHTML=['crypto','usd','aud','asset'].flatMap(g=>Object.values(by).filter(h=>h.grp===g).sort((a,b)=>b.usd-a.usd)).map(h=>{const p=h.usd/ps*100;return `<div class="b ${h.grp}" title="${esc(h.sym)} ${p.toFixed(1)}%" style="flex-grow:${p.toFixed(3)}">${icon(ik(h))}<b>${esc(h.sym)}</b><span>${p.toFixed(p<10?1:0)}%</span></div>`}).join('');
+  fit();
+  const val=h=>h.usd==null?'No price':(h.usd<0?'−':'')+money(Math.abs(h.usd),h.usd?{}:{maximumFractionDigits:0}),row=(ic,n,a,v,c)=>`<li class="${c}">${ic}<div><b>${esc(n)}</b><span class="amt">${esc(a)}</span></div><div class="val">${esc(v)}</div></li>`;
+  $('tree').innerHTML=CH.map(c=>{const A=H.filter(h=>chainOf(h)===c[0]),N=A.filter(h=>h.coin===c[2]),n={amt:N.reduce((s,h)=>s+h.amt,0),usd:N.some(h=>h.usd==null)?null:N.reduce((s,h)=>s+h.usd,0)};
+    return row(cic(c),c[1],qty(n.amt)+' '+c[3],val(n),'')+A.filter(h=>h.coin!==c[2]).map(h=>row(icon(h.coin),h.sym,qty(h.amt)+' '+h.sym,val(h),'tk')).join('')}).join('')
+    +H.filter(h=>h.kind!=='crypto').map((h,i)=>row(icon(ik(h)),h.sym,h.full===h.sym?h.cur+' '+qty(h.amt):h.full,val(h),i?'':'gp')).join('');
+  const G=[['crypto','Crypto','--g1'],['usd','US dollars and stablecoins','--g2'],['aud','Australian dollars','--g3'],['asset','Other assets','--g4']];
+  $('expo').innerHTML=G.map(([g,n,c])=>{const v=pos.filter(h=>h.grp===g).reduce((s,h)=>s+h.usd,0),p=ps?v/ps*100:0;return v?`<div class="ex"><span>${n}<br><span class="s">${esc(money(v,{maximumFractionDigits:0}))}</span></span><i style="width:${Math.max(p,.5)}%;background:var(${c})"></i><span class="r">${p.toFixed(1)}%</span></div>`:''}).join('');
+  $('fxline').textContent=`1 AUD = ${fx().v.toFixed(4)} USD, from ${fx().src}.`+(H.some(h=>h.usd<0)?' Percentages are of assets, before debts.':'');
+  chart();status();
+}
+let gate=false,faults=[],HIST=[],histErr='';
+function fit(){const row=matchMedia('(max-width:600px)').matches;for(const b of $('blocks').children){b.classList.remove('n');b.classList.toggle('n',row?b.offsetHeight<34:b.offsetWidth<62)}}
+function hist(){ // days worked out from the file's history, then today's live value
+  const H=holds();if(!H.length||H.some(h=>h.usd==null))return HIST;const u=H.reduce((s,h)=>s+h.usd,0);return[...HIST,[day(),u,u/fx().v]]}
+function chart(){
+  const s=$('chart'),A=hist(),i=cur==='USD'?1:2,f=v=>v.toLocaleString('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}),nice=d=>{const[y,m,x]=d.split('-');return new Date(y,m-1,x).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'})};
+  s.style.display=A.length>1?'':'none';
+  $('hnote').textContent=histErr||(A.length>1?'Each day uses the amounts in holdings.txt on that day and that day\'s prices. Deposits, withdrawals and corrections count as changes too.':'The line starts tomorrow. It is worked out from the edit history of holdings.txt, so every computer shows the same chart.');
+  const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);const t=day(d);return A.filter(x=>x[0]<=t).pop()};
+  const L=A[A.length-1];$('hsum').textContent=A.length>1?[...new Set([1,7,30].map(ago))].filter(x=>x&&x!==L&&x[i]>0).map(x=>pct((L[i]/x[i]-1)*100)+' since '+nice(x[0])).join(', '):'';
+  if(A.length<2)return;
+  const W=s.clientWidth||600,Hh=280,T=d=>{const[y,m,x]=d.split('-');return Date.UTC(y,m-1,x)},t0=T(A[0][0]),t1=T(L[0]),vs=A.map(a=>a[i]);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=(hi-lo)*.15||Math.abs(hi)*.05||1;lo-=pad;hi+=pad;
+  const X=d=>(T(d)-t0)/(t1-t0)*(W-8)+4,Y=v=>34+(hi-v)/(hi-lo)*(Hh-64),pts=A.map(a=>X(a[0]).toFixed(1)+','+Y(a[i]).toFixed(1));
+  s.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  s.innerHTML=`<path d="M${pts[0].split(',')[0]},${Hh-26} L${pts.join(' L')} V${Hh-26}Z" fill="#ececec"/><polyline points="${pts.join(' ')}" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(L[0])}" cy="${Y(L[i])}" r="5" fill="#000"/><text x="4" y="${Hh-6}">${nice(A[0][0])}</text><text x="${W-4}" y="${Hh-6}" text-anchor="end">${nice(L[0])}</text><text x="4" y="16">Low ${f(Math.min(...vs))}, high ${f(Math.max(...vs))}</text>`+A.map(a=>`<circle cx="${X(a[0])}" cy="${Y(a[i])}" r="9" fill="transparent"><title>${nice(a[0])}: ${f(a[i])}</title></circle>`).join('');
+}
+function status(){
+  if(!loaded)return;const s=last.at?Math.round((Date.now()-last.at)/1000):0,age=!last.at?'':s<60?s+' s ago':s<3600?Math.round(s/60)+' min ago':new Date(last.at).toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'});
+  $('live').textContent=[fresh&&!err&&s<180?`Live, prices updated ${age}`:busy?'Getting live prices'+(age?`. Showing prices from ${age}`:''):age?`Not live. Showing prices from ${age}`:'No live prices yet'].filter(Boolean).join('. ');
+  $('note').hidden=!err||!holds().length;if(err)$('note').firstElementChild.textContent=err;
+}
+/* ---------- prices ---------- */
+const wrap=(m,code)=>Object.assign(Error(m),{say:m,code});
+async function gecko(ids){
+  const r=await fetch('https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd,aud&include_24hr_change=true&ids='+ids.map(encodeURIComponent).join(','),{signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw wrap(r.status===429?'CoinGecko is limiting requests for a moment. Prices will retry by themselves.':'CoinGecko did not answer properly. Prices will retry by themselves.',r.status);
+  const j=await r.json(),p={};for(const i of ids)if(j[i]?.usd!=null)p[i]={usd:j[i].usd,ch:j[i].usd_24h_change??null};
+  return{p,fx:j.bitcoin?.aud?{v:j.bitcoin.usd/j.bitcoin.aud,src:'CoinGecko live rates'}:null};
+}
+// Second source, the same ones the MTPI dashboard uses, for when CoinGecko is busy.
+async function backup(ids){
+  const S={bitcoin:'BTCUSDT',ethereum:'ETHUSDT',solana:'SOLUSDT','usd-coin':'USDCUSDT',binancecoin:'BNBUSDT',dogecoin:'DOGEUSDT'},J=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()};
+  const[t,x]=await Promise.all([J('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(Object.values(S)))),J('https://open.er-api.com/v6/latest/USD')]);
+  const p={};for(const i of ids){const q=t.find(z=>z.symbol===S[i]);if(q)p[i]={usd:+q.lastPrice,ch:+q.priceChangePercent}}
+  if(ids.includes('hyperliquid'))try{const q=(await J('https://api.bybit.com/v5/market/tickers?category=spot&symbol=HYPEUSDT')).result.list[0];if(+q.lastPrice>0)p.hyperliquid={usd:+q.lastPrice,ch:q.price24hPcnt*100}}catch{}
+  return{p,fx:x.rates?.AUD>0?{v:1/x.rates.AUD,src:'today\'s open.er-api.com rate'}:null};
+}
+const direct=ids=>gecko(ids).catch(e=>backup(ids).catch(()=>{throw e}));
+const STOP=[];
+async function refresh(byHand){
+  clearTimeout(timer);if(busy)return;const next=()=>{timer=setTimeout(refresh,60000)};
+  if(!loaded||!holds().length||(document.hidden&&!byHand))return next();
+  const ids=[...new Set([...CH.map(c=>c[2]),'usd-coin',...holds().filter(h=>h.kind==='crypto').map(h=>h.coin)])];
+  busy=true;err=null;quiet=false;status();let go=true;
+  try{
+    const r=await direct(ids);
+    last={p:{...last.p,...r.p},fx:r.fx||last.fx,at:Date.now()};fresh=true;ls.set('.px',last);
+    const lost=holds().filter(h=>h.kind==='crypto'&&!r.p[h.coin]);if(lost.length)err='No new price for '+[...new Set(lost.map(h=>h.sym))].join(', ')+'. An older or backup price is used if there is one. If this stays, check the CoinGecko ID.';
+    busy=false;render();history_();
+  }catch(e){fresh=false;err=e.say||'Could not reach CoinGecko. Check your connection; prices will retry by themselves.';if(STOP.includes(e.code))go=false;quiet=!go&&!['server_not_connected','needs_reauth'].includes(e.code)}
+  busy=false;render();if(go)next();
+}
+/* ---------- holdings.txt ---------- */
+const SYM=Object.fromEntries(COINS.map(c=>[c[1].toUpperCase(),c[0]])),flat=t=>t.toLowerCase().replace(/[^a-z]/g,'');
+const HEAD={...Object.fromEntries(CH.flatMap(c=>[[flat(c[1]),c[0]],[c[0],c[0]]])),bnb:'bnb',bnbchain:'bnb',bsc:'bnb',arbitrumone:'arb',bank:'bank',cash:'bank',other:'other',otherassets:'other'};
+function parse(txt){ // "Chain" lines, then "TOKEN amount" lines under them
+  const D={},bad=[];let at=null,n=0;
+  txt.replace(/^\uFEFF/,'').split(/\r?\n/).forEach((raw,i)=>{const t=raw.replace(/#.*/,'').trim();if(!t)return;const L='Line '+(i+1)+' of holdings.txt';
+    const m=t.match(/^(.*?)[\s:=]+(-?)\$?(\d[\d,]*\.?\d*|\.\d+)(?:\s+(\S+))?$/);
+    if(!m){const h=HEAD[flat(t)];if(h)at=h;else{at=null;bad.push(`${L} is not a chain or an amount: “${t.slice(0,40)}”.`)}return}
+    const name=m[1].trim(),amt=+m[3].replace(/,/g,''),x=m[4],k='h-'+n++;
+    if(!at)return bad.push(L+' is not under a chain name, so it is not counted.');
+    if(!amt)return;
+    if(at==='bank'||at==='other'){const c=(x||(/^(AUD|USD)$/i.test(name)?name:'AUD')).toUpperCase();if(c!=='AUD'&&c!=='USD')return bad.push(L+' needs AUD or USD after the amount.');
+      D[k]={kind:m[2]?'debt':at==='bank'?'cash':'asset',name:/^(AUD|USD)$/i.test(name)?(at==='bank'?'Bank account':'Other asset'):name,cur:c,amt};return}
+    if(m[2])return bad.push(L+' has a negative number of coins.');
+    const coin=x||SYM[name.toUpperCase()];if(!coin||!/^[a-z0-9._-]+$/.test(coin))return bad.push(`${L}: “${name.slice(0,20)}” is not a token this page knows. Add its CoinGecko ID after the amount.`);
+    D[k]={kind:'crypto',coin,chain:at,amt,...(CM[coin]?{}:{name:name.toUpperCase()})}});
+  return{D,bad}}
+/* ---------- GitHub ---------- */
+// Owner and repository come from the address: OWNER.github.io/REPO/folder/
+const OWNER=location.hostname.split('.')[0],SEG=location.pathname.replace(/[^/]*$/,'').split('/').filter(Boolean),REPO=SEG[0],DIR=SEG.slice(1).join('/'),LOCKED='access.enc.json',TXT='holdings.txt';
+const gapi=(path,t,o={})=>fetch('https://api.github.com/repos/'+OWNER+'/'+path,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',...(t?{Authorization:'Bearer '+t}:{})}});
+const b64=u=>{let s='';for(const x of new Uint8Array(u))s+=String.fromCharCode(x);return btoa(s)},un=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)),text=j=>new TextDecoder().decode(un(j.content));
+const ITER=600000,OK=j=>j&&j.v===1&&j.salt&&j.iv&&j.data;
+let src=null,sha='',file=null; // src: where holdings.txt is, and the token that reads it
+async function derive(pw,sl,it=ITER){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFKC')),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(sl),iterations:it},k,256))}
+const aes=k=>crypto.subtle.importKey('raw',un(k),'AES-GCM',false,['encrypt','decrypt']);
+async function seal(D,k,salt){const iv=crypto.getRandomValues(new Uint8Array(12)),n=new TextEncoder().encode(JSON.stringify(D));return JSON.stringify({v:1,note:'Locked key for the Total Balance page. Useless without the password.',kdf:'PBKDF2-SHA256',iter:ITER,salt,iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(k),n))})}
+async function unseal(j,k){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(j.iv)},await aes(k),un(j.data))))}
+async function readTxt(s,ref){
+  const r=await gapi(`${s.repo}/contents/${s.path}${ref?'?ref='+ref:''}`,s.tok).catch(()=>{throw wrap('Could not reach GitHub. Check your connection.','net')});
+  if(r.status===401)throw wrap('The GitHub token has expired or been deleted.','token');
+  if(r.status===404)throw wrap(`${TXT} was not found in ${OWNER}/${s.repo}, or the token cannot read that repository.`,'missing');
+  if(!r.ok)throw wrap('GitHub is limiting requests for a moment. Reload the page in a few minutes.','busy');
+  const j=await r.json();return{sha:j.sha,txt:text(j)}}
+async function readLocked(){
+  try{const r=await gapi(`${REPO}/contents/${DIR}/${LOCKED}`);if(r.ok){const j=await r.json();return{sha:j.sha,j:JSON.parse(text(j))}}if(r.status===404)return null}catch{}
+  const q=await fetch(LOCKED+'?t='+Date.now(),{cache:'no-store'});if(q.ok)return{j:await q.json()};if(q.status===404)return null;throw wrap('GitHub did not answer. Check your connection and reload the page.')}
+function use(f){sha=f.sha;const p=parse(f.txt);docs=p.D;faults=p.bad}
+async function open_(s){const f=await readTxt(s);src=s;use(f);loaded=true;gate=false;for(const i of['g-pw','g-pw2','g-tok'])$(i).value='';$('edit').href=`https://github.com/${OWNER}/${s.repo}/edit/main/${s.path}`;render();refresh()}
+async function sync(){if(!loaded||document.hidden)return;try{const f=await readTxt(src);if(f.sha!==sha){use(f);HIST=[];histDay='';render();refresh()}}catch(e){if(e.code==='token'){faults=[e.say];render()}}}
+const syncT=setInterval(sync,300000);
+/* ---------- history: each day's file x each day's price ---------- */
+let histDay='',histBusy=false;
+async function history_(){
+  if(histBusy||histDay===day()||!holds().length)return;histBusy=true;const own=sha;
+  try{
+    const r=await gapi(`${src.repo}/commits?path=${encodeURIComponent(src.path)}&per_page=100`,src.tok);if(!r.ok)throw 0;
+    const V={};for(const c of(await r.json()).reverse())V[day(new Date(c.commit.committer.date))]=c.sha; // last edit of each day
+    const today=day(),D=[];let d=new Date(Object.keys(V)[0]+'T12:00:00');const min=new Date();min.setDate(min.getDate()-364);if(d<min)d=min;
+    for(;day(d)<today;d.setDate(d.getDate()+1))D.push(day(d));
+    if(!D.length){if(own===sha){HIST=[];histDay=today;histErr=''}return}
+    const E=Object.keys(V).filter(x=>x<today).sort(),need=E.filter((x,i)=>!E[i+1]||E[i+1]>D[0]),P={};for(const x of need)P[x]=Object.values(parse((await readTxt(src,V[x])).txt).D);
+    const coins=[...new Set(['usd-coin',...Object.values(P).flat().filter(h=>h.kind==='crypto').map(h=>h.coin)])],C=ls.get('.ch')?.day===today?ls.get('.ch'):{day:today,len:0,p:{}};
+    if(C.len<D.length){C.len=D.length;C.p={}}
+    for(const c of coins)if(!C.p[c]){const q=await fetch(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(c)}/market_chart?vs_currency=aud&days=${Math.min(365,C.len+1)}&interval=daily`);if(!q.ok)throw 0;
+      const m={};for(const[t,p]of(await q.json()).prices)m[day(new Date(t))]??=p;C.p[c]=m;ls.set('.ch',C)}
+    const O=[],px={};let cur_=null;for(const x of E)if(x<D[0]&&P[x])cur_=P[x];
+    for(const x of D){if(P[x])cur_=P[x];for(const c of coins)if(C.p[c][x])px[c]=C.p[c][x];if(!cur_?.length||!px['usd-coin'])continue;
+      let a=0,ok=true;for(const h of cur_){if(h.kind==='crypto'){if(px[h.coin])a+=h.amt*px[h.coin];else ok=false}else a+=h.amt*(h.cur==='USD'?px['usd-coin']:1)*(h.kind==='debt'?-1:1)}
+      if(ok)O.push([x,a/px['usd-coin'],a])}
+    if(own===sha){HIST=O;histDay=today;histErr=''}
+  }catch{histErr='The history could not be loaded just now. It will try again in a minute.'}
+  finally{histBusy=false;chart()}}
+/* ---------- password ---------- */
+function keep(k,salt){const v={k,salt};try{sessionStorage.setItem(LS,JSON.stringify(v))}catch{}if($('g-keep').checked)ls.set('.key',v)}
+function ask(isNew,msg){gate=true;loaded=false;$('gf').dataset.n=isNew?1:'';$('gh').textContent=isNew?'Connect your holdings':'Total Balance';$('gp').textContent=isNew?`Your amounts stay in ${TXT} in a private repository. This page locks the token that reads it with your password, so you only type the password on other computers.`:'Enter your password to see your Total Balance.';
+  $('setup').hidden=$('l-pw2').hidden=$('g-sug').hidden=!isNew;$('setup').style.display=isNew?'grid':'none';$('g-repo').value||=OWNER+'/networth-data';$('g-pw').autocomplete=isNew?'new-password':'current-password';$('g-go').textContent=isNew?'Connect':'Open';$('gerr').textContent=msg||'';render();$(isNew?'g-tok':'g-pw').focus()}
+$('g-sug').onclick=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789',o=[];while(o.length<20){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<248)o.push(A[x%31])}const p=o.join('').match(/.{5}/g).join('-');$('g-pw').type=$('g-pw2').type='text';$('g-pw').value=$('g-pw2').value=p;$('gerr').textContent='Save this password somewhere safe before you continue.'};
+$('gf').onsubmit=async e=>{e.preventDefault();const p=$('g-pw').value,say=m=>$('gerr').textContent=m,n=$('gf').dataset.n;
+  if(!p)return say(n?'Choose a password.':'Enter your password.');
+  if(n){if(!$('g-tok').value.trim())return say('Paste the read-only token.');if(p.length<14)return say('Use at least 14 characters, such as four or five unrelated words.');if(p!==$('g-pw2').value)return say('The two passwords are different.')}
+  $('g-go').disabled=true;say('Opening…');
+  try{
+    if(n){
+      const s={repo:$('g-repo').value.trim().split('/').pop(),path:TXT,tok:$('g-tok').value.trim()};await readTxt(s);
+      const i=await gapi(s.repo,s.tok);if(i.ok&&(await i.json()).private===false)throw wrap('That repository is public, so anyone could read your holdings. Make it private first.');
+      const salt=b64(crypto.getRandomValues(new Uint8Array(16))),k=await derive(p,salt),t=await seal(s,k,salt);await publish(t);keep(k,salt);$('g-pw').type=$('g-pw2').type='password';await open_(s)}
+    else{let k,s;try{k=await derive(p,file.j.salt,file.j.iter);s=await unseal(file.j,k)}catch{throw wrap('That password is not right. Check it and try again.')}
+      try{await open_(s);keep(k,file.j.salt)}catch(x){if(x.code==='token')return ask(true,'The GitHub token has expired or been deleted. Create a new read-only one and paste it here.');throw x}}
+  }catch(x){say(x.say||'Something went wrong. Reload the page and try again.')}finally{$('g-go').disabled=false}};
+async function publish(t){ // the earlier version may have left a token here that can save to this repository
+  const w=ls.get('.tok');if(w)try{const r=await gapi(`${REPO}/contents/${DIR}/${LOCKED}`,w,{method:'PUT',body:JSON.stringify({message:'Update Total Balance page key',branch:'main',content:b64(new TextEncoder().encode(t)),...(file?.sha?{sha:file.sha}:{})})});if(r.ok){file={sha:(await r.json()).content.sha,j:JSON.parse(t)};try{localStorage.removeItem(LS+'.tok')}catch{}return}}catch{}
+  return new Promise((y,n)=>{const d=$('ghd'),bad=m=>$('gh-err').textContent=m;bad('');$('gh-txt').value=t;d.querySelector('.rp').textContent=OWNER+'/'+REPO;
+    $('gh-open').href=`https://github.com/${OWNER}/${REPO}/`+(file?`edit/main/${DIR}/${LOCKED}`:`new/main/${DIR}?filename=${LOCKED}`);
+    $('gh-copy').onclick=async()=>{try{await navigator.clipboard.writeText(t);bad('Copied.')}catch{$('gh-txt').select();bad('Selected. Press Ctrl or Cmd and C to copy.')}};
+    $('gh-chk').onclick=async()=>{bad('Checking…');const f=await readLocked().catch(()=>null);if(f?.j?.data===JSON.parse(t).data){file=f;d.onclose=null;d.close();y()}else bad('GitHub does not have this text yet. Commit it, wait a moment, then check again.')};
+    d.onclose=()=>n(wrap('Not finished. Press Connect to try again.'));d.showModal()})}
+$('lock').onclick=()=>{try{sessionStorage.removeItem(LS)}catch{}for(const k of['.key','.tok'])try{localStorage.removeItem(LS+k)}catch{}location.reload()};
+for(const[b,c]of[['cA','AUD'],['cU','USD']])$(b).onclick=()=>{cur=c;ls.set('.cur',c);render()};
+$('retry').onclick=()=>refresh(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(Date.now()-last.at>30000)refresh()}});
+const ro=new ResizeObserver(()=>{if(loaded&&!$('main').hidden){fit();chart()}});ro.observe($('main'));
+const tick=setInterval(status,5000);
+async function boot(){
+  const stop=m=>{$('total').textContent='—';$('live').textContent=m};
+  try{
+    file=await readLocked();if(!file)return ask(true);
+    if(!OK(file.j))return stop(`${LOCKED} on GitHub is damaged. Delete it, then reload to set the page up again.`);
+    let v=null;try{v=JSON.parse(sessionStorage.getItem(LS))}catch{}v=v||ls.get('.key');
+    if(v?.salt===file.j.salt){let s;try{s=await unseal(file.j,v.k)}catch{}if(s)try{return await open_(s)}catch(x){if(x.code!=='token')return stop(x.say||'Something went wrong. Reload the page.')}}
+    ask(false);
+  }catch(x){stop(x.say||'Something went wrong. Reload the page.')}
+}
+if(location.hash)history.replaceState(null,"",location.pathname);
+render();boot();
+}
+</script>
+</body></html>
