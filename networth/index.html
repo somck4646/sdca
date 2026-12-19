@@ -10,7 +10,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
-.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.w{max-width:1440px;margin:auto;padding-inline:max(16px,4vw)}
 h1,h2,p{margin:0}h2{font:500 26px/1.15 "Inter Tight",Inter,sans-serif}
 .s{color:var(--soft);font-size:14px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -26,16 +26,16 @@ label{display:grid;gap:5px;font-size:14px;color:var(--soft)}label>*{color:var(--
 header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-block:18px}
 h1{font:500 18px/1.2 Inter,sans-serif}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--g2);font-weight:600}nav{display:flex;gap:22px;margin-right:auto}nav a{color:#000;text-decoration:none;font-size:18px;min-height:44px;display:flex;align-items:center;border-block:3px solid transparent}nav a[aria-current]{font-weight:600;border-bottom-color:#000}
-#total{font:300 clamp(46px,11vw,124px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin-block:clamp(10px,2vw,26px) 10px;overflow-wrap:anywhere}
+#total{font:300 clamp(44px,8vw,96px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin-block:clamp(10px,2vw,26px) 10px;overflow-wrap:anywhere}
 #sub{display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--soft)}#sub b{color:var(--ink);font-weight:600}
 #live{margin-top:6px;min-height:21px}
 #note{margin-top:14px;padding:12px 16px;background:var(--up);border:1px solid #000;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}#note p{flex:1 1 260px}
-#blocks{display:flex;gap:3px;height:clamp(220px,34vw,400px);margin-top:26px}
+#blocks{display:flex;gap:3px;height:clamp(150px,16vw,210px);margin-top:26px}
 .b{flex-basis:0;padding:14px;overflow:hidden;color:#000;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.25;border:0;border-radius:0;text-align:left;align-items:flex-start;min-width:5px}
 .b.n{padding:0}.b.n *{display:none}
 .b b{font:500 22px/1.15 "Inter Tight",Inter,sans-serif}.b span{font-size:14px}
 .b.crypto{background:var(--g1)}.b.usd{background:var(--g2)}.b.aud{background:var(--g3)}.b.asset{background:var(--g4)}.b .ic{margin-bottom:8px}
-@media(max-width:600px){#blocks{flex-direction:column;height:380px}.b{min-height:4px;min-width:0;width:100%;padding:8px 16px;flex-direction:row;align-items:center;gap:10px}.b b{font-size:18px}.b .ic{margin:0}.b span{margin-left:auto}}
+@media(max-width:600px){#blocks{flex-direction:column;height:260px;flex:none}.b{min-height:4px;min-width:0;width:100%;padding:8px 16px;flex-direction:row;align-items:center;gap:10px}.b b{font-size:18px}.b .ic{margin:0}.b span{margin-left:auto}}
 </style>
 <div class="w">
 <header><nav aria-label="Pages"><a href="#summary">Summary</a><a href="#holdings">Holdings</a></nav><div class="seg" role="group" aria-label="Show values in"><button id="cA" aria-pressed="true">AUD</button><button id="cU" aria-pressed="false">USD</button></div><button id="lock" hidden>Lock</button></header>
@@ -49,23 +49,42 @@ h1{font:500 18px/1.2 Inter,sans-serif}
 <label id="l-pw2">Password again<input id="g-pw2" type="password" autocomplete="new-password"></label>
 <label class="ck"><input type="checkbox" id="g-keep">Stay unlocked on this computer</label>
 <p id="gerr" role="alert"></p><div class="acts"><button class="p" id="g-go"></button><button type="button" id="g-sug">Suggest a strong password</button></div></form></div>
-<div id="top"><h1>Net worth</h1><div id="total">Loading…</div>
+</div>
+<style>
+#dash.two-up{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0 clamp(28px,4vw,64px);align-items:start}
+#dash.two-up #side{border-right:1px solid var(--line);padding:4px 24px 40px 0}
+#side h2{font-size:20px}#side ul{list-style:none;margin:0;padding:0}
+#side li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;line-height:1.3}
+#side .ic{width:34px;height:34px}#side b{display:block;font-weight:500}#side .amt{font-size:14px;color:#444;overflow-wrap:anywhere}#side .val{text-align:right;font-weight:500}
+#side .tk{margin-left:17px;padding-left:21px;border-left:2px dotted #8a8a8a;grid-template-columns:26px minmax(0,1fr) auto}#side .tk .ic{width:26px;height:26px}
+#side .gp{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+#right .w{padding-inline:0}
+@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;align-items:stretch}#right{display:contents}#top{order:0}#dash.two-up #side{order:1;border:0;padding:26px 0 0}#blocks{order:2}#main{order:3}}
+</style>
+<div class="w" id="dash">
+<aside id="side" hidden aria-label="Holdings by chain"><div class="h"><h2>Accounts</h2><a href="#holdings" style="color:#000">Edit holdings</a></div><ul id="tree"></ul></aside>
+<div id="right"><div id="top"><h1>Net worth</h1><div id="total">Loading…</div>
 <div id="sub"></div>
 <p class="s" id="live" role="status">Opening your saved holdings</p>
 <div id="note" hidden><p></p><button id="retry">Try prices again</button></div>
 <p id="none" hidden style="margin-block:24px"><a href="#holdings" id="go">Enter your holdings</a> to see your net worth.</p>
-</div></div>
+</div>
 <div id="blocks" hidden></div>
+<div id="main" hidden>
+<section><div class="h"><h2>Where your money sits</h2></div><div id="expo"></div><p class="s" id="fxline" style="margin-top:10px"></p></section>
+<section><div class="h"><h2>History</h2><span class="s" id="hsum"></span></div><svg id="chart" role="img" aria-label="Net worth by day"></svg><p class="s" id="hnote"></p></section>
+</div>
+</div></div>
 <style>
 #in{padding-block:clamp(14px,3vw,36px) 64px;max-width:820px}#in h1{font:500 clamp(30px,5vw,44px)/1.1 "Inter Tight",Inter,sans-serif;margin-bottom:8px}
 #flds{margin-block:24px 18px}.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:8px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line);color:#000;font-size:16px}
-#in section{margin-top:48px}#in output{text-align:right;font-weight:600}
+#in section{margin-top:48px}#in output{text-align:right;font-weight:600}#in output small{display:block;font-size:14px;font-weight:400}.fl.tk{margin-left:14px;padding-left:24px;border-left:2px dotted #8a8a8a;border-top:0}.addt{margin:0 0 14px 14px;min-height:40px;font-size:14px}
 @media(max-width:600px){.fl{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.fl output:not(:empty){grid-column:2}.fl output:empty{display:none}}
 #go{color:#000;font-weight:600}
 </style>
 <div class="w" id="in" hidden>
-<h1>Your holdings</h1><p>Type how much you hold, then save. Clear a box to remove that holding.</p>
-<form id="start" novalidate><div id="flds"></div><button class="p">Save and view summary</button> <span id="smsg" role="status"></span></form>
+<h1>Your holdings</h1><p>Type the <b>number of coins</b> in each wallet, not what they are worth. The value appears beside each box in both currencies. Clear a box to remove that holding.</p>
+<form id="start" novalidate><div id="flds"></div><button class="p" style="margin-top:14px">Save and view summary</button> <span id="smsg" role="status"></span></form>
 <section><div class="h"><h2>Other assets and debts</h2><button id="add">Add other</button></div><p class="s" id="onone">None added. Use this for ETFs, super, a car or a loan.</p><ul id="others"></ul></section>
 <section><details><summary>Back up or move your data</summary><div class="g"><p class="s">This text is not encrypted. Copy it somewhere private, or paste a backup here and restore it. Restoring replaces every holding.</p><textarea id="backup" rows="5" spellcheck="false" aria-label="Backup text"></textarea><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="bcopy">Copy backup</button><button id="brest">Restore from this text</button></div><p class="s" id="bmsg" role="status"></p></div></details></section>
 </div>
@@ -73,21 +92,15 @@ h1{font:500 18px/1.2 Inter,sans-serif}
 <style>
 #main{padding-block:clamp(34px,5vw,64px);display:grid;gap:clamp(40px,6vw,72px)}
 .h{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
-#rows,#others{list-style:none;margin:0;padding:0}
-#rows li,#others li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.2fr);gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-#others li{grid-template-columns:minmax(0,1fr) auto auto}#rows div span,#others div span{display:block}.r{text-align:right}.v{font-size:18px;font-weight:600}
-@media(max-width:600px){#rows li{grid-template-columns:minmax(0,1fr) auto}#rows li>:nth-child(2){grid-column:1;grid-row:2;padding-left:40px}#rows li>:nth-child(3){grid-column:2;grid-row:2}#rows li>:nth-child(4){grid-column:2;grid-row:1}}
+#others{list-style:none;margin:0;padding:0}
+#others li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.2fr);gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+#others li{grid-template-columns:minmax(0,1fr) auto auto}#others div span{display:block}.r{text-align:right}.v{font-size:18px;font-weight:600}
 .ex{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 110px;gap:14px;align-items:center;padding:8px 0}.ex i{display:block;height:34px;border:1px solid #000}.ex .r{font-size:22px}
 @media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr) auto}.ex>:nth-child(2){grid-column:1/3;grid-row:2}.ex i{height:20px}}
 #chart{display:block;width:100%;height:280px}#chart text{fill:var(--soft);font-size:13px}
 details{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;min-height:32px}details .g{display:grid;gap:12px;max-width:620px;margin-top:10px}
 #undo{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;border:1px solid #000;padding:8px 8px 8px 18px;border-radius:8px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);z-index:5}
 </style>
-<div class="w" id="main" hidden>
-<section><div class="h"><h2>What you hold</h2><a href="#holdings" style="color:#000">Edit holdings</a></div><ul id="rows"></ul></section>
-<section><div class="h"><h2>Where your money sits</h2></div><div id="expo"></div><p class="s" id="fxline" style="margin-top:10px"></p></section>
-<section><div class="h"><h2>History</h2><span class="s" id="hsum"></span></div><svg id="chart" role="img" aria-label="Net worth by day"></svg><p class="s" id="hnote"></p></section>
-</div>
 <div id="undo" hidden><span></span><button>Undo</button></div>
 
 <style>
@@ -96,8 +109,9 @@ dialog form{display:grid;gap:14px}.two{display:grid;grid-template-columns:minmax
 </style>
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate>
 <h2 id="dt">Add holding</h2>
-<label>Type<select id="f-kind"><option value="crypto" hidden disabled>Coin</option><option value="cash">Other cash account</option><option value="asset">Other asset (shares, ETFs, car, super)</option><option value="debt">Debt</option></select></label>
-<label id="l-coin">Coin<select id="f-coin"></select></label>
+<label>Type<select id="f-kind"><option value="crypto">Token on a chain</option><option value="cash">Other cash account</option><option value="asset">Other asset (shares, ETFs, car, super)</option><option value="debt">Debt</option></select></label>
+<label id="l-chain">Chain<select id="f-chain"></select></label>
+<label id="l-coin">Token<select id="f-coin"></select></label>
 <label id="l-id">CoinGecko ID<input id="f-id" autocomplete="off" spellcheck="false" placeholder="e.g. jupiter-exchange-solana"><span class="s">Shown as “API ID” on the coin's CoinGecko page.</span></label>
 <label id="l-name">Name<input id="f-name" autocomplete="off"></label>
 <div class="two"><label><span id="amtl">Amount</span><input id="f-amt" inputmode="decimal" autocomplete="off"></label>
@@ -122,10 +136,13 @@ dialog form{display:grid;gap:14px}.two{display:grid;grid-template-columns:minmax
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const COINS=[['usd-coin','USDC','USD Coin'],['tether','USDT','Tether'],['dai','DAI','Dai'],['bitcoin','BTC','Bitcoin'],['ethereum','ETH','Ethereum'],['solana','SOL','Solana'],['hyperliquid','HYPE','Hyperliquid'],['pax-gold','PAXG','PAX Gold'],['tether-gold','XAUT','Tether Gold'],['monero','XMR','Monero'],['zcash','ZEC','Zcash'],['binancecoin','BNB','BNB'],['ripple','XRP','XRP'],['dogecoin','DOGE','Dogecoin'],['cardano','ADA','Cardano'],['chainlink','LINK','Chainlink'],['sui','SUI','Sui'],['avalanche-2','AVAX','Avalanche'],['tron','TRX','Tron'],['litecoin','LTC','Litecoin'],['bitcoin-cash','BCH','Bitcoin Cash'],['near','NEAR','NEAR'],['aave','AAVE','Aave'],['bittensor','TAO','Bittensor'],['uniswap','UNI','Uniswap'],['the-open-network','TON','Toncoin'],['stellar','XLM','Stellar'],['polkadot','DOT','Polkadot'],['staked-ether','stETH','Lido staked ETH'],['wrapped-bitcoin','WBTC','Wrapped Bitcoin'],['mantle','MNT','Mantle'],['render-token','RENDER','Render'],['ondo-finance','ONDO','Ondo'],['pepe','PEPE','Pepe'],['hedera-hashgraph','HBAR','Hedera']];
-const IC={bitcoin:['#f7a541','<text x="16" y="22.5" font-size="19">₿</text>'],ethereum:['#b9c4f5','<text x="16" y="22.5" font-size="19">Ξ</text>'],solana:['#8fe8c8','<g fill="none" stroke="#000" stroke-width="2.2"><circle cx="16" cy="16" r="8"/><circle cx="16" cy="16" r="3"/></g>'],'usd-coin':['#8dbdf2','<text x="16" y="22.5" font-size="19">$</text>'],aud:['#f4d35e','<text x="16" y="21" font-size="14">A$</text>']};
+const IC={bitcoin:['#f7a541','<text x="16" y="22.5" font-size="19">₿</text>'],ethereum:['#b9c4f5','<text x="16" y="22.5" font-size="19">Ξ</text>'],binancecoin:['#f3d04e','<g fill="none" stroke="#000" stroke-width="2.2"><path d="M16 7.5l8.5 8.5-8.5 8.5L7.500 16z"/><path d="M16 13l3 3-3 3-3-3z" fill="#000"/></g>'],hyperliquid:['#a5eedd','<text x="16" y="22.5" font-size="18">H</text>'],dogecoin:['#e3cb7c','<text x="16" y="22.5" font-size="19">Ð</text>'],arb:['#a9cdf0','<text x="16" y="22.5" font-size="18">A</text>'],solana:['#8fe8c8','<g fill="none" stroke="#000" stroke-width="2.2"><circle cx="16" cy="16" r="8"/><circle cx="16" cy="16" r="3"/></g>'],'usd-coin':['#8dbdf2','<text x="16" y="22.5" font-size="19">$</text>'],aud:['#f4d35e','<text x="16" y="21" font-size="14">A$</text>']};
 const icon=h=>{const k=IC[h]?h:'',[c,g]=IC[k]||['#e2e2e2','<circle cx="16" cy="16" r="4"/>'];return `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="600"><circle cx="16" cy="16" r="15" fill="${c}" stroke="#000"/>${g}</svg>`};
 const ik=h=>h.kind==='crypto'?h.coin:h.kind==='cash'&&h.cur==='AUD'?'aud':'';
-const FL=[['bitcoin','BTC','Bitcoin','Number of coins'],['ethereum','ETH','Ethereum','Number of coins'],['solana','SOL','Solana','Number of coins'],['usd-coin','USDC','USD Coin','Number of coins'],['aud','AUD','Cash in your bank','Dollars']];
+// id, name, coin id of the chain's own balance, its ticker. Arbitrum's own balance is ETH.
+const CH=[['btc','Bitcoin','bitcoin','BTC'],['eth','Ethereum','ethereum','ETH'],['sol','Solana','solana','SOL'],['bnb','BNB Smart Chain','binancecoin','BNB'],['hype','Hyperliquid','hyperliquid','HYPE'],['doge','Dogecoin','dogecoin','DOGE'],['arb','Arbitrum','ethereum','ETH']];
+const cic=c=>icon(c[0]==='arb'?'arb':c[2]);
+const chainOf=h=>h.kind!=='crypto'?'':CH.some(c=>c[0]===h.chain)?h.chain:CH.find(c=>c[2]===h.coin)?.[0]||(h.coin==='usd-coin'?'arb':'eth'); // holdings saved before chains existed
 const CM=Object.fromEntries(COINS.map(c=>[c[0],c])),STABLE=['usd-coin','tether','dai'],AUDD='novatti-australian-digital-dollar';
 const FX0={v:.6463,src:'a fixed rate from 19 Dec 2026, because a live one is not available'};
 const LS='networth.gh';
@@ -149,9 +166,9 @@ function render(){
   $('cA').setAttribute('aria-pressed',cur==='AUD');$('cU').setAttribute('aria-pressed',cur==='USD');
   const shut=!loaded;$('gate').hidden=!gate||!shut;$('lock').hidden=shut;document.querySelector('nav').style.visibility=document.querySelector('.seg').style.visibility=shut?'hidden':'';
   for(const a of document.querySelectorAll('nav a'))a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  if(!loaded){$('top').hidden=gate;$('in').hidden=$('main').hidden=$('blocks').hidden=true;return}
+  if(!loaded){$('top').hidden=gate;$('in').hidden=$('main').hidden=$('blocks').hidden=$('side').hidden=true;$('dash').className='w';return}
   const H=holds(),none=!H.length,miss=H.filter(h=>h.usd==null),tot=H.reduce((s,h)=>s+(h.usd||0),0);
-  const S=view==='summary';$('top').hidden=!S;$('in').hidden=S;$('main').hidden=$('blocks').hidden=none||!S;$('none').hidden=!none;
+  const S=view==='summary';$('top').hidden=!S;$('in').hidden=S;$('main').hidden=$('blocks').hidden=none||!S;$('none').hidden=!none;$('side').hidden=!S;$('dash').hidden=!S;$('dash').className=S?'w two-up':'w';
   const waiting=miss.length&&(!fresh||miss.length===H.length);
   $('total').textContent=none?money(0):waiting?'—':money(tot,{maximumFractionDigits:Math.abs(conv(tot))>=1e5?0:2});
   
@@ -159,9 +176,13 @@ function render(){
   const alt=cur==='AUD'?tot.toLocaleString('en-AU',{style:'currency',currency:'USD',currencyDisplay:'code',maximumFractionDigits:0}):(tot/fx().v).toLocaleString('en-AU',{style:'currency',currency:'AUD',currencyDisplay:'code',maximumFractionDigits:0});
   $('sub').innerHTML=none?'':[waiting?'':`<span>${esc(alt)}</span>`,was?`<span>Coin prices in 24 hours <b>${esc((now>=was?'+':'−')+money(Math.abs(now-was),{maximumFractionDigits:0}))}</b> (${pct((now/was-1)*100)})</span>`:'',miss.length?`<span>Not counted, no price yet: <b>${esc(miss.map(h=>h.sym).join(', '))}</b></span>`:''].join('');
   const pos=H.filter(h=>h.usd>0),ps=pos.reduce((s,h)=>s+h.usd,0);
-  $('blocks').innerHTML=['crypto','usd','aud','asset'].flatMap(g=>pos.filter(h=>h.grp===g)).map(h=>{const p=h.usd/ps*100;return `<div class="b ${h.grp}" title="${esc(h.sym)} ${p.toFixed(1)}%" style="flex-grow:${p.toFixed(3)}">${icon(ik(h))}<b>${esc(h.sym)}</b><span>${p.toFixed(p<10?1:0)}%</span></div>`}).join('');
+  const by={};for(const h of pos){const k=h.kind==='crypto'?h.coin:h.k;by[k]?by[k].usd+=h.usd:by[k]={...h}} // same coin on two chains is one block
+  $('blocks').innerHTML=['crypto','usd','aud','asset'].flatMap(g=>Object.values(by).filter(h=>h.grp===g).sort((a,b)=>b.usd-a.usd)).map(h=>{const p=h.usd/ps*100;return `<div class="b ${h.grp}" title="${esc(h.sym)} ${p.toFixed(1)}%" style="flex-grow:${p.toFixed(3)}">${icon(ik(h))}<b>${esc(h.sym)}</b><span>${p.toFixed(p<10?1:0)}%</span></div>`}).join('');
   fit();
-  $('rows').innerHTML=H.map(h=>`<li><div class="ci">${icon(ik(h))}<div><b>${esc(h.sym)}</b><span class="s">${esc([h.full===h.sym?'':h.full,h.where].filter(Boolean).join(', '))}</span></div></div><div>${h.kind==='crypto'?esc(qty(h.amt))+(h.px!=null?`<span class="s">at ${esc(money(h.px,{maximumSignificantDigits:conv(h.px)<1?4:undefined}))}${h.man?', your backup price':''}</span>`:''):esc(h.cur+' '+qty(h.amt))}</div><div class="r">${h.ch==null||h.grp==='usd'?'':pct(h.ch)}</div><div class="r v">${h.usd==null?'No price':esc((h.usd<0?'−':'')+money(Math.abs(h.usd)))}</div></li>`).join('');
+  const val=h=>h.usd==null?'No price':(h.usd<0?'−':'')+money(Math.abs(h.usd),h.usd?{}:{maximumFractionDigits:0}),row=(ic,n,a,v,c)=>`<li class="${c}">${ic}<div><b>${esc(n)}</b><span class="amt">${esc(a)}</span></div><div class="val">${esc(v)}</div></li>`;
+  $('tree').innerHTML=CH.map(c=>{const A=H.filter(h=>chainOf(h)===c[0]),N=A.filter(h=>h.coin===c[2]),n={amt:N.reduce((s,h)=>s+h.amt,0),usd:N.some(h=>h.usd==null)?null:N.reduce((s,h)=>s+h.usd,0)};
+    return row(cic(c),c[1],qty(n.amt)+' '+c[3],val(n),'')+A.filter(h=>h.coin!==c[2]).map(h=>row(icon(h.coin),h.sym,qty(h.amt)+' '+h.sym,val(h),'tk')).join('')}).join('')
+    +H.filter(h=>h.kind!=='crypto').map((h,i)=>row(icon(ik(h)),h.sym,h.full===h.sym?h.cur+' '+qty(h.amt):h.full,val(h),i?'':'gp')).join('');
   fields(H);
   const G=[['crypto','Crypto','--g1'],['usd','US dollars and stablecoins','--g2'],['aud','Australian dollars','--g3'],['asset','Other assets','--g4']];
   $('expo').innerHTML=G.map(([g,n,c])=>{const v=pos.filter(h=>h.grp===g).reduce((s,h)=>s+h.usd,0),p=ps?v/ps*100:0;return v?`<div class="ex"><span>${n}<br><span class="s">${esc(money(v,{maximumFractionDigits:0}))}</span></span><i style="width:${Math.max(p,.5)}%;background:var(${c})"></i><span class="r">${p.toFixed(1)}%</span></div>`:''}).join('');
@@ -169,13 +190,25 @@ function render(){
   chart();status();
 }
 const mine={}; // box -> the saved holding it edits
-let dirty=false;
+const ed=new Set;let dirty=false,slots=[],shape0='';
+function slotsFor(H){ // one box per chain, then its tokens; USDC on Arbitrum is always offered
+  const o=[];for(const c of CH){o.push({id:c[0],c,coin:c[2],sym:c[3],name:c[1],ic:cic(c)});
+    const T=new Map(c[0]==='arb'?[['usd-coin','USDC']]:[]);for(const h of H)if(chainOf(h)===c[0]&&h.coin!==c[2])T.set(h.coin,h.sym);
+    for(const[k,sym]of T)o.push({id:c[0]+'-'+k.replace(/[^a-z0-9-]/g,'_'),c,coin:k,sym,name:'on '+c[1],ic:icon(k),tk:true})}
+  return[...o,{id:'aud',sym:'AUD',name:'Cash in your bank',ic:icon('aud')}]}
 function fields(H){
-  for(const[id]of FL){const h=H.filter(h=>id==='aud'?h.kind==='cash'&&h.cur==='AUD':h.kind==='crypto'&&h.coin===id).sort((a,b)=>a.k<b.k?-1:1)[0];mine[id]=h?.k;
-    if(!dirty)$('s-'+id).value=h?String(h.amt):'';const a=num($('s-'+id).value||0),u=id==='aud'?fx().v:last.p[id]?.usd;$('o-'+id).textContent=a>0&&u?money(a*u):''}
-  const own=Object.values(mine),O=H.filter(h=>!own.includes(h.k));$('onone').hidden=!!O.length;
+  if(!dirty)ed.clear();
+  slots=slotsFor(H);const sh=slots.map(x=>x.id).join();
+  if(sh!==shape0){const was=Object.fromEntries([...$('flds').querySelectorAll('input')].map(i=>[i.id,i.value]));shape0=sh;
+    $('flds').innerHTML=slots.map((x,i)=>`<label class="fl${x.tk?' tk':''}"><span class="ci">${x.ic}<span><b>${esc(x.tk||!x.c?x.sym:x.name)}</b><br>${esc(x.tk||!x.c?x.name:x.sym)}</span></span><input id="s-${esc(x.id)}" inputmode="decimal" autocomplete="off" placeholder="${x.c?'Number of '+esc(x.sym):'Dollars'}"><output id="o-${esc(x.id)}"></output></label>`+(x.c&&slots[i+1]?.c!==x.c&&x.c[0]!=='btc'&&x.c[0]!=='doge'?`<button type="button" class="addt" data-add="${x.c[0]}">Add token on ${esc(x.c[1])}</button>`:'')).join('');
+    for(const i in was)if($(i))$(i).value=was[i]}
+  for(const x of slots){const h=H.filter(h=>x.c?h.kind==='crypto'&&chainOf(h)===x.c[0]&&h.coin===x.coin:h.kind==='cash'&&h.cur==='AUD').sort((a,b)=>a.k<b.k?-1:1)[0];mine[x.id]=h?.k;
+    if(!ed.has(x.id))$('s-'+x.id).value=h?String(h.amt):'';const a=num($('s-'+x.id).value||0),u=x.c?last.p[x.coin]?.usd??h?.mp:fx().v,f=(v,c)=>v.toLocaleString('en-AU',{style:'currency',currency:c,currencyDisplay:'code',maximumFractionDigits:2});
+    $('o-'+x.id).innerHTML=a>0&&u?(cur==='AUD'?[f(a*u/fx().v,'AUD'),f(a*u,'USD')]:[f(a*u,'USD'),f(a*u/fx().v,'AUD')]).map((t,i)=>i?`<small>${esc(t)}</small>`:esc(t)).join(''):''}
+  const own=slots.map(x=>mine[x.id]),O=H.filter(h=>!own.includes(h.k));$('onone').hidden=!!O.length;
   $('others').innerHTML=O.map(h=>`<li><div class="ci">${icon(ik(h))}<div><b>${esc(h.sym)}</b><span class="s">${esc([h.full===h.sym?'':h.full,h.where].filter(Boolean).join(', '))}</span></div></div><div class="r v">${h.usd==null?'No price':esc((h.usd<0?'−':'')+money(Math.abs(h.usd)))}</div><button data-e="${esc(h.k)}" aria-label="Edit ${esc(h.sym)}">Edit</button></li>`).join('');
 }
+$('flds').onclick=e=>{const b=e.target.closest('[data-add]');if(b)open_(null,{kind:'crypto',coin:'usd-coin',chain:b.dataset.add})};
 let view,gate=false;
 function route(){const v=location.hash.slice(1);view=v==='holdings'?v:'summary';render();scrollTo(0,0)}
 addEventListener('hashchange',route);
@@ -208,9 +241,10 @@ async function gecko(ids){
 }
 // Second source, the same ones the MTPI dashboard uses, for when CoinGecko is busy.
 async function backup(ids){
-  const S={bitcoin:'BTCUSDT',ethereum:'ETHUSDT',solana:'SOLUSDT','usd-coin':'USDCUSDT'},J=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()};
+  const S={bitcoin:'BTCUSDT',ethereum:'ETHUSDT',solana:'SOLUSDT','usd-coin':'USDCUSDT',binancecoin:'BNBUSDT',dogecoin:'DOGEUSDT'},J=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()};
   const[t,x]=await Promise.all([J('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(Object.values(S)))),J('https://open.er-api.com/v6/latest/USD')]);
   const p={};for(const i of ids){const q=t.find(z=>z.symbol===S[i]);if(q)p[i]={usd:+q.lastPrice,ch:+q.priceChangePercent}}
+  if(ids.includes('hyperliquid'))try{const q=(await J('https://api.bybit.com/v5/market/tickers?category=spot&symbol=HYPEUSDT')).result.list[0];if(+q.lastPrice>0)p.hyperliquid={usd:+q.lastPrice,ch:q.price24hPcnt*100}}catch{}
   return{p,fx:x.rates?.AUD>0?{v:1/x.rates.AUD,src:'today\'s open.er-api.com rate'}:null};
 }
 const direct=ids=>gecko(ids).catch(e=>backup(ids).catch(()=>{throw e}));
@@ -218,12 +252,12 @@ const STOP=[];
 async function refresh(byHand){
   clearTimeout(timer);if(busy)return;const next=()=>{timer=setTimeout(refresh,60000)};
   if(!loaded||!holds().length||(document.hidden&&!byHand))return next();
-  const ids=[...new Set(['bitcoin','ethereum','solana','usd-coin',...holds().filter(h=>h.kind==='crypto').map(h=>h.coin)])];
+  const ids=[...new Set([...CH.map(c=>c[2]),'usd-coin',...holds().filter(h=>h.kind==='crypto').map(h=>h.coin)])];
   busy=true;err=null;quiet=false;status();let go=true;
   try{
     const r=await direct(ids);
     last={p:{...last.p,...r.p},fx:r.fx||last.fx,at:Date.now()};fresh=true;ls.set('.px',last);
-    const lost=holds().filter(h=>h.kind==='crypto'&&!r.p[h.coin]);if(lost.length)err='CoinGecko has no price for '+lost.map(h=>h.sym).join(', ')+'. Check the coin ID, or add a backup price.';
+    const lost=holds().filter(h=>h.kind==='crypto'&&!r.p[h.coin]);if(lost.length)err='No new price for '+[...new Set(lost.map(h=>h.sym))].join(', ')+'. An older or backup price is used if there is one. If this stays, check the CoinGecko ID.';
     busy=false;render();snap(!lost.length);
   }catch(e){fresh=false;err=e.say||'Could not reach CoinGecko. Check your connection; prices will retry by themselves.';if(STOP.includes(e.code))go=false;quiet=!go&&!['server_not_connected','needs_reauth'].includes(e.code)}
   busy=false;render();if(go)next();
@@ -315,19 +349,19 @@ async function boot(){
 const uid=()=>'h-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let why='';const save=async(k,d)=>{try{await store.put(k,d);return true}catch(e){why=e.say||'That could not be saved. Please try again.';return false}};
 /* ---------- form ---------- */
-$('f-coin').innerHTML=COINS.map(c=>`<option value="${c[0]}">${c[1]} (${c[2]})</option>`).join('')+'<option value="*">Other</option>';
-function shape(){const k=$('f-kind').value,c=k==='crypto',o=c&&$('f-coin').value==='*';$('l-coin').hidden=!c;$('l-id').hidden=!o;$('l-name').hidden=c&&!o;$('l-cur').hidden=c;$('l-mp').hidden=!c;$('amtl').textContent=c?'Number of coins':k==='debt'?'Amount owed':k==='cash'?'Balance':'Current value';$('f-name').placeholder=o?'Ticker, e.g. JUP':k==='cash'?'e.g. Everyday account':k==='debt'?'e.g. Car loan':'e.g. VT at IBKR'}
+$('f-coin').innerHTML=COINS.map(c=>`<option value="${c[0]}">${c[1]} (${c[2]})</option>`).join('')+'<option value="*">Another token…</option>';$('f-chain').innerHTML=CH.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+function shape(){const k=$('f-kind').value,c=k==='crypto',o=c&&$('f-coin').value==='*';$('l-coin').hidden=$('l-chain').hidden=!c;$('l-id').hidden=!o;$('l-name').hidden=c&&!o;$('l-cur').hidden=c;$('l-mp').hidden=!c;$('amtl').textContent=c?'Number of coins':k==='debt'?'Amount owed':k==='cash'?'Balance':'Current value';$('f-name').placeholder=o?'Ticker, e.g. JUP':k==='cash'?'e.g. Everyday account':k==='debt'?'e.g. Car loan':'e.g. VT at IBKR'}
 function open_(k,v){
   editing=k;const d=v||(k&&docs[k])||{kind:'asset',cur:'AUD'},known=CM[d.coin];
   $('dt').textContent=k?'Edit':'Add asset or debt';$('del').hidden=!k;$('err').textContent='';
-  $('f-kind').value=d.kind;$('f-coin').value=d.kind==='crypto'&&!known?'*':d.coin||'bitcoin';$('f-id').value=known?'':d.coin||'';$('f-name').value=d.name||'';$('f-amt').value=d.amt??'';$('f-cur').value=d.cur||'AUD';$('f-mp').value=d.mp||'';$('f-where').value=d.where||'';
+  $('f-kind').value=d.kind;$('f-chain').value=chainOf(d)||'eth';$('f-coin').value=d.kind==='crypto'&&!known?'*':d.coin||'bitcoin';$('f-id').value=known?'':d.coin||'';$('f-name').value=d.name||'';$('f-amt').value=d.amt??'';$('f-cur').value=d.cur||'AUD';$('f-mp').value=d.mp||'';$('f-where').value=d.where||'';
   shape();if(!$('dlg').open)$('dlg').showModal();$('f-amt').focus();
 }
 $('f-kind').onchange=$('f-coin').onchange=shape;
 $('f').onsubmit=async e=>{e.preventDefault();
   const kind=$('f-kind').value,amt=num($('f-amt').value),d={kind,amt,where:$('f-where').value.trim()},bad=m=>$('err').textContent=m;
   if(!(amt>=0))return bad('Enter the amount as a number, such as 1250.50.');
-  if(kind==='crypto'){const c=$('f-coin').value;d.coin=c==='*'?$('f-id').value.trim().toLowerCase():c;if(!/^[a-z0-9._-]+$/.test(d.coin))return bad('Enter the CoinGecko ID for this coin.');if(c==='*')d.name=$('f-name').value.trim()||d.coin;if($('f-mp').value.trim()){d.mp=num($('f-mp').value);if(!(d.mp>0))return bad('Enter the backup price as a number, or leave it blank.')}}
+  if(kind==='crypto'){d.chain=$('f-chain').value;const c=$('f-coin').value;d.coin=c==='*'?$('f-id').value.trim().toLowerCase():c;if(!/^[a-z0-9._-]+$/.test(d.coin))return bad('Enter the CoinGecko ID for this coin.');if(c==='*')d.name=$('f-name').value.trim()||d.coin;if($('f-mp').value.trim()){d.mp=num($('f-mp').value);if(!(d.mp>0))return bad('Enter the backup price as a number, or leave it blank.')}}
   else{d.cur=$('f-cur').value;d.name=$('f-name').value.trim()||{cash:d.cur+' cash',asset:'Other asset',debt:'Debt'}[kind]}
   const k=editing||uid();if(await save(k,d)){$('dlg').close();$('f-kind').value='asset';refresh(true)}else bad(why)};
 $('cancel').onclick=()=>$('dlg').close();
@@ -335,13 +369,13 @@ $('del').onclick=async()=>{const k=editing,d=docs[k];try{await store.del(k)}catc
   const u=$('undo');u.firstElementChild.textContent=(CM[d.coin]?.[1]||d.name)+' deleted';u.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>u.hidden=true,9000);u.lastElementChild.onclick=()=>{u.hidden=true;save(k,d)}};
 $('add').onclick=()=>open_(null);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)open_(b.dataset.e)});
-$('start').oninput=()=>{dirty=true;$('smsg').textContent='';fields(holds())};
+$('start').oninput=e=>{dirty=true;ed.add(e.target.id.slice(2));$('smsg').textContent='';fields(holds())};
 $('start').onsubmit=async e=>{e.preventDefault();const say=m=>$('smsg').textContent=m;if(!loaded)return say('Your saved holdings are still opening. Try again in a moment.');
-  const V=FL.map(([id,sym])=>[id,sym,$('s-'+id).value.trim()]);
-  for(const[id,sym,t]of V)if(t&&!(num(t)>=0)){$('s-'+id).focus();return say('Enter '+sym+' as a number, such as 1250.50.')}
+  const V=slots.filter(x=>ed.has(x.id)).map(x=>[x,$('s-'+x.id).value.trim()]);
+  for(const[x,t]of V)if(t&&!(num(t)>=0)){$('s-'+x.id).focus();return say('Enter '+x.sym+' as a number, such as 1250.50.')}
   say('Saving…');const keys={...mine},jobs=[];
-  for(const[id,,t]of V){const k=keys[id],a=t?num(t):0,old=docs[k];if(a===(old?.amt??0))continue;
-    if(!a)jobs.push(store.del(k));else jobs.push(store.put(k||uid(),old?{...old,amt:a}:id==='aud'?{kind:'cash',name:'Bank account',cur:'AUD',amt:a,where:''}:{kind:'crypto',coin:id,amt:a,where:''}))}
+  for(const[x,t]of V){const k=keys[x.id],a=t?num(t):0,old=docs[k];if(a===(old?.amt??0))continue;
+    if(!a)jobs.push(store.del(k));else jobs.push(store.put(k||uid(),old?{...old,amt:a,...(x.c?{chain:x.c[0]}:{})}:x.c?{kind:'crypto',coin:x.coin,chain:x.c[0],amt:a,where:'',...(CM[x.coin]?{}:{name:x.sym})}:{kind:'cash',name:'Bank account',cur:'AUD',amt:a,where:''}))}
   try{await Promise.all(jobs)}catch(x){dirty=x.code!=='conflict';render();return say(x.say||'That could not be saved. Please try again.')}
   dirty=false;say('');location.hash='summary';refresh(true)};
 for(const[b,c]of[['cA','AUD'],['cU','USD']])$(b).onclick=()=>{cur=c;ls.set('.cur',c);render()};
@@ -356,7 +390,6 @@ $('brest').onclick=async()=>{let j;try{j=JSON.parse($('backup').value)}catch{}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(Date.now()-last.at>30000)refresh()}});
 const ro=new ResizeObserver(()=>{if(loaded&&!$('main').hidden){fit();chart()}});ro.observe($('main'));
 const tick=setInterval(status,5000);
-$('flds').innerHTML=FL.map(([id,sym,n,ph])=>`<label class="fl"><span class="ci">${icon(id)}<span><b>${sym}</b><br>${n}</span></span><input id="s-${id}" inputmode="decimal" autocomplete="off" placeholder="${ph}"><output id="o-${id}"></output></label>`).join('');
 route();
 boot();
 }
