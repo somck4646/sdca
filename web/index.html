@@ -63,7 +63,7 @@ h1{font:500 18px/1.2 Inter,sans-serif}
 #side .tk{margin-left:17px;padding-left:21px;border-left:2px dotted #8a8a8a}#side .tk .it{grid-template-columns:26px minmax(0,1fr) auto}#side .tk .ic{width:26px;height:26px}
 #side .gp{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 #right .w{padding-inline:0}
-@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;align-items:stretch}#right{display:contents}#top{order:0}#dash.two-up #side{order:1;border:0;padding:26px 0 0}#blocks{order:2}#main{order:3}#dash.oncoin #side{display:none}}
+@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;align-items:stretch}#right{display:contents}#top{order:0}#dash.two-up #side{border:0;padding:26px 0 0}#assets{order:1}#dash.two-up #side{order:2}#blocks{order:3}#main{order:4}#dash.oncoin #side{display:none}}
 </style>
 <div class="w" id="dash">
 <aside id="side" hidden aria-label="Holdings by chain"><div class="h"><h2>Accounts</h2></div><ul id="tree"></ul></aside>
@@ -87,6 +87,16 @@ h1{font:500 18px/1.2 Inter,sans-serif}
 <div id="note" hidden><p></p><button id="retry">Try prices again</button></div>
 <p id="none" hidden style="margin-block:24px">holdings.txt has no amounts in it yet.</p>
 </div>
+<style>
+#assets{margin-top:28px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#assets .ar{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:center;padding:13px clamp(12px,2vw,24px);color:#000;text-decoration:none;line-height:1.35}
+#assets .ar+.ar{border-top:1px solid var(--line)}#assets a.ar:hover{background:var(--up)}#assets a.ar:focus-visible{outline-offset:-3px}
+#assets b{display:block;font-weight:600}#assets small{font-size:14px;overflow-wrap:anywhere}#assets .hd{font-size:14px;padding-block:11px}#assets .r{text-align:right}
+.bi{position:relative;flex:none}.bi>.ic{width:40px;height:40px}.bi .ic+.ic{position:absolute;right:-5px;bottom:-3px;width:20px;height:20px;border:2px solid #fff;border-radius:50%;background:#fff}
+.gu{color:#177a41}.gd{color:#a3201f}
+@media(max-width:600px){#assets{margin-top:22px}#assets .ar{gap:8px}#assets .ci{gap:10px}.bi>.ic{width:32px;height:32px}.bi .ic+.ic{width:17px;height:17px}#assets b{font-size:15px}#assets small{font-size:13px}}
+</style>
+<div id="assets" hidden></div>
 <div id="blocks" hidden></div>
 <div id="main" hidden>
 <section><div class="h"><h2>Where your money sits</h2></div><div id="expo"></div></section>
@@ -147,9 +157,9 @@ const holds=()=>Object.entries(docs).filter(([k])=>k.startsWith('h-')).map(([k,d
 function render(){
   $('cA').setAttribute('aria-pressed',cur==='AUD');$('cU').setAttribute('aria-pressed',cur==='USD');
   const shut=!loaded;$('gate').hidden=!gate||!shut;$('lock').hidden=shut;document.querySelector('.seg').style.visibility=shut?'hidden':'';
-  if(!loaded){$('top').hidden=gate;$('main').hidden=$('blocks').hidden=$('side').hidden=$('coin').hidden=true;$('dash').className='w';return}
+  if(!loaded){$('top').hidden=gate;$('main').hidden=$('blocks').hidden=$('assets').hidden=$('side').hidden=$('coin').hidden=true;$('dash').className='w';return}
   const H=holds(),none=!H.length,miss=H.filter(h=>h.usd==null),tot=H.reduce((s,h)=>s+(h.usd||0),0);
-  const at=route();$('side').hidden=false;$('top').hidden=!!at;$('coin').hidden=!at;$('main').hidden=$('blocks').hidden=none||!!at;$('none').hidden=!none;$('dash').className='w two-up'+(at?' oncoin':'');$('bad').hidden=!faults.length;$('bad').textContent=faults.join(' ');
+  const at=route();$('side').hidden=false;$('top').hidden=!!at;$('coin').hidden=!at;$('main').hidden=$('blocks').hidden=$('assets').hidden=none||!!at;$('none').hidden=!none;$('dash').className='w two-up'+(at?' oncoin':'');$('bad').hidden=!faults.length;$('bad').textContent=faults.join(' ');
   const waiting=miss.length&&(!fresh||miss.length===H.length);
   $('total').textContent=none?money(0):waiting?'—':money(tot,{maximumFractionDigits:Math.abs(conv(tot))>=1e5?0:2});
   
@@ -164,6 +174,10 @@ function render(){
   $('tree').innerHTML=CH.map(c=>{const A=H.filter(h=>chainOf(h)===c[0]),N=A.filter(h=>h.coin===c[2]),n={amt:N.reduce((s,h)=>s+h.amt,0),usd:N.some(h=>h.usd==null)?null:N.reduce((s,h)=>s+h.usd,0)};
     return row(cic(c),c[1],qty(n.amt)+' '+c[3],val(n),'',c[0]+'-'+c[2])+A.filter(h=>h.coin!==c[2]).map(h=>row(icon(h.coin),h.sym,qty(h.amt)+' '+h.sym,val(h),'tk',c[0]+'-'+h.coin)).join('')}).join('')
     +H.filter(h=>h.kind!=='crypto').map((h,i)=>row(icon(ik(h)),h.sym,h.full===h.sym?h.cur+' '+qty(h.amt):h.full,val(h),i?'':'gp')).join('');
+  const afoc=document.activeElement?.closest?.('#assets a')?.hash,M=new Map; // same coin on the same chain is one row
+  for(const h of H){const c=chainOf(h),k=h.kind==='crypto'?c+'-'+h.coin:h.k,o=M.get(k);if(o){o.amt+=h.amt;o.usd=o.usd==null||h.usd==null?null:o.usd+h.usd}else M.set(k,{...h,id:k,c:CH.find(x=>x[0]===c)})}
+  $('assets').innerHTML='<div class="ar hd"><span>Asset</span><span class="r">Price</span><span class="r">Balance</span></div>'+[...M.values()].sort((a,b)=>(b.usd??0)-(a.usd??0)).map(h=>{const x=h.c,t=`<span class="ci"><span class="bi">${icon(ik(h))}${x&&(x[0]==='arb'||x[2]!==h.coin)?cic(x):''}</span><span><b>${esc(h.sym)}</b><small>${esc(x?x[1]:h.full)}</small></span></span><span class="r">${x?`<b>${h.px==null?'—':esc(pf(cur==='USD'?h.px:h.px/fx().v,cur))}</b>${h.ch==null?'':`<small class="${h.ch<0?'gd':'gu'}">${h.ch<0?'▼':'▲'} ${pct(h.ch)}</small>`}`:''}</span><span class="r"><b>${esc(val(h))}</b><small>${esc(qty(h.amt)+' '+(x?h.sym:h.cur))}</small></span>`;return x?`<a class="ar" href="#${esc(h.id)}">${t}</a>`:`<div class="ar">${t}</div>`}).join('');
+  if(afoc)[...$('assets').querySelectorAll('a')].find(a=>a.hash===afoc)?.focus({preventScroll:true});
   if(foc)document.querySelector(`#tree a[href="${CSS.escape(foc).replace(/^\\#/,'#')}"]`)?.focus({preventScroll:true});
   const G=[['crypto','Crypto','--g1'],['usd','US dollars and stablecoins','--g2'],['aud','Australian dollars','--g3'],['asset','Other assets','--g4']];
   $('expo').innerHTML=G.map(([g,n,c])=>{const v=pos.filter(h=>h.grp===g).reduce((s,h)=>s+h.usd,0),p=ps?v/ps*100:0;return v?`<div class="ex"><span>${n}<br><span class="s">${esc(money(v,{maximumFractionDigits:0}))}</span></span><i style="width:${Math.max(p,.5)}%;background:var(${c})"></i><span class="r">${p.toFixed(1)}%</span></div>`:''}).join('');
@@ -188,7 +202,7 @@ function coinView(H){
   $('cn').innerHTML=icon(a.coin)+`<span>${esc(a.name)} (${esc(a.sym)})</span>`;
   const pts=e?.pts?[...e.pts,...(px&&fresh?[[Math.max(Date.now(),e.pts[e.pts.length-1][0]+1),px]]:[])]:null,p=hov!=null&&pts?pts[Math.min(hov,pts.length-1)]:null,now=p?p[1]:px??pts?.[pts.length-1][1];
   $('cpx').textContent=now==null?'—':pf(now,c);
-  if(pts){const f=pts[0][1],d=now-f;$('cch').innerHTML=`${p?esc(new Date(p[0]).toLocaleString('en-AU',RG.findIndex(x=>x[0]===rng)<3?{dateStyle:'medium',timeStyle:'short'}:{dateStyle:'medium'})):{['1D']:'24 hours',['1W']:'7 days',['1M']:'30 days',['6M']:'6 months',['1Y']:'1 year',All:'Since '+new Date(f&&pts[0][0]).getFullYear()}[rng]} &nbsp; <b>${d<0?'▼ −':'▲ +'}${esc(pf(Math.abs(d),c))}</b> &nbsp; <b>${pct(d/f*100)}</b>`}else $('cch').textContent='';
+  if(pts){const f=pts[0][1],d=now-f;$('cch').innerHTML=`${p?esc(new Date(p[0]).toLocaleString('en-AU',RG.findIndex(x=>x[0]===rng)<3?{dateStyle:'medium',timeStyle:'short'}:{dateStyle:'medium'})):{['1D']:'24 hours',['1W']:'7 days',['1M']:'30 days',['6M']:'6 months',['1Y']:'1 year',All:'Since '+new Date(f&&pts[0][0]).getFullYear()}[rng]} &nbsp; <b class="${d<0?'gd':'gu'}">${d<0?'▼ −':'▲ +'}${esc(pf(Math.abs(d),c))}</b> &nbsp; <b class="${d<0?'gd':'gu'}">${pct(d/f*100)}</b>`}else $('cch').textContent='';
   $('cnote').textContent=e?.bad?(pts?'The chart could not be refreshed. Showing the last one loaded.':rng==='All'&&!PAIR[a.coin]?'The full history is not available for this coin. Choose a shorter period.':'The chart could not be loaded. It will try again in a minute.'):!pts?'Loading the chart…':e.bn?'This chart is in US dollars, using Binance prices against USDT.':'';
   for(const b of $('rg').children)b.setAttribute('aria-pressed',b.textContent===rng);
   const amt=A.reduce((s,h)=>s+h.amt,0),usd=amt?live==null?null:amt*live:0;$('cbal').textContent=usd==null?'—':money(usd);$('camt').textContent=qty(amt)+' '+a.sym;
