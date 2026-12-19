@@ -61,8 +61,8 @@ header h1{font:500 clamp(26px,3vw,38px)/1.15 "Inter Tight",Inter,sans-serif}head
 #side .tk{margin-left:30px;padding-left:8px;border-left:2px dotted #8a8a8a}#side .tk .it{grid-template-columns:26px minmax(0,1fr) auto;padding-left:8px}#side .tk .ic{width:26px;height:26px}
 #side .gp{border-top:1px solid #d2d4d8;margin-top:8px;padding-top:8px}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px clamp(16px,2vw,28px);margin-bottom:20px}
-body.hide :is(#total,#sub b,#sub span:first-child,#tree .val,#tree .amt,#assets .ar:not(.hd)>:last-child,#expo .s .m,#cbal,#camt,#cac b,#cac .s){filter:blur(9px);user-select:none}
-@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;--pad:16px;padding-bottom:30px}#right{display:contents}#dash>#right>:not(header):not(style),#side{margin-inline:16px}#right header{order:0;min-height:68px;margin-bottom:18px}#coin{order:1}#top{order:1}#assets{order:2}#side{order:3;position:static;height:auto;border:1px solid var(--line);border-radius:20px;margin-bottom:20px}#nav{display:none}#tree{overflow:visible}#main{order:4}#dash.oncoin #tree,#dash.oncoin #side h2{display:none}}
+body.hide :is(#flc b,#flr,#fs text.m,#pfc b,#pread,#ps text.m,#pnote .m,#total,#sub b,#sub span:first-child,#tree .val,#tree .amt,#assets .ar:not(.hd)>:last-child,#expo .s .m,#cbal,#camt,#cac b,#cac .s){filter:blur(9px);user-select:none}
+@media(max-width:860px){#dash.two-up{display:flex;flex-direction:column;--pad:16px;padding-bottom:30px}#right{display:contents}#dash>#right>:not(header):not(style),#side{margin-inline:16px}#right header{order:0;min-height:68px;margin-bottom:18px}#coin{order:1}#top{order:1}#assets{order:2}#side{position:static;height:auto;border:1px solid var(--line);border-radius:20px;margin-bottom:20px}#nav{display:none}#tree{overflow:visible}#pf{order:3}#fl{order:4}#side{order:5}#main{order:6}#dash.oncoin #tree,#dash.oncoin #side h2{display:none}}
 </style>
 <div class="w" id="dash">
 <aside id="side" hidden aria-label="Navigation and accounts"><div id="nav"><a class="nv" id="home" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 10.500 12 3.500l8.500 7V20a.8.8 0 0 1-.8.8H4.300a.8.8 0 0 1-.8-.8zM9.500 20.500V14h5v6.500"/></svg>Home</a></div>
@@ -95,6 +95,16 @@ body.hide :is(#total,#sub b,#sub span:first-child,#tree .val,#tree .amt,#assets 
 @media(max-width:600px){#assets .ar{gap:8px}#assets .ci{gap:10px}.bi>.ic{width:32px;height:32px}.bi .ic+.ic{width:17px;height:17px}#assets b{font-size:15px}#assets small{font-size:13px}}
 </style>
 <div id="assets" hidden></div>
+<style>
+#pfc,#flc{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:12px clamp(20px,3vw,44px);margin-bottom:6px}#pfc b,#flc b{display:block;font:500 clamp(19px,2vw,24px)/1.3 "Inter Tight",Inter,sans-serif}#pfc span,#flc span{font-size:14px;color:var(--mute)}
+.rg{display:flex;background:var(--up);border-radius:24px;padding:4px}.rg button{border:0;border-radius:20px;min-height:40px;padding:0 clamp(9px,1.3vw,18px)}.rg [aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px #0003}
+#ps{display:block;width:100%;height:300px;margin-top:10px;touch-action:pan-y;cursor:crosshair}#ps text{font-size:13px;fill:#4a4e54}#fs{display:block;width:100%;height:270px;margin-top:10px}#fs text{font-size:13px;fill:#4a4e54}#fs text.m{fill:#000}#fs g.z:hover rect.h{fill:#f2f3f4}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin-top:8px}.key svg{width:28px;height:10px;margin-right:7px;vertical-align:middle}#pnote{margin-top:8px}
+@media(max-width:600px){#pfc,#flc{grid-template-columns:1fr 1fr}}
+</style>
+<div id="pf" class="card" hidden><div class="ch" style="margin-bottom:14px"><h2>Portfolio balance change</h2><div class="rg" id="prg" role="group" aria-label="Period"></div></div>
+<div id="pfc"></div><p class="s" id="pread"></p><svg id="ps" role="img" tabindex="0"></svg><div class="key" id="pkey"></div><p class="s" id="pnote" role="status"></p></div>
+<div id="fl" class="card" hidden><h2 style="margin-bottom:14px">Money in and out</h2><div id="flc"></div><p class="s" id="flr"></p><svg id="fs" role="img"></svg></div>
 <div id="main" class="card" hidden>
 <section><div class="h"><h2>Where your money sits</h2></div><div id="expo"></div></section>
 </div>
@@ -154,9 +164,9 @@ const holds=()=>Object.entries(docs).filter(([k])=>k.startsWith('h-')).map(([k,d
 function render(){
   $('cA').setAttribute('aria-pressed',cur==='AUD');$('cU').setAttribute('aria-pressed',cur==='USD');
   const shut=!loaded;$('gate').hidden=!gate||!shut;document.querySelector('header').hidden=shut;
-  if(!loaded){$('top').hidden=gate;$('main').hidden=$('assets').hidden=$('side').hidden=$('coin').hidden=true;$('dash').className='w';return}
+  if(!loaded){$('top').hidden=gate;$('main').hidden=$('assets').hidden=$('pf').hidden=$('fl').hidden=$('side').hidden=$('coin').hidden=true;$('dash').className='w';return}
   const H=holds(),none=!H.length,miss=H.filter(h=>h.usd==null),tot=H.reduce((s,h)=>s+(h.usd||0),0);
-  const at=route();$('side').hidden=false;$('top').hidden=!!at;$('coin').hidden=!at;$('main').hidden=$('assets').hidden=none||!!at;$('none').hidden=!none;$('dash').className='two-up'+(at?' oncoin':'');at?$('home').removeAttribute('aria-current'):$('home').setAttribute('aria-current','page');if(!at)$('cn').textContent='Home';$('bad').hidden=!faults.length;$('bad').textContent=faults.join(' ');
+  const at=route();$('side').hidden=false;$('top').hidden=!!at;$('coin').hidden=!at;$('main').hidden=$('assets').hidden=none||!!at;$('pf').hidden=none||!!at;$('fl').hidden=none||!!at||!deps.length;$('none').hidden=!none;$('dash').className='two-up'+(at?' oncoin':'');at?$('home').removeAttribute('aria-current'):$('home').setAttribute('aria-current','page');if(!at)$('cn').textContent='Home';$('bad').hidden=!faults.length;$('bad').textContent=faults.join(' ');
   const waiting=miss.length&&(!fresh||miss.length===H.length);
   $('total').innerHTML=waiting?'—':cents(none?0:tot);
   
@@ -175,9 +185,9 @@ function render(){
   if(foc)document.querySelector(`#tree a[href="${CSS.escape(foc).replace(/^\\#/,'#')}"]`)?.focus({preventScroll:true});
   const G=[['crypto','Crypto','--g1'],['usd','US dollars and stablecoins','--g2'],['aud','Australian dollars','--g3'],['asset','Other assets','--g4']];
   $('expo').innerHTML=G.map(([g,n,c])=>{const v=pos.filter(h=>h.grp===g).reduce((s,h)=>s+h.usd,0),p=ps?v/ps*100:0;return v?`<div class="ex"><span>${n}<br><span class="s"><span class="m">${esc(money(v,{maximumFractionDigits:0}))}</span></span></span><i style="width:${Math.max(p,.5)}%;background:var(${c})"></i><span class="r">${p.toFixed(1)}%</span></div>`:''}).join('');
-  coinView(H);status();
+  coinView(H);pfView(tot,miss.length);flDraw();status();
 }
-let gate=false,faults=[];
+let gate=false,deps=[],PF=null,pfBusy=false,pfBad=0,faults=[];
 /* ---------- coin page ---------- */
 const RG=[['1D',1,'5m',288],['1W',7,'1h',168],['1M',30,'4h',180],['6M',180,'1d',180],['1Y',365,'1d',365],['All',0,'1w',1000]],PAIR={bitcoin:'BTC',ethereum:'ETH',solana:'SOL','usd-coin':'USDC',binancecoin:'BNB',hyperliquid:'HYPE',dogecoin:'DOGE',chainlink:'LINK',ripple:'XRP',cardano:'ADA','avalanche-2':'AVAX',sui:'SUI',litecoin:'LTC',near:'NEAR',aave:'AAVE',uniswap:'UNI',pepe:'PEPE',tron:'TRX','pax-gold':'PAXG'};
 let rng=ls.get('.rng')||'1W',hov=null,plot=null;const CC={}; // loaded charts
@@ -218,6 +228,80 @@ $('cs').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&plot){e.p
 $('rg').innerHTML=RG.map(x=>`<button>${x[0]}</button>`).join('');$('rg').onclick=e=>{if(e.target.tagName==='BUTTON'){rng=e.target.textContent;hov=null;ls.set('.rng',rng);render()}};
 addEventListener('hashchange',()=>{hov=null;render();if(loaded)scrollTo(0,0)});
 $('home').onclick=$('back').onclick=e=>{e.preventDefault();history.pushState(null,'',location.pathname);hov=null;render();scrollTo(0,0)};addEventListener('popstate',()=>{hov=null;render()});
+/* ---------- portfolio balance change ---------- */
+const PR=[['1M',30],['3M',91],['6M',182],['All',0]];let prg=ls.get('.prg')||'All',ph=null,pp=null,pLive=null;
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return day(x)},dnum=d=>Date.parse(d+'T00:00:00Z')/864e5,dtxt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+async function fxDays(from){ // AUD per US dollar, by day
+  try{const r=await fetch(`https://api.frankfurter.dev/v1/${from}..?base=USD&symbols=AUD`,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const o={};for(const[d,v]of Object.entries((await r.json()).rates))o[d]=v.AUD;if(!Object.keys(o).length)throw 0;return o}
+  catch{const n=Math.min(365,Math.ceil(dnum(day())-dnum(from))+1),r=await fetch(`https://api.coingecko.com/api/v3/coins/usd-coin/market_chart?vs_currency=aud&days=${n}&interval=daily`,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('fx');const o={};for(const[t,p]of(await r.json()).prices)o[day(new Date(t))]??=p;return o}}
+async function usdDays(coin,n){ // US dollar price by day
+  if(STABLE.includes(coin))return 1;if(!PAIR[coin])return null;
+  const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${PAIR[coin]}USDT&interval=1d&limit=${Math.min(1000,n+2)}`,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('px');const o={};for(const k of await r.json())o[new Date(k[0]).toISOString().slice(0,10)]=+k[4];return o}
+async function pfLoad(){
+  if(pfBusy||!deps.length||!src||(PF&&PF.today===day())||Date.now()-pfBad<60000)return;pfBusy=true;const own=sha,today=day();
+  try{
+    const from=deps[0].d,F=await fxDays(addDays(from,-7));
+    const r=await gapi(`${src.repo}/commits?path=${encodeURIComponent(src.path)}&per_page=100`,src.tok);if(!r.ok)throw Error('log');
+    const V={};for(const c of(await r.json()).reverse()){const d=day(new Date(c.commit.committer.date));if(d<today)V[d]=c.sha} // last edit of each past day
+    const P={};for(const d of Object.keys(V).sort())P[d]=Object.values(parse((await readTxt(src,V[d])).txt).D);
+    const start=Object.keys(P).sort().find(d=>P[d].length)||today,X={};
+    for(const c of new Set(Object.values(P).flat().filter(h=>h.kind==='crypto').map(h=>h.coin)))X[c]=await usdDays(c,Math.ceil(dnum(today)-dnum(start)));
+    let rate=null;for(const d of Object.keys(F).sort())if(d<=from)rate=F[d];rate??=F[Object.keys(F).sort()[0]];
+    const O=[],px={},rates={};let aud=0,usd=0,units=0,cur_=null,i=0;
+    for(let d=from;d<=today;d=addDays(d,1)){
+      rate=F[d]??rate;for(;i<deps.length&&deps[i].d<=d;i++){rates[deps[i].d]=rate;aud+=deps[i].aud;usd+=deps[i].aud/rate;units+=deps[i].usdc??deps[i].aud/rate}
+      if(P[d])cur_=P[d];for(const c in X)px[c]=typeof X[c]==='number'?X[c]:X[c]?.[d]??px[c];
+      let v=units,est=true;if(d>=start&&d<today&&cur_){est=false;v=0;for(const h of cur_){if(h.kind==='crypto'){if(px[h.coin]==null){v=null;break}v+=h.amt*px[h.coin]}else v+=h.amt/(h.cur==='AUD'?rate:1)*(h.kind==='debt'?-1:1)}}
+      if(v!=null)O.push({d,est,v:[v*rate,v],dep:[aud,usd]})}
+    if(own===sha)PF={today,start,pts:O,rates}
+  }catch{pfBad=Date.now()}
+  pfBusy=false;if(loaded)render()}
+function pfView(tot,miss){
+  pLive=miss?null:[tot/fx().v,tot];for(const b of $('prg').children)b.setAttribute('aria-pressed',b.textContent===prg);
+  if(!deps.length){$('pfc').innerHTML=$('pread').textContent=$('pkey').innerHTML='';$('prg').hidden=true;$('ps').style.display='none';$('pnote').textContent='Add a Deposits section to holdings.txt to see this chart, with one line for each deposit, such as: 1 May 2026  2083';return}
+  $('prg').hidden=false;$('ps').style.display='';pfDraw();pfLoad()}
+function pfPts(){ // the last point is always the live total
+  if(!PF)return null;const A=PF.pts.map(p=>({...p}));const L=A[A.length-1];if(L?.d===PF.today){if(pLive){L.model=L.v;L.v=pLive;L.est=false;L.live=true}else A.pop()}return A}
+function pfDraw(){
+  const A=pfPts(),s=$('ps'),i=cur==='USD'?1:0,f=(v,o)=>(v<0?'−':'')+Math.abs(v).toLocaleString('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',maximumFractionDigits:0,...o});pp=null;if(!deps.length)return;
+  if(!A||A.length<2){s.innerHTML='';$('pfc').innerHTML=$('pread').textContent=$('pkey').innerHTML='';$('pnote').textContent=pfBad&&!pfBusy?'The chart could not be loaded. It will try again in a minute.':'Loading the chart…';return}
+  const n=PR.find(x=>x[0]===prg)[1],lim=n?addDays(PF.today,-n):'',S=A.filter(p=>p.d>=lim),L=S[S.length-1],g=L.v[i]-L.dep[i],cl=g<0?'gd':'gu',sg=v=>(v<0?'−':'+')+f(Math.abs(v));
+  $('pfc').innerHTML=`<div><span>Deposited</span><b>${f(L.dep[i])}</b></div><div><span>Balance now</span><b>${f(L.v[i])}</b></div><div><span>Change</span><b class="${cl}">${sg(g)} (${pct(g/L.dep[i]*100)})</b></div>`;
+  const W=s.clientWidth||600,Hh=300,T=14,B=Hh-30,R=W-8,all=S.flatMap(p=>[p.v[i],p.dep[i]]);let hi=Math.max(...all),lo=Math.min(...all);const raw=(hi-lo||hi*.1||1)/4,m=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(k=>k*m>=raw)*m;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;if(hi===lo)hi+=st;
+  const Lf=62,t0=dnum(S[0].d),t1=dnum(L.d),X=d=>Lf+(dnum(d)-t0)/(t1-t0||1)*(R-Lf),Y=v=>T+(hi-v)/(hi-lo)*(B-T),P=(p,k)=>X(p.d).toFixed(1)+','+Y(p[k][i]).toFixed(1);
+  let grid='';for(let v=lo;v<=hi+st/2;v+=st)grid+=`<line x1="${Lf}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6e8ea"/><text class="m" x="${Lf-8}" y="${Y(v)+4}" text-anchor="end">${f(v,{notation:'compact',maximumFractionDigits:1})}</text>`;
+  const mon=[];for(const p of S)if(p.d.endsWith('-01'))mon.push(p.d);const every=Math.ceil(mon.length/Math.max(2,Math.floor((R-Lf)/70)));
+  const xl=mon.length>1?mon.filter((d,k)=>k%every===0).map(d=>`<text x="${X(d)}" y="${Hh-8}" text-anchor="${X(d)<Lf+14?'start':X(d)>R-16?'end':'middle'}">${new Date(d+'T12:00:00').toLocaleDateString('en-AU',{month:'short'})}</text>`).join(''):[S[0],L].map((p,k)=>`<text x="${X(p.d)}" y="${Hh-8}" text-anchor="${k?'end':'start'}">${dtxt(p.d)}</text>`).join('');
+  const step=S.map((p,k)=>k?`H${X(p.d).toFixed(1)}V${Y(p.dep[i]).toFixed(1)}`:'M'+P(p,'dep')).join(''),k=S.findIndex(p=>!p.est),est=S.slice(0,k<0?S.length:k+1),real=k<0?[]:S.slice(k);
+  const h=ph!=null?S[Math.min(ph,S.length-1)]:null;
+  s.setAttribute('viewBox',`0 0 ${W} ${Hh}`);s.setAttribute('aria-label',`Portfolio balance and total deposits from ${dtxt(S[0].d)} to ${dtxt(L.d)}. Use the left and right arrow keys to read each day.`);
+  s.innerHTML=grid+xl+`<path d="${step}" fill="none" stroke="#000" stroke-width="1.6"/>`+(est.length>1?`<polyline points="${est.map(p=>P(p,'v')).join(' ')}" fill="none" stroke="#2c9f5c" stroke-width="2.2" stroke-dasharray="6 4"/>`:'')+(real.length>1?`<polyline points="${real.map(p=>P(p,'v')).join(' ')}" fill="none" stroke="#2c9f5c" stroke-width="2.6"/>`:'')+(h?`<line x1="${X(h.d)}" x2="${X(h.d)}" y1="${T}" y2="${B}" stroke="#777"/><circle cx="${X(h.d)}" cy="${Y(h.v[i])}" r="5" fill="#2c9f5c" stroke="#fff" stroke-width="2"/><circle cx="${X(h.d)}" cy="${Y(h.dep[i])}" r="4" stroke="#fff" stroke-width="2"/>`:`<circle cx="${X(L.d)}" cy="${Y(L.v[i])}" r="5" fill="#2c9f5c" stroke="#fff" stroke-width="2"/>`);
+  const q=h||L,dq=q.v[i]-q.dep[i];$('pread').textContent=`${dtxt(q.d)}: balance ${f(q.v[i])}${q.est?' (estimate)':''}, deposited ${f(q.dep[i])}, change ${sg(dq)} (${pct(dq/q.dep[i]*100)})`;
+  const ky=(d,t)=>`<span><svg viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5H28" fill="none" ${d}/></svg>${t}</span>`;
+  $('pkey').innerHTML=(real.length>1?ky('stroke="#2c9f5c" stroke-width="2.6"','Balance'):'')+(est.length>1?ky('stroke="#2c9f5c" stroke-width="2.2" stroke-dasharray="6 4"','Estimated balance'):'')+ky('stroke="#000" stroke-width="1.6"','Total deposited');
+  const gap=PF.start===PF.today&&L.model?L.model[i]-L.v[i]:0,full=deps.every(x=>x.usdc!=null);
+  $('pnote').innerHTML=est.length>1?`The dashed line ${full?'uses the USDC each deposit bought':'assumes each deposit bought USDC at that day\'s market rate and was held'}.`+(Math.abs(gap)>L.v[i]*.02?` That comes to <span class="m">${f(Math.abs(gap))}</span> ${gap>0?'more':'less'} than you hold now, which is the jump at the end.${full?'':' To correct it, add the USDC you received after each deposit in holdings.txt.'}`:''):'';
+  pp={S,t0,t1,Lf,R}}
+const ppt=i=>{if(ph!==i){ph=i;pfDraw()}};
+$('ps').onpointermove=$('ps').onpointerdown=e=>{if(!pp)return;const t=pp.t0+(e.clientX-$('ps').getBoundingClientRect().left-pp.Lf)/(pp.R-pp.Lf)*(pp.t1-pp.t0);let b=0;pp.S.forEach((p,k)=>{if(Math.abs(dnum(p.d)-t)<Math.abs(dnum(pp.S[b].d)-t))b=k});ppt(b)};
+$('ps').onpointerleave=$('ps').onblur=()=>ppt(null);
+$('ps').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&pp){e.preventDefault();ppt(Math.max(0,Math.min(pp.S.length-1,(ph??pp.S.length-1)+d)))}};
+$('prg').innerHTML=PR.map(x=>`<button>${x[0]}</button>`).join('');$('prg').onclick=e=>{if(e.target.tagName==='BUTTON'){prg=e.target.textContent;ph=null;ls.set('.prg',prg);render()}};
+/* ---------- money in and out, by month ---------- */
+let fh=null;
+function flDraw(){
+  const s=$('fs');if(!deps.length||$('fl').hidden)return;const U=cur==='USD';
+  if(U&&!PF){s.innerHTML='';$('flc').innerHTML='';$('flr').textContent=pfBad&&!pfBusy?'Past exchange rates could not be loaded. Switch to AUD, or wait a minute.':'Loading exchange rates…';return}
+  const f=(v,o)=>v.toLocaleString('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',maximumFractionDigits:0,...o}),M={},now=day().slice(0,7);let k=deps[0].d.slice(0,7);const end=[now,deps[deps.length-1].d.slice(0,7)].sort()[1];
+  while(k<=end){M[k]={in:0,out:0};const[y,m]=k.split('-').map(Number);k=m===12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,'0')}`}
+  let I=0,O=0;for(const d of deps){const v=U?d.aud/(PF.rates[d.d]||1/fx().v):d.aud,m=M[d.d.slice(0,7)];if(v>=0){m.in+=v;I+=v}else{m.out-=v;O-=v}}
+  $('flc').innerHTML=`<div><span>Money in</span><b class="gu">${f(I)}</b></div><div><span>Money out</span><b class="${O?'gd':''}">${f(O)}</b></div><div><span>Net</span><b>${I<O?'−':''}${f(Math.abs(I-O))}</b></div>`;
+  const E=Object.entries(M).slice(-24),name=(m,o)=>new Date(m+'-15T12:00:00').toLocaleDateString('en-AU',o),W=s.clientWidth||600,H=270,T=24,hi=Math.max(1,...E.map(e=>e[1].in)),lo=Math.max(0,...E.map(e=>e[1].out)),B=H-30-(lo?20:0),z=T+(B-T)*hi/(hi+lo),sc=(B-T)/(hi+lo),sl=W/E.length,bw=Math.min(64,sl*.62),lab=v=>sl>=62?f(v):sl>=38?f(v,{notation:'compact',maximumFractionDigits:1}).replace(/^\D+/,''):'',ev=Math.ceil(34/sl);
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('aria-label','Money in and out by month. '+E.map(([m,v])=>`${name(m,{month:'long',year:'numeric'})}: in ${f(v.in)}, out ${f(v.out)}`).join('. '));
+  s.innerHTML=E.map(([m,v],i)=>{const x=i*sl+(sl-bw)/2,c=i*sl+sl/2,a=v.in*sc,b=v.out*sc;return `<g class="z" data-i="${i}"><rect class="h" x="${i*sl}" y="0" width="${sl}" height="${H}" fill="transparent"/>${v.in?`<rect x="${x}" y="${z-a}" width="${bw}" height="${Math.max(1,a)}" rx="3" fill="#2c9f5c"/><text class="m" x="${c}" y="${z-a-7}" text-anchor="middle">${lab(v.in)}</text>`:''}${v.out?`<rect x="${x}" y="${z}" width="${bw}" height="${Math.max(1,b)}" rx="3" fill="#c8372d"/><text class="m" x="${c}" y="${z+b+16}" text-anchor="middle">${lab(v.out)}</text>`:''}${i%ev?'':`<text x="${c}" y="${H-8}" text-anchor="middle">${name(m,{month:'short'})}</text>`}</g>`}).join('')+`<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="#8a8d92"/>`;
+  const read=i=>{const e=E[i]||E[E.length-1];$('flr').textContent=`${name(e[0],{month:'long',year:'numeric'})}: in ${f(e[1].in)}, out ${f(e[1].out)}`};read(fh);
+  s.onpointermove=s.onpointerdown=e=>{const g=e.target.closest('.z');if(g)read(fh=+g.dataset.i)};s.onpointerleave=()=>read(fh=null);
+}
 function status(){
   if(!loaded)return;const s=last.at?Math.round((Date.now()-last.at)/1000):0,age=!last.at?'':s<60?s+' s ago':s<3600?Math.round(s/60)+' min ago':new Date(last.at).toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'});
   $('live').textContent=[fresh&&!err&&s<180?`Live, prices updated ${age}`:busy?'Getting live prices'+(age?`. Showing prices from ${age}`:''):age?`Not live. Showing prices from ${age}`:'No live prices yet'].filter(Boolean).join('. ');
@@ -256,10 +340,14 @@ async function refresh(byHand){
 }
 /* ---------- holdings.txt ---------- */
 const SYM=Object.fromEntries(COINS.map(c=>[c[1].toUpperCase(),c[0]])),flat=t=>t.toLowerCase().replace(/[^a-z]/g,'');
-const HEAD={...Object.fromEntries(CH.flatMap(c=>[[flat(c[1]),c[0]],[c[0],c[0]]])),bnb:'bnb',bnbchain:'bnb',bsc:'bnb',arbitrumone:'arb',bank:'bank',cash:'bank',other:'other',otherassets:'other'};
+const HEAD={...Object.fromEntries(CH.flatMap(c=>[[flat(c[1]),c[0]],[c[0],c[0]]])),bnb:'bnb',bnbchain:'bnb',bsc:'bnb',arbitrumone:'arb',bank:'bank',cash:'bank',other:'other',otherassets:'other',deposits:'dep',deposit:'dep'};
 function parse(txt){ // "Chain" lines, then "TOKEN amount" lines under them
-  const D={},bad=[];let at=null,n=0;
+  const D={},bad=[],dep=[];let at=null,n=0;
   txt.replace(/^\uFEFF/,'').split(/\r?\n/).forEach((raw,i)=>{const t=raw.replace(/#.*/,'').trim();if(!t)return;const L='Line '+(i+1)+' of holdings.txt';
+    if(at==='dep'&&!HEAD[flat(t)]){ // "1 May 2026  2083", optionally followed by the USDC it bought: "1470 USDC"
+      const q=t.match(/^(?:(\d{1,2})\s+([a-z]{3,})\s+(\d{4})|(\d{4})-(\d\d)-(\d\d))[\s:=]+(-?)\$?([\d,]+(?:\.\d+)?)(?:\s*AUD)?(?:\s+([\d,]+(?:\.\d+)?)\s*USDC)?$/i),mo=q&&(q[5]?+q[5]:'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(q[2].slice(0,3).toLowerCase())/3+1),x=q&&new Date(+(q[3]||q[4]),mo-1,+(q[1]||q[6])),n=v=>+v.replace(/,/g,'');
+      if(!q||mo%1||mo<1||x.getDate()!==+(q[1]||q[6]))return bad.push(L+' should look like: 1 May 2026  2083');
+      const g=q[7]?-1:1;return void dep.push({d:day(x),aud:g*n(q[8]),usdc:q[9]?g*n(q[9]):null})}
     const m=t.match(/^(.*?)[\s:=]+(-?)\$?(\d[\d,]*\.?\d*|\.\d+)(?:\s+(\S+))?$/);
     if(!m){const h=HEAD[flat(t)];if(h)at=h;else{at=null;bad.push(`${L} is not a chain or an amount: “${t.slice(0,40)}”.`)}return}
     const name=m[1].trim(),amt=+m[3].replace(/,/g,''),x=m[4],k='h-'+n++;
@@ -270,7 +358,7 @@ function parse(txt){ // "Chain" lines, then "TOKEN amount" lines under them
     if(m[2])return bad.push(L+' has a negative number of coins.');
     const coin=x||SYM[name.toUpperCase()];if(!coin||!/^[a-z0-9._-]+$/.test(coin))return bad.push(`${L}: “${name.slice(0,20)}” is not a token this page knows. Add its CoinGecko ID after the amount.`);
     D[k]={kind:'crypto',coin,chain:at,amt,...(CM[coin]?{}:{name:name.toUpperCase()})}});
-  return{D,bad}}
+  return{D,bad,dep:dep.sort((a,b)=>a.d<b.d?-1:1)}}
 /* ---------- GitHub ---------- */
 // Owner and repository come from the address: OWNER.github.io/REPO/folder/
 const OWNER=location.hostname.split('.')[0],SEG=location.pathname.replace(/[^/]*$/,'').split('/').filter(Boolean),REPO=SEG[0],DIR=SEG.slice(1).join('/'),LOCKED='access.enc.json',TXT='holdings.txt';
@@ -291,7 +379,7 @@ async function readTxt(s,ref){
 async function readLocked(){
   try{const r=await gapi(`${REPO}/contents/${DIR}/${LOCKED}`);if(r.ok){const j=await r.json();return{sha:j.sha,j:JSON.parse(text(j))}}if(r.status===404)return null}catch{}
   const q=await fetch(LOCKED+'?t='+Date.now(),{cache:'no-store'});if(q.ok)return{j:await q.json()};if(q.status===404)return null;throw wrap('GitHub did not answer. Check your connection and reload the page.')}
-function use(f){sha=f.sha;const p=parse(f.txt);docs=p.D;faults=p.bad}
+function use(f){sha=f.sha;const p=parse(f.txt);docs=p.D;faults=p.bad;deps=p.dep;PF=null}
 async function open_(s){const f=await readTxt(s);src=s;use(f);loaded=true;gate=false;for(const i of['g-pw','g-pw2','g-tok'])$(i).value='';render();refresh()}
 async function sync(){if(!loaded||document.hidden)return;try{const f=await readTxt(src);if(f.sha!==sha){use(f);render();refresh()}}catch(e){if(e.code==='token'){faults=[e.say];render()}}}
 const syncT=setInterval(sync,300000);
@@ -325,7 +413,7 @@ $('lock').onclick=()=>{try{sessionStorage.removeItem(LS)}catch{}for(const k of['
 for(const[b,c]of[['cA','AUD'],['cU','USD']])$(b).onclick=()=>{cur=c;ls.set('.cur',c);render()};
 $('retry').onclick=()=>refresh(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(Date.now()-last.at>30000)refresh()}});
-const ro=new ResizeObserver(()=>{if(!loaded)return;if(!$('coin').hidden)coinView(holds())});ro.observe($('right'));
+const ro=new ResizeObserver(()=>{if(!loaded)return;if(!$('coin').hidden)coinView(holds());else{pfDraw();flDraw()}});ro.observe($('right'));
 const tick=setInterval(status,5000);
 async function boot(){
   const stop=m=>{$('total').textContent='—';$('live').textContent=m};
