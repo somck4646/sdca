@@ -11594,7 +11594,8 @@ const SDCA_STUDIES = [
 const SDCA_MULT = [[0.60,0.65,0.5],[0.66,0.70,0.75],[0.71,0.75,1.0],[0.76,0.80,1.25],[0.81,0.85,1.5],[0.86,0.90,1.75],[0.91,1.00,2.0]];
 const SDCA_START = 0.75;
 const SDCA_SWITCH = 0.90;   // first close ≥ 0.90 in a campaign: the DCA bucket rises to 75% of capital (user's choice, Nov 2026; 25% always kept in reserve)
-const SDCA_SWITCH_BUCKET = 0.75;
+const SDCA_SWITCH_BUCKET = 0.75;   // default; each browser can lower it (S.swPct), e.g. when the SDCA is capped at a share of the crypto capital
+const sdSwPct = S => (S && S.swPct != null && isFinite(S.swPct) && S.swPct >= 0) ? +S.swPct : SDCA_SWITCH_BUCKET;
 const SDCA_ASSETS = [['B','BTC','BTCUSDT'],['E','ETH','ETHUSDT'],['S','SOL','SOLUSDT']];
 const SDCA_SPLITS = {s603010: {B:0.6, E:0.3, S:0.1, label:'60% BTC / 30% ETH / 10% SOL'}, btc: {B:1, E:0, S:0, label:'BTC only'}};
 const SDCA_BRAKE_DD = 0.40, SDCA_BRAKE_RE = 0.05;   // disaster brake: holdings 40% below cost → sell half; resume at a score 0.05 higher
@@ -11849,7 +11850,7 @@ async function sdcaPrices(force){
 
 // ── holdings from the log (average-cost per asset) ──
 function sdcaBook(S, px){
-  const u = {B:0,E:0,S:0}, c = {B:0,E:0,S:0}; let bought = 0, proceeds = 0, parcel = null;
+  const u = {B:0,E:0,S:0}, c = {B:0,E:0,S:0}, rz = {B:0,E:0,S:0}; let bought = 0, proceeds = 0, parcel = null;
   // hand-over rows (auto-close when the MTPI prints > 0) split the log into campaigns by log ORDER (a back-dated buy logged
   // later still belongs to the new campaign); only the current campaign is counted, the last hand-over is the parcel
   let hi = -1; S.log.forEach((r, i) => { if(r.type === 'handover') hi = i; });
@@ -11857,11 +11858,11 @@ function sdcaBook(S, px){
   for(const r of S.log.slice(hi + 1).sort((a,b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0)){
     if(r.type === 'handover') continue;
     for(const k in r.legs){ const L = r.legs[k]; if(!L || !(L.price > 0)) continue;
-      if(r.type === 'sell'){ const q = Math.min(u[k], +L.units || 0); if(u[k] > 0) c[k] *= (1 - q/u[k]); u[k] -= q; proceeds += q * L.price; }
+      if(r.type === 'sell'){ const q = Math.min(u[k], +L.units || 0); const cOut = u[k] > 0 ? c[k] * q/u[k] : 0; c[k] -= cOut; u[k] -= q; proceeds += q * L.price; rz[k] += q * L.price - cOut; }   // average cost: a sale keeps the average entry, removes that share of the cost, and books the difference as realised P&L
       else { const usd = +L.usd || 0; u[k] += usd / L.price; c[k] += usd; bought += usd; } } }
   const cost = c.B + c.E + c.S; let value = null;
   if(px){ value = 0; for(const k in u) value += u[k] * (px[k] || 0); }
-  return {u, c, cost, bought, proceeds, value, parcel, ddCost: cost > 0 && value != null ? value/cost - 1 : null};
+  return {u, c, cost, bought, proceeds, value, parcel, rz, realised: rz.B + rz.E + rz.S, ddCost: cost > 0 && value != null ? value/cost - 1 : null};
 }
 // Campaign life cycle (audit S1 + Red Team B). mt = {v, date} = the MTPI row used for sizing (on or before the price date).
 // First MTPI print > 0: write a hand-over row (zeroes the campaign's units, records them as the parcel that rotates into
@@ -11931,7 +11932,7 @@ function sdcaModel(px){
   // M4: one capital base for the SDCA bucket and Holdings = the Holdings book total (coins + cash); the typed capital is only a fallback
   let book = null; try{ book = (typeof hldBook === 'function') ? hldBook() : null; }catch(e){ book = null; }
   const capital = book && book.total > 0 ? book.total : (+S.capital || 0), capSrc = book && book.total > 0 ? 'holdings' : 'typed';
-  const bucket = switched ? capital * Math.max(SDCA_SWITCH_BUCKET, S.dcaPct) : capital * S.dcaPct, reserve = capital - bucket;
+  const bucket = switched ? capital * Math.max(sdSwPct(S), S.dcaPct) : capital * S.dcaPct, reserve = capital - bucket;
   const normal = bucket / st.window;
   const inZone = score != null && score >= SDCA_START;
   const mult = s2 != null ? sdcaMult(s2) : null;
@@ -11982,7 +11983,7 @@ function sdcaSet(k, v){ const S = sdcaLoad();
   if(k === 'dbl'){ S.dbl = !!v; if(!v) S.switchedOn = null; }
   else if(k === 'brake'){ S.brake.on = !!v; if(!v){ S.brake.paused = null; S.brake.resumed = null; } }
   else if(k === 'split'){ if(SDCA_SPLITS[v]) S.split = v; }
-  else { if(k === 'capital' || k === 'dcaPct') v = +v; if(k === 'dcaPct') v = v / 100; if((k === 'capital' || k === 'dcaPct') && !(v >= 0)) return; S[k] = v; }
+  else { if(k === 'capital' || k === 'dcaPct' || k === 'swPct') v = +v; if(k === 'dcaPct' || k === 'swPct') v = v / 100; if((k === 'capital' || k === 'dcaPct' || k === 'swPct') && !(v >= 0)) return; S[k] = v; }
   sdcaSave(S); sdcaRender(); }
 function alertBox(m){ const el = document.getElementById('sd-msg'); if(el){ el.textContent = m; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 7000); } }
 async function sdcaLogToday(){
@@ -11999,6 +12000,37 @@ async function sdcaLogBrake(){
   const S = sdcaLoad(); const legs = {}; for(const k in M.bk.u) if(M.bk.u[k] > 0) legs[k] = {units: M.bk.u[k]/2, price: px[k]};
   S.log.push({d: sdLocalDate(), type:'sell', score: M.s2, legs, note:'disaster brake'}); S.brake.paused = {d: sdLocalDate(), score: +M.score.toFixed(4)}; sdcaSave(S); sdcaRender();
 }
+function sdcaLogSell(){
+  const S = sdcaLoad(), bk = sdcaBook(S, null); const d = prompt('Date of the sale (YYYY-MM-DD):', sdLocalDate()); if(!d) return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ alertBox('Use the format YYYY-MM-DD.'); return; } const legs = {};
+  for(const [k, name] of SDCA_ASSETS){ if(!(bk.u[k] > 0)) continue;
+    const v = prompt(name + ' sold — units @ price you received per coin (you hold ' + sdUnits(k, bk.u[k]) + '). Leave empty if none:', ''); if(v == null) return; if(!v.trim()) continue;
+    const m = v.replace(/[$,]/g,'').match(/([\d.]+)\s*@\s*([\d.]+)/); if(!m){ alertBox('Use the format: units @ price'); return; }
+    legs[k] = {units: Math.min(+m[1], bk.u[k]), price: +m[2]}; }
+  if(!Object.keys(legs).length) return;
+  const note = prompt('Note (optional):', 'rebalance'); S.log.push({d, type:'sell', score: S.hist[d] != null ? S.hist[d] : null, legs, note: note || ''}); sdcaSave(S); sdcaRender(); }
+// v-rebal one-off (owner, 19 Dec 2026): the SDCA was cut to one third of the crypto capital by selling the same share of each coin
+// (exchange: 0.112290 BTC, 1.953 ETH, 15.633 SOL for US$9,178.00 net of fees and spread). Applied once, and only to a log that holds
+// this campaign (≈0.337 BTC / 5.85 ETH / 46.8 SOL); the sale is booked at average cost (average entry unchanged, realised P&L
+// recorded) and the bucket is capped at one third of capital (before and after the 0.90 switch) so no new buys are suggested.
+function sdcaMigrateRebal1219(){
+  const S = sdcaLoad(); if(S.migRebal1219) return false;
+  const bk = sdcaBook(S, null), H = {B: 0.3367806102, E: 5.84770377, S: 46.75936197}, SOLD = {B: 0.11229, E: 1.953, S: 15.633}, PX = {B: 46869.98, E: 1562.90, S: 60.163}, NET = 9178.00;
+  const near = k => bk.u[k] > H[k] * 0.93 && bk.u[k] < H[k] * 1.07;
+  if(!(near('B') && near('E') && near('S')) || S.log.some(r => r.type === 'sell' && r.d === '2026-12-19')) return false;
+  const gross = Object.keys(H).reduce((a, k) => a + SOLD[k] * PX[k], 0), sc = NET / gross, legs = {};
+  for(const k of ['B','E','S']) legs[k] = {units: +(bk.u[k] * SOLD[k] / H[k]).toFixed(8), price: +(PX[k] * sc).toFixed(4)};
+  S.log.push({d: '2026-12-19', type: 'sell', score: S.hist['2026-12-18'] != null ? S.hist['2026-12-18'] : null, legs,
+    note: 'rebalance: SDCA cut from 50% to one third of the crypto capital (the same share of each coin, mix kept). Prices are the effective fills: US$9,178.00 received after fees and spread. Click a leg to change it to your exact fill.'});
+  S.dcaPct = 1/3; S.swPct = 1/3; S.migRebal1219 = new Date().toISOString(); sdcaSave(S); return true; }
+// the matching Holdings update, applied only if the Holdings page still shows the pre-sale balances exactly
+function hldMigrateRebal1219(){
+  const s = hldLoad(); if(s.migRebal1219) return false;
+  const find = a => s.positions.find(p => String(p.asset || '').toUpperCase() === a), eq = (p, q) => p && Math.abs((+p.qty || 0) - q) < 1e-6;
+  const b = find('BTC'), e = find('ETH'), so = find('SOL'), u = find('USDC');
+  if(!(eq(b, 0.3367806102) && eq(e, 5.84770377) && eq(so, 46.75936197) && eq(u, 27893.57))) return false;
+  b.qty = 0.2244906102; e.qty = 3.89470377; so.qty = 31.12636197; u.qty = +(27893.57 + 9178.00).toFixed(2);
+  s.migRebal1219 = new Date().toISOString(); hldSave(); return true; }
 function sdcaEditLeg(i, k){ const S = sdcaLoad(); const r = S.log[i]; if(!r || !r.legs[k]) return; const L = r.legs[k];
   const cur = r.type === 'sell' ? L.units + ' @ ' + L.price : L.usd + ' @ ' + L.price;
   const v = prompt('Edit ' + sdAsset(k) + ' (' + (r.type === 'sell' ? 'units sold' : 'amount US$') + ' @ price):', cur); if(v == null) return;
@@ -12027,7 +12059,7 @@ function sdcaMigrate37(){
   let added = false;
   if(!S.log.some(r => r.d === '2026-11-16' && r.type !== 'sell')){
     const st = sdcaStudyStats('9'), switched = S.dbl !== false && !!S.switchedOn;
-    const bucket = switched ? S.capital * Math.max(SDCA_SWITCH_BUCKET, S.dcaPct) : S.capital * S.dcaPct;
+    const bucket = switched ? S.capital * Math.max(sdSwPct(S), S.dcaPct) : S.capital * S.dcaPct;
     const bk = sdcaBook(S, null), remaining = Math.max(0, bucket - (bk.bought - bk.proceeds));
     const amt = Math.min(Math.round(bucket / st.window * sdcaMult(0.88)), Math.round(remaining));
     if(amt > 0){
@@ -12051,7 +12083,7 @@ function sdcaRecordHist(M){ if(!M.fc.data || !M.ghOk) return; const S = M.S; let
 async function sdcaRender(){
   const root = document.getElementById('sd-root'); if(!root) return;
   const px = await sdcaPrices();
-  sdcaMigrate35(px); sdcaMigrate37();
+  sdcaMigrate35(px); sdcaMigrate37(); try{ sdcaMigrateRebal1219(); hldMigrateRebal1219(); }catch(e){}
   const M = sdcaModel(px); sdcaRecordHist(M);
   const P = (x, d) => x == null || !isFinite(x) ? '—' : (x*100).toFixed(d == null ? 1 : d) + '%';
   const fx = (typeof hldAudPerUsd === 'function') ? (hldAudPerUsd().r || null) : null;
@@ -12114,11 +12146,12 @@ async function sdcaRender(){
     + '<div><span>Capital (same base as Holdings)</span><b>' + sdUSD(M.capital, 2) + '</b><i>' + (M.capSrc === 'holdings' ? 'Holdings book total: coins + cash' : 'Holdings is empty — using the typed fallback below') + '</i></div>'
     + '<label>Fallback capital (US$, used only while Holdings is empty)<input class="rsps-input" type="number" step="0.01" value="' + M.S.capital + '" onchange="sdcaSet(\'capital\', this.value)"></label>'
     + '<label>DCA bucket %<input class="rsps-input" type="number" step="1" min="0" max="100" value="' + Math.round(M.S.dcaPct*100) + '" onchange="sdcaSet(\'dcaPct\', this.value)"></label>'
+    + '<label>Bucket after the 0.90 switch %<input class="rsps-input" type="number" step="0.1" min="0" max="100" value="' + +(sdSwPct(M.S)*100).toFixed(2) + '" onchange="sdcaSet(\'swPct\', this.value)"></label>'
     + '<label>GitHub daily feed (sdca_data.json address)<input class="rsps-input" type="url" placeholder="https://YOURNAME.github.io/sdca-feed/sdca_data.json" value="' + sdEsc(M.S.feedUrl || SDCA_FEED_DEFAULT) + '" onchange="sdcaSet(\'feedUrl\', this.value.trim()); SDL.last = 0; sdcaLiveUpdate(true)"></label>'
     + '<label>Split of each buy<select class="rsps-input" onchange="sdcaSet(\'split\', this.value)">' + Object.entries(SDCA_SPLITS).map(([k, v]) => '<option value="' + k + '"' + (M.S.split === k ? ' selected' : '') + '>' + v.label + (k === 's603010' ? ' (backtest pick)' : '') + '</option>').join('') + '</select></label>'
     + '<label class="sd-tog"><span>Disaster brake (40%)</span><span><input type="checkbox" ' + (M.S.brake.on ? 'checked' : '') + ' onchange="sdcaSet(\'brake\', this.checked)"> ' + (M.S.brake.on ? 'ON' : 'off (default)') + '</span><i>If the SDCA holdings fall 40% below their cost: sell half and pause buying until the Bottom Score is 0.05 higher than at the sale. Insurance only — it never fired in 2014–2026 (worst was −37%) and did not improve the backtest.</i></label>'
-    + '<div><span>DCA bucket' + (M.switched ? ' (raised to 75%)' : '') + '</span><b>' + sdUSD(M.bucket, 2) + '</b></div><div><span>Reserve (plan)' + (M.switched ? '' : ' (half of it joins the bucket at score ≥ ' + SDCA_SWITCH.toFixed(2) + ')') + '</span><b>' + sdUSD(M.reserve, 2) + '</b><i>' + (M.book && M.book.total > 0 ? 'cash actually held: ' + sdUSD(M.book.cashUsd, 2) + (M.book.cashUsd + 0.5 < M.remaining + M.reserve ? ' — less than the remaining bucket + reserve (' + sdUSD(M.remaining + M.reserve, 2) + '): part of the reserve is in coins, not cash' : '') : 'no Holdings entered, so the cash actually held is unknown') + '</i></div>'
-    + '<div><span>0.90 switch</span><b class="' + (M.switched ? 'pos' : '') + '">' + (!M.dblOn ? 'off' : M.switched ? 'ON since ' + M.S.switchedOn : 'waiting') + '</b><i>' + (M.switched ? 'bucket = 75% of capital: daily amount ×1.5 (75% ÷ ' + M.st.window + '); 25% stays in reserve' : 'first close ≥ 0.90 this campaign raises the bucket to 75% of capital (1.5× pace), keeping 25% in reserve') + ' · <a href="#" onclick="sdcaSet(\'dbl\', ' + (M.dblOn ? 'false' : 'true') + ');return false">' + (M.dblOn ? 'turn off' : 'turn on') + '</a></i></div>'
+    + '<div><span>DCA bucket' + (M.switched ? ' (' + +(sdSwPct(M.S)*100).toFixed(1) + '% after the 0.90 switch)' : '') + '</span><b>' + sdUSD(M.bucket, 2) + '</b></div><div><span>Reserve (plan)' + (M.switched ? '' : ' (half of it joins the bucket at score ≥ ' + SDCA_SWITCH.toFixed(2) + ')') + '</span><b>' + sdUSD(M.reserve, 2) + '</b><i>' + (M.book && M.book.total > 0 ? 'cash actually held: ' + sdUSD(M.book.cashUsd, 2) + (M.book.cashUsd + 0.5 < M.remaining + M.reserve ? ' — less than the remaining bucket + reserve (' + sdUSD(M.remaining + M.reserve, 2) + '): part of the reserve is in coins, not cash' : '') : 'no Holdings entered, so the cash actually held is unknown') + '</i></div>'
+    + '<div><span>0.90 switch</span><b class="' + (M.switched ? 'pos' : '') + '">' + (!M.dblOn ? 'off' : M.switched ? 'ON since ' + M.S.switchedOn : 'waiting') + '</b><i>' + (sdSwPct(M.S) !== SDCA_SWITCH_BUCKET ? (M.switched ? 'bucket = ' + +(Math.max(sdSwPct(M.S), M.S.dcaPct)*100).toFixed(1) + '% of capital (your setting); the rest stays in reserve' : 'first close ≥ 0.90 this campaign sets the bucket to ' + +(Math.max(sdSwPct(M.S), M.S.dcaPct)*100).toFixed(1) + '% of capital (your setting)') : (M.switched ? 'bucket = 75% of capital: daily amount ×1.5 (75% ÷ ' + M.st.window + '); 25% stays in reserve' : 'first close ≥ 0.90 this campaign raises the bucket to 75% of capital (1.5× pace), keeping 25% in reserve')) + ' · <a href="#" onclick="sdcaSet(\'dbl\', ' + (M.dblOn ? 'false' : 'true') + ');return false">' + (M.dblOn ? 'turn off' : 'turn on') + '</a></i></div>'
     + '<div><span>Accumulation window</span><b>' + M.st.window + ' days</b><i>median ' + M.st.d24 + ' + std dev ' + M.st.d26 + ' (75–100% zone, 9 indicators)</i></div>'
     + '<div><span>Normal daily amount</span><b>' + sdUSD(M.normal, 2) + '</b><i>' + (M.switched ? '75% of capital' : 'bucket') + ' ÷ ' + M.st.window + '</i></div>'
     + '<div><span>Today at ' + (M.mult ? M.mult + '×' : '—') + '</span><b>' + sdUSD(M.value) + '</b><i>normal × multiplier, rounded' + (M.active && M.today < M.value ? ' · capped at what is left: ' + sdUSD(M.today) : '') + '</i></div>'
@@ -12134,6 +12167,8 @@ async function sdcaRender(){
     + '<div><span>Deployed (net)</span><b>' + sdUSD(M.deployed, 2) + '</b><i>' + P(M.bucket ? M.deployed/M.bucket : null) + ' of bucket · ' + P(M.capital ? M.deployed/M.capital : null) + ' of capital' + (M.parcelCost > 0 ? ' · includes ' + sdUSD(M.parcelCost, 2) + ' of the last campaign\'s coins (hand-over not rotated yet)' : '') + '</i></div>'
     + '<div><span>Remaining in bucket</span><b>' + sdUSD(M.remaining, 2) + '</b></div>'
     + '<div><span>Holdings value</span><b>' + sdUSD(bk.value, 2) + '</b><i>' + (bk.ddCost != null && bk.cost > 0 ? (bk.ddCost >= 0 ? '+' : '') + (bk.ddCost*100).toFixed(2) + '% vs cost ' + sdUSD(bk.cost, 2) : '') + '</i></div>'
+    + '<div><span>Unrealised P&amp;L</span><b class="' + (bk.value != null && bk.cost > 0 ? (bk.value >= bk.cost ? 'pos' : 'neg') : '') + '">' + (bk.value != null && bk.cost > 0 ? sdUSD(bk.value - bk.cost, 2) : '—') + '</b><i>coins still held vs their average-cost basis</i></div>'
+    + (bk.proceeds > 0 ? '<div><span>Realised P&amp;L (sells)</span><b class="' + (bk.realised >= 0 ? 'pos' : 'neg') + '">' + sdUSD(bk.realised, 2) + '</b><i>' + sdUSD(bk.proceeds, 2) + ' received from sells this campaign, net of fees</i></div>' : '')
     + '<div><span>Actual daily rate</span><b>' + sdUSD(M.elapsed > 0 ? M.deployed / M.elapsed : null, 2) + '</b></div></div>';
   h += '<table class="rsps-table sd-tbl"><thead><tr><th class="l">Asset</th><th>Units</th><th>Cost</th><th>Avg entry</th><th>Live price</th><th>Value</th><th>P&amp;L</th></tr></thead><tbody>';
   for(const [k, name] of SDCA_ASSETS){ const q = bk.u[k], c = bk.c[k], p = px && px[k]; if(!(q > 0) && !(M.w[k] > 0)) continue; const v = p ? q*p : null;
@@ -12145,7 +12180,7 @@ async function sdcaRender(){
         const legs = SDCA_ASSETS.filter(a => r.legs[a[0]]).map(([k, name]) => { const L = r.legs[k]; return '<a href="#" class="sd-legx" onclick="sdcaEditLeg(' + i + ',\'' + k + '\');return false">' + name + ' ' + (r.type === 'sell' ? sdUnits(k, L.units) : sdUSD(L.usd, 2)) + ' @ ' + sdPx(L.price) + '</a>'; }).join(' · ');
         return '<tr><td class="l">' + r.d + '</td><td class="' + (r.type === 'sell' ? 'neg' : '') + '">' + r.type + '</td><td>' + (r.score != null ? (+r.score).toFixed(2) : '—') + '</td><td class="l">' + legs + (r.note ? '<div class="sd-dim">' + sdEsc(r.note) + '</div>' : '') + '</td><td>' + sdUSD(tot, 2) + '</td><td><button class="sd-x" title="delete" onclick="sdcaDel(' + i + ')">✕</button></td></tr>'; }).join('')
       : '<tr><td colspan="6" class="sd-dim">Nothing logged yet.</td></tr>')
-    + '</tbody></table><div class="sd-btns"><button class="rsps-btn ghost" onclick="sdcaExport()">Export log</button><label class="rsps-btn ghost sd-file">Import log…<input type="file" accept=".json" onchange="sdcaImport(this)"></label><button class="rsps-btn ghost" onclick="sdcaNewCampaign()">Start a new campaign</button></div>'
+    + '</tbody></table><div class="sd-btns"><button class="rsps-btn ghost" onclick="sdcaExport()">Export log</button><label class="rsps-btn ghost sd-file">Import log…<input type="file" accept=".json" onchange="sdcaImport(this)"></label><button class="rsps-btn ghost" onclick="sdcaLogSell()">Log a sell / rebalance…</button><button class="rsps-btn ghost" onclick="sdcaNewCampaign()">Start a new campaign</button></div>'
     + (() => { const ex = M.S.exportedAt, age = ex ? Math.floor((Date.now() - Date.parse(ex))/864e5) : null; const held = M.book && M.book.byAsset ? SDCA_ASSETS.filter(([, n]) => M.book.byAsset[n] && M.book.byAsset[n].usd >= 1).map(a => a[1]) : [];
         const logEmpty = !M.S.log.some(r => r.type === 'buy');
         return (logEmpty && held.length && M.mtpiPos === false ? '<div class="sd-chk bad">⚠ The SDCA log is empty but Holdings has ' + held.join(', ') + '. If this is a new browser or device, Import your log first — with an empty log the full bucket is shown as undeployed and Your Rebalance does not protect the SDCA coins.</div>' : '')
@@ -12193,14 +12228,14 @@ function sdcaAutoTick(){
   try{ hldMaybeRerun(); }catch(e){}   // round-2 issue 7: page open across 00:00 UTC → reload the new close
   setTimeout(() => { sdcaLiveUpdate(false).then(() => { try{ const tp = document.getElementById('page-today'); if(tp && tp.classList.contains('active') && window.RSPS && RSPS.hld) RSPS.hld.renderToday(); }catch(e){} }); }, 1500);
 }
-(function(){ const go = () => { try{ sdcaInitSync(0); }catch(e){} try{ sdcaMigrate37(); }catch(e){} if(window.SDCA_FEED && window.SDCA_FEED.data && !window.SDCA_FEED.data.src) window.SDCA_FILE_FEED = window.SDCA_FEED; sdcaAutoTick(); };   // later re-checks: window.LIVE (one scheduler, paused while hidden)
+(function(){ const go = () => { try{ sdcaInitSync(0); }catch(e){} try{ sdcaMigrate37(); }catch(e){} try{ sdcaMigrateRebal1219(); hldMigrateRebal1219(); }catch(e){} if(window.SDCA_FEED && window.SDCA_FEED.data && !window.SDCA_FEED.data.src) window.SDCA_FILE_FEED = window.SDCA_FEED; sdcaAutoTick(); };   // later re-checks: window.LIVE (one scheduler, paused while hidden)
   if(document.readyState === 'complete') setTimeout(go, 800); else window.addEventListener('load', () => setTimeout(go, 800)); })();
 const SDCA_API = {show: sdcaShow, render: sdcaRender, model: sdcaModel, todayCard: sdcaTodayCard, stats: sdcaStudyStats, check: sdcaCheckFeed, book: sdcaBook, prices: sdcaPrices,
   autoTick: sdcaAutoTick, expectedClose: sdcaExpectedClose, feedAsof: () => { try{ const f = sdcaBestFeed(); return f && f.data ? f.data.asof || null : null; }catch(e){ return null; } }, livePx: () => SD.px, livePxT: () => SD.pxT,
   // the live SDCA rules, read by the in-browser deep-dive (window.SDLAB) so the backtest uses exactly the dashboard's own numbers
-  rules: () => ({mult: SDCA_MULT, start: SDCA_START, sw: SDCA_SWITCH, swBucket: SDCA_SWITCH_BUCKET, splits: SDCA_SPLITS, pct: (() => { try{ return sdcaLoad().dcaPct; }catch(e){ return 0.5; } })(), split: (() => { try{ return sdcaLoad().split; }catch(e){ return 's603010'; } })(), window: (() => { try{ return sdcaStudyStats('9').window; }catch(e){ return 61; } })()}), multOf: sdcaMult};
+  rules: () => ({mult: SDCA_MULT, start: SDCA_START, sw: SDCA_SWITCH, swBucket: (() => { try{ return sdSwPct(sdcaLoad()); }catch(e){ return SDCA_SWITCH_BUCKET; } })(), splits: SDCA_SPLITS, pct: (() => { try{ return sdcaLoad().dcaPct; }catch(e){ return 0.5; } })(), split: (() => { try{ return sdcaLoad().split; }catch(e){ return 's603010'; } })(), window: (() => { try{ return sdcaStudyStats('9').window; }catch(e){ return 61; } })()}), multOf: sdcaMult};
 { const _rsS = renderSignals; renderSignals = function(r){ _rsS(r); try{ Promise.resolve(sdcaRender()).catch(e => console.warn('sdca render', e)); }catch(e){} try{ if(window.SDLAB) SDLAB.dataChanged(); }catch(e){} }; }   // audit E2: also while the tab is hidden
-Object.assign(window, {SDCA: SDCA_API, sdcaSet, sdcaLogToday, sdcaLogBrake, sdcaEditLeg, sdcaDel, sdcaNewCampaign, sdcaExport, sdcaImport, sdcaManual, sdcaManualSet, sdcaReloadFile, sdcaPickFile, sdcaLiveUpdate});
+Object.assign(window, {SDCA: SDCA_API, sdcaSet, sdcaLogToday, sdcaLogBrake, sdcaLogSell, sdcaEditLeg, sdcaDel, sdcaNewCampaign, sdcaExport, sdcaImport, sdcaManual, sdcaManualSet, sdcaReloadFile, sdcaPickFile, sdcaLiveUpdate});
 
 /* ── Today: one-screen phone summary ── */
 function hldNextRebLocal(N){
