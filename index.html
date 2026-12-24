@@ -1501,7 +1501,7 @@
 
   <div class="card hp-card" id="rsps-myplan-card">
     <div class="hp-top">
-      <div><div class="hd-title">RSPS Allocation vs Your Holdings <span>(what to buy / sell)</span></div><div class="hd-date">Your Current Holdings compared with the RSPS target: readjust each line by the amount shown, in % and in US$ / A$.</div></div>
+      <div><div class="hd-title">RSPS Allocation vs Your Holdings <span>(RSPS bucket · what to buy / sell)</span></div><div class="hd-date">The RSPS part of your Current Holdings compared with the RSPS target: readjust each line by the amount shown. The SDCA bucket has its own table on the <a href="#" onclick="showPage('sdca');SDCA.show();return false">SDCA page</a>.</div></div>
       <div class="hp-btns"><button class="rsps-btn ghost" onclick="RSPS.hld.refresh()">Refresh prices</button><button class="rsps-btn ghost" onclick="showPage('holdings');RSPS.hld.render()">Edit holdings</button></div>
     </div>
     <div id="hp-head"></div>
@@ -1528,6 +1528,7 @@
   </div>
 
 
+  <div class="rsps-retired" hidden><!-- owner 2026-12-24: retired from the RSPS page; kept hidden so the settings and engine keep working -->
   <div class="card" style="margin-bottom:16px;border-color:rgba(240,180,41,.35)" id="rsps-cash-card">
     <div class="card-title">CASH ALLOCATION</div>
     <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px">
@@ -1591,6 +1592,7 @@
 
 
 
+  </div>
   <div class="card" style="margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
       <div>
@@ -1607,6 +1609,7 @@
   </div>
 
 
+  <div class="rsps-retired" hidden><!-- owner 2026-12-24: retired from the RSPS page; kept hidden so the settings and engine keep working -->
   <div class="card" style="margin-bottom:16px">
     <div class="card-title">RSPS MODEL SETTINGS</div>
     <div class="rsps-cfg-grid">
@@ -1661,6 +1664,7 @@
     </div>
     <div id="univ-body"><div style="color:var(--text3);font-size:11px">Run Fetch &amp; Compute to load the universe.</div></div>
   </div>
+  </div>
 
   <div id="rsps-banner" class="rsps-banner"></div>
 
@@ -1691,6 +1695,7 @@
     </table>
   </div>
 
+  <div class="rsps-retired" hidden><!-- owner 2026-12-24: retired from the RSPS page; kept hidden so the settings and engine keep working -->
   <div class="card" id="rsps-alloc-panel" style="display:none;margin-bottom:16px">
     <div class="rsps-crit">Eligible assets are filled in rank order, each up to its volatility-adjusted cap, until 100% is used; anything left is cash. The result is then multiplied by the MTPI exposure.</div>
     <div class="card-title">PORTFOLIO ALLOCATION <span style="font-weight:400;color:var(--text3);font-size:10px">· after MTPI cash level</span></div>
@@ -1722,6 +1727,7 @@
     <div style="font-size:10.5px;color:var(--text3);margin-top:8px;line-height:1.55">Current holdings come from the Trade Plan inputs above and update as you type. σp = √(wᵀΣw) with Σᵢⱼ = σᵢσⱼρᵢⱼ; σ = each asset's annualised vol (window above), ρ = measured 90-day correlation of daily log returns (or the assumed value). Cash = 0 vol. Daily = yearly ÷ √365 · weekly × √(7/365) · monthly × √(1/12). Worst case = Σwσ (all correlations = 1). One-sigma moves: about two periods in three stay inside them; crypto's fat tails make larger moves more frequent than a normal curve implies.</div>
   </div>
 
+  </div>
   <div class="card" style="margin-bottom:16px">
     <div class="card-title">PERFORMANCE ANALYTICS — RSPS + MTPI BACKTEST</div>
     <div style="font-size:11.5px;color:var(--text2);margin-bottom:14px">Walk-forward, close-to-close, no lookahead. Each day the MTPI state sets the cash level (Long / Neutral / Short cash % from Model Settings) and the remaining sleeve holds the RSPS allocation computed from data available that day. Uses the MTPI source chosen in Model Settings — by default your recorded forward-tested log, extended to today with the live-computed MTPI, so the test always runs to the latest close. Fees charged on traded notional.</div>
@@ -1954,6 +1960,7 @@
     </div>
   </div>
 
+  <div class="rsps-retired" hidden><!-- owner 2026-12-24: retired from the RSPS page; kept hidden so the settings and engine keep working -->
   <div class="card" style="margin-bottom:16px">
     <div class="card-title">CAP OPTIMIZER — SWEEP BASE ALLOCATION RATES</div>
     <div style="font-size:11.5px;color:var(--text2);margin-bottom:12px">Runs the MTPI-gated backtest for every Majors × Alts × High Beta base-cap combination in the lists below, using the start date, capital, fees and rebalance frequency from the Backtest section. Rankings are cached, so only the allocation layer is re-simulated. Click any row to load that combination into the Backtest inputs and run it.</div>
@@ -2014,6 +2021,7 @@
   <div class="card">
     <div class="card-title">ENGINE LOG</div>
     <div id="rsps-log"></div>
+  </div>
   </div>
 </div>
 
@@ -11334,6 +11342,37 @@ function hldToday(book, tg){
   return {mode: 'hold', nextReb, curInv, dInv, lr};
 }
 
+/* ── owner 2026-12-24: split the book into the SDCA bucket and the RSPS bucket ──
+   While the SDCA keeps its coins (MTPI <= 0, or the hand-over floor is still held) the SDCA owns its coins (units from the
+   SDCA log, capped at what Holdings shows) plus its unspent bucket cash; the RSPS owns everything else. Once the hand-over
+   starts (tg.rotating) the SDCA coins become RSPS holdings ("from SDCA") and the RSPS page trades the net. RSPS weights are
+   shares of the RSPS bucket: the risk-off residual / floor (scaled to the nominal RSPS share in roTargets) is unscaled here. */
+function hldBuckets(book, tg){
+  const T = book.total || 0, bi = rspsBucketInfo();
+  const out = {T, on: !!bi, keep: false, sd: {}, sdCash: 0, hand: {}, handUsd: 0, SDv: 0, R: T, rHold: {}, rCash: book.cashUsd || 0, wR: {}, M: null};
+  let sdAll = {}; try{ sdAll = tg ? (tg.sdAll || {}) : hldSdcaPart(); }catch(e){ sdAll = {}; }
+  let M = null; try{ if(bi && typeof sdcaModel === 'function') M = sdcaModel(SD.px); }catch(e){ M = null; }
+  out.M = M;
+  const keep = tg ? (tg.g.sleeve <= 0 || !!tg.g.held) : !(M && M.mtpiPos);
+  out.keep = keep;
+  const coin = {};
+  for(const a in sdAll){ const held = book.byAsset[a] ? book.byAsset[a].usd : 0; const u = Math.min(sdAll[a] * T, held); if(u > 0.005) coin[a] = u; }
+  if(keep){ out.sd = coin; if(bi && M && !M.S.closed && M.mtpiPos !== true) out.sdCash = Math.max(0, Math.min(M.remaining || 0, book.cashUsd || 0)); }
+  else { out.hand = coin; out.handUsd = Object.values(coin).reduce((x,y)=>x+y,0); }
+  out.SDv = Object.values(out.sd).reduce((x,y)=>x+y,0) + out.sdCash;
+  out.R = Math.max(0, T - out.SDv);
+  for(const a in book.byAsset){ const u = book.byAsset[a].usd - (out.sd[a] || 0); if(u > 0.005) out.rHold[a] = u; }
+  out.rCash = Math.max(0, (book.cashUsd || 0) - out.sdCash);
+  if(tg){ const rs = (tg.g.residual || tg.g.held) && bi ? bi.rs : 1;
+    for(const a in tg.g.targets){ const w = tg.g.targets[a] / rs; if(w > 0.0005) out.wR[a] = w; } }
+  return out;
+}
+// a book-like view of the RSPS bucket alone (same interface hldPlanRows reads)
+function hldRspsBook(book, B){
+  const byAsset = {}; for(const a in B.rHold) byAsset[a] = {usd: B.rHold[a], price: book.byAsset[a] ? book.byAsset[a].price : 0};
+  const inv = Object.values(B.rHold).reduce((x,y)=>x+y,0);
+  return {total: B.R, cashUsd: B.rCash, inv, byAsset, w: a => B.R > 0 ? (B.rHold[a] || 0) / B.R : 0};
+}
 /* ── RSPS page card: exact rebalance instructions (spreadsheet layout) ── */
 function hldPlanRows(book, tg, mode, td){
   let ratio = 1;
@@ -11384,8 +11423,18 @@ function hldRenderPlan(){
     + (tg.g.held ? '<div class="hp-note" style="margin:6px 0 0">Hand-over in progress: the RSPS sleeve ('+P(tg.g.rspsInv||0,1)+') is still worth less than the risk-off floor ('+P(tg.g.floorInv||0,1)+' = residual'+(Object.keys(tg.sd||{}).length ? ' + SDCA coins' : '')+'), so the floor stays the target. The RSPS targets take over once the sleeve is worth as much — target exposure never drops as the MTPI rises.</div>' : '')
     + (tg.rotating ? '<div class="hp-note" style="margin:6px 0 0">SDCA hand-over: the SDCA coins now rotate into the RSPS targets (the RSPS sleeve is worth at least as much). After trading press “Mark rebalance done” to finish the hand-over.</div>' : '')
     + (td.mode !== 'empty' ? '<div class="hp-note" style="margin:6px 0 0"><button class="rsps-btn ghost hl-sm" onclick="RSPS.hld.markDone()">Mark rebalance done</button> Last executed rebalance: '+(lrNow && lrNow.stored ? lrNow.date+' (exposure '+P(lrNow.sl,0)+(lrNow.held ? ', floor held' : '')+')' : 'none marked yet'+(lrNow ? ' — using the model\'s last scheduled rebalance '+lrNow.date+' as the base' : ''))+'. Press it after you have done the trades: early resize, flip catch-up and the SDCA hand-over use it.</div>' : '');
-  const plan = hldPlanRows(book, tg, mode, td);
-  const T = book.total || 0;
+  const B = hldBuckets(book, tg), rb = hldRspsBook(book, B);
+  const tgR = {t: B.wR, inv: Object.values(B.wR).reduce((x,y)=>x+y,0), g: tg.g, m: tg.m, sd: B.hand};
+  const rCur = rb.total > 0 ? rb.inv / rb.total : 0;
+  const tdR = Object.assign({}, td); if(mode === 'resize' && td.lr && td.lr.sl > 0) tdR.ratio = Math.min(tg.g.sleeve / td.lr.sl, rCur > 0 ? 1 / rCur : 1);
+  const plan = hldPlanRows(rb, tgR, mode, tdR);
+  const T = rb.total || 0;
+  const sdLink = '<a href="#" onclick="showPage(\'sdca\');SDCA.show();return false">SDCA page</a>';
+  const sdList = o => Object.keys(o).map(a => a + ' ' + usd(o[a])).join(', ');
+  head.innerHTML += B.on ? (B.handUsd > 0
+      ? '<div class="hp-note hp-bucket" style="margin:6px 0 0"><b>RSPS bucket = the whole portfolio, '+usd(T)+'</b>. It now includes the SDCA coins being handed over ('+sdList(B.hand)+' = '+usd(B.handUsd)+', marked "from SDCA"); the '+sdLink+' shows the same hand-over. The table trades only the net: SDCA coins the RSPS also wants are kept, the rest are sold.</div>'
+      : '<div class="hp-note hp-bucket" style="margin:6px 0 0"><b>RSPS bucket '+usd(T)+' ('+P(B.T > 0 ? T/B.T : 0,1)+' of the portfolio)</b>. The SDCA bucket ('+usd(B.SDv)+(B.SDv > 0 ? ': '+sdList(B.sd)+(B.sdCash > 0.005 ? (Object.keys(B.sd).length ? ', ' : '')+'cash '+usd(B.sdCash) : '') : '')+') is left out here and managed on the '+sdLink+'. Percentages below are shares of the RSPS bucket.</div>')
+    : '';
   let buy = 0, sell = 0, body = '';
   const line = (r, isCash) => {
     const cU = r.c*T, tU = r.t*T, dU = r.d*T, small = Math.abs(r.d) < 0.005 && !(r.t < 1e-6 && r.c > 1e-6);   // L2: an exit is always SELL ALL (no dust left behind), even under 0.5pp
@@ -11396,7 +11445,7 @@ function hldRenderPlan(){
       : small ? '<span class="hp-dim">HOLD</span>'
       : r.t < 1e-6 ? '<span class="hp-sell">SELL ALL</span>' : dU > 0 ? '<span class="hp-buy">BUY</span>' : '<span class="hp-sell">SELL</span>';
     const units = (isCash || zero || small || !(r.price > 0) || !T) ? '' : (dU>0?'+':'−')+(Math.abs(dU)/r.price).toLocaleString('en-AU', {maximumSignificantDigits: 6});
-    const tag = isCash ? '' : r.sd ? '<span class="hp-hb">SDCA</span>' : r.slot ? '<span class="hp-hb">HB #'+r.slot+'</span>' : r.out ? '<span class="hp-hb out">not in system</span>' : r.hb ? '<span class="hp-hb out">HB, not selected</span>' : '';
+    const tag = isCash ? '' : r.sd ? '<span class="hp-hb">from SDCA</span>' : r.slot ? '<span class="hp-hb">HB #'+r.slot+'</span>' : r.out ? '<span class="hp-hb out">not in system</span>' : r.hb ? '<span class="hp-hb out">HB, not selected</span>' : '';
     const why = !isCash && r.t < 1e-6 && r.c > 0 ? '<span class="tag">'+hldEsc(hldExitReason(r.a))+'</span>' : '';
     const dcol = Math.abs(r.d) < 0.00005 ? 'var(--text3)' : r.d > 0 ? 'var(--green)' : 'var(--red)';
     return '<tr class="'+(isCash?'hp-cashrow':'')+(zero?' hp-zero':'')+'"><td class="l"><b>'+r.a+'</b> '+tag+why+'</td>'
@@ -11411,10 +11460,10 @@ function hldRenderPlan(){
   const fee = (buy + sell)*((CFG.btFeeBps||10) + (CFG.slipBps||10))/10000;
   box.innerHTML = (mode === 'resize' ? '<div class="hp-note" style="margin:0 0 6px">Resize factor ×'+plan.ratio.toFixed(3)+' on every holding.</div>' : '')
     + '<div class="pm-tablewrap"><table class="pm-table hp-table">'
-    + '<thead><tr class="hp-grp"><th></th><th colspan="3" class="g1">Your holdings</th><th colspan="3" class="g2">RSPS target</th><th colspan="3" class="g3">Readjust (buy + / sell −)</th><th colspan="3"></th></tr>'
+    + '<thead><tr class="hp-grp"><th></th><th colspan="3" class="g1">Your RSPS holdings</th><th colspan="3" class="g2">RSPS target</th><th colspan="3" class="g3">Readjust (buy + / sell −)</th><th colspan="3"></th></tr>'
     + '<tr><th class="l">Asset</th><th class="g1">US$</th><th class="g1">A$</th><th class="g1">%</th><th class="g2">%</th><th class="g2">US$</th><th class="g2">A$</th><th class="g3">US$</th><th class="g3">A$</th><th class="g3">% diff</th><th>Action</th><th>Units</th><th>Price</th></tr></thead>'
     + '<tbody>'+tot+body+cashRow+'</tbody></table></div>'
-    + '<div class="hp-kpis" style="margin-top:12px"><div><span>Sell</span><b>'+usd(sell)+'</b><i>'+aud(sell*fx.r)+'</i></div><div><span>Buy</span><b>'+usd(buy)+'</b><i>'+aud(buy*fx.r)+'</i></div><div><span>Invested now → target</span><b>'+P(td.curInv,1)+' → '+P(mode==='resize'? td.curInv*plan.ratio : tg.inv,1)+'</b><i>MTPI '+(tg.m ? (tg.m.mtpi>=0?'+':'')+tg.m.mtpi.toFixed(2)+' (close '+tg.m.date+') · '+stateLabel(tg.m.signal) : 'manual cash')+'</i></div><div><span>AUD / USD</span><b>'+(1/fx.r).toFixed(4)+'</b><i>'+fx.r.toFixed(4)+' A$ per US$ · '+hldEsc(fx.src)+'</i></div></div>'
+    + '<div class="hp-kpis" style="margin-top:12px"><div><span>Sell</span><b>'+usd(sell)+'</b><i>'+aud(sell*fx.r)+'</i></div><div><span>Buy</span><b>'+usd(buy)+'</b><i>'+aud(buy*fx.r)+'</i></div><div><span>RSPS bucket invested now → target</span><b>'+P(rCur,1)+' → '+P(mode==='resize'? rCur*plan.ratio : tgR.inv,1)+'</b><i>MTPI '+(tg.m ? (tg.m.mtpi>=0?'+':'')+tg.m.mtpi.toFixed(2)+' (close '+tg.m.date+') · '+stateLabel(tg.m.signal) : 'manual cash')+'</i></div><div><span>AUD / USD</span><b>'+(1/fx.r).toFixed(4)+'</b><i>'+fx.r.toFixed(4)+' A$ per US$ · '+hldEsc(fx.src)+'</i></div></div>'
     + '<div class="hp-note">Sell first, then buy. Est. fees + slippage ≈ '+usd(fee)+' at '+((CFG.btFeeBps||10)+(CFG.slipBps||10))+' bp. Moves under 0.5pp are marked HOLD (not worth the fees), except exits, which are always SELL ALL. Targets come from the RSPS allocation at the confirmed close of '+LAST_RES.lastDate+' UTC (High Beta slots: '+((LAST_RES.hbSel||[]).join(', ')||'—')+'); dollar amounts use '+hldPxLabel()+'.</div>';
 }
 /* ── expected volatility of the current portfolio (same per-asset vols and correlations the RSPS uses) ── */
@@ -12099,6 +12148,63 @@ function sdcaRecordHist(M){ if(!M.fc.data || !M.ghOk) return; const S = M.S; let
     if(S.hist[a] !== v){ S.hist[a] = v; ch = true; } if(S.ghHist[a] !== v){ S.ghHist[a] = v; ch = true; }
     const keep = Object.keys(S.indHist).sort().slice(-30); for(const d of Object.keys(S.indHist)) if(!keep.includes(d)){ delete S.indHist[d]; ch = true; } }
   if(ch) sdcaSave(S, true); }
+/* owner 2026-12-24: the SDCA bucket's own "allocation vs your holdings" table (the RSPS page shows only the RSPS bucket).
+   Same split as the RSPS page (hldBuckets), so a hand-over shown here is the amount the RSPS page counts as "from SDCA". */
+function sdcaAllocHtml(M, px){
+  if(typeof hldBook !== 'function') return '';
+  const book = hldBook(); if(!(book.total > 0)) return '<div class="card"><div class="card-title">SDCA ALLOCATION vs YOUR HOLDINGS</div><div class="sd-dim">Enter your coins and cash in Current Holdings to see the SDCA bucket.</div></div>';
+  let tg = null; try{ tg = hldTargets(); }catch(e){ tg = null; }
+  const B = hldBuckets(book, tg);
+  if(!B.on) return '';
+  const fxr = (hldAudPerUsd().r) || 0, T = B.T;
+  const P = x => (x*100).toFixed(2) + '%';
+  const money = (x, cur) => { const v = Math.abs(x) < 0.005 ? 0 : x; return (v<0?'−':'')+cur+Math.abs(v).toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+  const usd = x => money(x, 'US$'), aud = x => money(x, 'A$');
+  const hand = !B.keep && B.handUsd > 0;
+  const buyToday = B.keep && M.active && M.today > 0 && !M.loggedToday;
+  const rspsLink = '<a href="#" onclick="showPage(\'rsps\');RSPS.autorun();return false">RSPS page</a>';
+  let rows = '', totC = 0, totT = 0, sell = 0, buy = 0;
+  const line = (name, cur, tgt, price, act, k) => {
+    const d = tgt - cur, dcol = Math.abs(d) < 0.005 ? 'var(--text3)' : d > 0 ? 'var(--green)' : 'var(--red)';
+    const units = k && price > 0 && Math.abs(d) >= 0.005 ? (d > 0 ? '+' : '−') + sdUnits(k, Math.abs(d)/price) : '';
+    return '<tr class="' + (k ? '' : 'hp-cashrow') + '"><td class="l"><b>' + name + '</b>' + (k && M.bk.u[k] > 0 && M.bk.c[k] > 0 ? ' <span class="hp-dim">avg ' + sdPx(M.bk.c[k]/M.bk.u[k]) + '</span>' : '') + '</td>'
+      + '<td class="g1">' + (k && price > 0 ? sdUnits(k, cur/price) : '') + '</td><td class="g1">' + usd(cur) + '</td><td class="g1">' + aud(cur*fxr) + '</td><td class="g1 strong">' + P(T ? cur/T : 0) + '</td>'
+      + '<td class="g2 strong">' + P(T ? tgt/T : 0) + '</td><td class="g2">' + usd(tgt) + '</td>'
+      + '<td class="g3" style="color:' + dcol + '">' + usd(d) + '</td><td class="g3" style="color:' + dcol + '">' + aud(d*fxr) + '</td>'
+      + '<td>' + act + '</td><td>' + units + '</td><td>' + (k && price > 0 ? sdPx(price) : '') + '</td></tr>'; };
+  for(const [k, name] of SDCA_ASSETS){
+    const cur = hand ? (B.hand[name] || 0) : (B.sd[name] || 0);
+    const price = (book.byAsset[name] && book.byAsset[name].price) || (px && px[k]) || 0;
+    const add = buyToday ? (M.legs[k] || 0) : 0;
+    if(!(cur > 0.005) && !(add > 0)) continue;
+    const tgt = hand ? 0 : cur + add;
+    const act = hand ? '<span class="hp-sell">HAND OVER → RSPS</span>' : add > 0 ? '<span class="hp-buy">BUY (today\'s DCA)</span>' : '<span class="hp-dim">HOLD</span>';
+    if(tgt > cur) buy += tgt - cur; else if(!hand) sell += cur - tgt;
+    totC += cur; totT += tgt; rows += line(name, cur, tgt, price, act, k);
+  }
+  const cashC = hand ? 0 : B.sdCash, cashT = hand ? 0 : Math.max(0, B.sdCash - (buyToday ? M.today : 0));
+  totC += cashC; totT += cashT;
+  rows += line('CASH (unspent bucket)', cashC, cashT, 0, '<span class="hp-dim">' + (cashT < cashC - 0.005 ? 'cash used' : '—') + '</span>', null);
+  const tot = '<tr class="hp-total"><td class="l"><b>SDCA TOTAL</b></td><td class="g1"></td><td class="g1">' + usd(totC) + '</td><td class="g1">' + aud(totC*fxr) + '</td><td class="g1">' + P(T ? totC/T : 0) + '</td><td class="g2">' + P(T ? totT/T : 0) + '</td><td class="g2">' + usd(totT) + '</td><td class="g3"></td><td class="g3"></td><td></td><td></td><td></td></tr>';
+  const mtPos = !!(M.mtpiPos && !M.mtStale);
+  const banner = hand
+    ? ['act', 'HAND-OVER TO THE RSPS — the MTPI is positive and the RSPS sleeve is now worth at least as much as the risk-off floor, so the SDCA coins (' + usd(B.handUsd) + ') move to the RSPS. Do not sell them here: the ' + rspsLink + ' now counts them as RSPS holdings ("from SDCA") and lists the net trades, so you only sell what the RSPS does not want. After trading, press “Mark rebalance done” on the RSPS page.']
+    : mtPos ? ['hold', 'HAND-OVER WAITING — the MTPI is positive, but the RSPS sleeve is still worth less than the risk-off floor, so the SDCA coins stay put for now. They move to the RSPS (shown here and on the ' + rspsLink + ') once the RSPS sleeve is worth as much.']
+    : buyToday ? ['act', 'SDCA BUY TODAY — ' + usd(M.today) + ' from the unspent bucket cash (log it above once filled).']
+    : ['hold', 'SDCA HOLDS — the MTPI is negative, so the SDCA keeps its bucket (' + P(B.T ? B.SDv/B.T : 0) + ' of the portfolio now; target bucket ' + P(B.T ? M.bucket/B.T : 0) + '). The RSPS bucket (' + usd(B.R) + ') is on the ' + rspsLink + '.'];
+  return '<div class="card hp-card"><div class="hp-top"><div><div class="hd-title">SDCA Allocation vs Your Holdings <span>(SDCA bucket · what to buy / hand over)</span></div><div class="hd-date">The SDCA part of your Current Holdings: coins from the SDCA log (capped at what Holdings shows) plus the unspent bucket cash. Everything else belongs to the RSPS bucket on the ' + rspsLink + '.</div></div>'
+    + '<div class="hp-btns"><button class="rsps-btn ghost" onclick="showPage(\'holdings\');RSPS.hld.render()">Edit holdings</button></div></div>'
+    + '<div class="hp-banner ' + banner[0] + '">' + banner[1] + '</div>'
+    + (tg ? '' : '<div class="hp-note">The RSPS has not computed yet, so the hand-over state is read from the MTPI alone. Open the RSPS page (or wait for it to load) for the exact hand-over check.</div>')
+    + '<div class="pm-tablewrap"><table class="pm-table hp-table"><thead><tr class="hp-grp"><th></th><th colspan="4" class="g1">Your SDCA holdings</th><th colspan="2" class="g2">SDCA target</th><th colspan="2" class="g3">' + (hand ? 'To the RSPS' : 'Readjust (buy + / sell −)') + '</th><th colspan="3"></th></tr>'
+    + '<tr><th class="l">Asset</th><th class="g1">Units</th><th class="g1">US$</th><th class="g1">A$</th><th class="g1">% of portfolio</th><th class="g2">% of portfolio</th><th class="g2">US$</th><th class="g3">US$</th><th class="g3">A$</th><th>Action</th><th>Units</th><th>Price</th></tr></thead>'
+    + '<tbody>' + tot + rows + '</tbody></table></div>'
+    + '<div class="hp-kpis" style="margin-top:12px"><div><span>SDCA bucket now</span><b>' + usd(hand ? B.handUsd : B.SDv) + '</b><i>' + P(B.T ? (hand ? B.handUsd : B.SDv)/B.T : 0) + ' of the portfolio</i></div>'
+    + '<div><span>' + (hand ? 'Handed to the RSPS' : 'Buy today') + '</span><b>' + usd(hand ? B.handUsd : buy) + '</b><i>' + aud((hand ? B.handUsd : buy)*fxr) + '</i></div>'
+    + '<div><span>RSPS bucket</span><b>' + usd(hand ? B.T : B.R) + '</b><i>' + P(B.T ? (hand ? 1 : B.R/B.T) : 0) + ' of the portfolio · on the RSPS page</i></div>'
+    + '<div><span>Unrealised P&amp;L</span><b class="' + ((M.bk.value || 0) - M.bk.cost >= 0 ? 'pos' : 'neg') + '">' + (M.bk.value != null ? usd(M.bk.value - M.bk.cost) : '—') + '</b><i>SDCA coins vs average cost</i></div></div>'
+    + '</div>';
+}
 async function sdcaRender(){
   const root = document.getElementById('sd-root'); if(!root) return;
   const px = await sdcaPrices();
@@ -12139,6 +12245,7 @@ async function sdcaRender(){
     h += '<div class="sd-lf-row"><span class="sd-sym">' + name + '</span><label>US$ <input type="number" id="sd-log-usd-' + k + '" step="0.01" value="' + (act && M.legs[k] > 0 ? M.legs[k] : '') + '"></label><label>price <input type="number" id="sd-log-px-' + k + '" step="0.01" value="' + (p ? (+p).toFixed(2) : '') + '"></label></div>'; }
   h += '</div><button class="rsps-btn" onclick="sdcaLogToday()">Log buys</button><span class="sd-dim">Change the amounts and prices to your actual fills before logging.</span></div>';
   h += '</div><div id="sd-msg" class="sd-msg" style="display:none"></div>';
+  try{ h += sdcaAllocHtml(M, px); }catch(e){ h += '<div class="card"><div class="sd-dim">SDCA allocation table unavailable: ' + sdEsc(e && e.message || e) + '</div></div>'; }
   // 2 · data status
   const fc = M.fc;
   h += '<div class="card"><div class="card-title">DATA · CHECKONCHAIN (9 INDICATORS)</div><div class="sd-checks">'
