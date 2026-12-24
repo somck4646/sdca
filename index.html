@@ -7364,9 +7364,23 @@ function mtpiHasValue(row){ if(!row) return false; return CFG.exposureMode === '
 // Risk-off residual (audit D1/S2/T6): active whenever the MTPI-driven RSPS sleeve is 0 — MTPI below 0 AND the band
 // 0 < MTPI <= expLo — so target exposure never drops to 0 as the MTPI rises through 0. Same rule as btRun.
 function roActive(sl, row){ return !!CFG.roTrendOn && !isManualCash() && sl <= 0 && mtpiHasValue(row); }
+// Owner rule 2026-12-24: while the MTPI is risk-off the SDCA owns its bucket (dcaPct, or the post-0.90-switch bucket) and
+// the RSPS owns the rest, so the RSPS risk-off residual is a share of the RSPS bucket, not of the whole portfolio.
+// Applies only in a browser that keeps an SDCA log; elsewhere the RSPS bucket is the whole portfolio (share 1).
+function rspsBucketInfo(){
+  try{
+    if(typeof sdcaLoad !== 'function' || !localStorage.getItem(SDCA_KEY)) return null;
+    const S = sdcaLoad(); if(!(S.log || []).length) return null;
+    const sw = S.dbl !== false && !!S.switchedOn;
+    const f = sw ? Math.max(sdSwPct(S), +S.dcaPct || 0) : +S.dcaPct || 0;
+    if(!(f > 0 && f < 1)) return null;
+    return {sd: f, rs: 1 - f};
+  }catch(e){ return null; }
+}
 function roTargets(res, back){
   const vs = (res && res.volScale !== undefined) ? res.volScale : 1; const t = {};
-  for(const r of res.rows){ if(!(r.alloc > 1e-6)) continue; const tr = holdTrend(r.asset, back||0); if(tr && tr.state > 0) t[r.asset] = r.alloc*(CFG.roTrendFrac||0.25)*vs; }
+  const bi = rspsBucketInfo(), sh = bi ? bi.rs : 1;
+  for(const r of res.rows){ if(!(r.alloc > 1e-6)) continue; const tr = holdTrend(r.asset, back||0); if(tr && tr.state > 0) t[r.asset] = r.alloc*(CFG.roTrendFrac||0.25)*vs*sh; }
   return t;
 }
 // Target weights after the MTPI gate. extra = weights the caller holds on top while the sleeve is 0 (SDCA coins).
@@ -7458,9 +7472,12 @@ function renderSignals(res){
   const gR = (sl <= 0 && res) ? gatedTargets(res, m.signal) : null;
   if(gR && gR.residual){
     st.innerHTML = '<span style="color:var(--gold)">RISK OFF · TREND RESIDUAL</span>';
-    let chips = ''; for(const a of Object.keys(gR.targets).sort((a,b)=>gR.targets[b]-gR.targets[a])) chips += '<span class="rsps-chip" style="border-color:'+(COLORS[a]||'#888')+'">'+a+' '+(gR.targets[a]*100).toFixed(1)+'%</span>';
-    chips += '<span class="rsps-chip">CASH '+(gR.cash*100).toFixed(1)+'%</span>'; al.innerHTML = chips;
-    note.textContent = mtpiSrcLabel()+' is negative ('+(m.mtpi>=0?'+':'')+m.mtpi.toFixed(2)+'), so the system goes to cash, except that RSPS holdings whose 3-RSI trend (Trend tab) is still bullish keep '+rPct(CFG.roTrendFrac||0.25)+' of their target weight'+(Object.keys(gR.targets).length ? '.' : ': none are bullish right now, so 100% cash.');
+    const bi = rspsBucketInfo(), rs = bi ? bi.rs : 1;
+    let chips = ''; for(const a of Object.keys(gR.targets).sort((a,b)=>gR.targets[b]-gR.targets[a])) chips += '<span class="rsps-chip" style="border-color:'+(COLORS[a]||'#888')+'">'+a+' '+(gR.targets[a]/rs*100).toFixed(1)+'%'+(bi ? ' <span style="color:var(--text3)">· '+(gR.targets[a]*100).toFixed(1)+'% of total</span>' : '')+'</span>';
+    const rsCash = Math.max(0, 1 - Object.values(gR.targets).reduce((x,y)=>x+y,0)/rs);
+    chips += '<span class="rsps-chip">CASH '+(rsCash*100).toFixed(1)+'%</span>'; al.innerHTML = chips;
+    note.textContent = mtpiSrcLabel()+' is negative ('+(m.mtpi>=0?'+':'')+m.mtpi.toFixed(2)+'), so the system goes to cash, except that RSPS holdings whose 3-RSI trend (Trend tab) is still bullish keep '+rPct(CFG.roTrendFrac||0.25)+' of their target weight'+(Object.keys(gR.targets).length ? '.' : ': none are bullish right now, so 100% cash.')
+      + (bi ? ' Weights are shares of the RSPS bucket ('+rPct(bi.rs)+' of the portfolio); the SDCA owns the other '+rPct(bi.sd)+' while the MTPI is negative. "of total" = share of the whole portfolio.' : '');
   } else if(sl <= 0){
     st.innerHTML = '<span style="color:var(--red)">0% ALLOCATED</span>';
     al.innerHTML = '<span class="rsps-chip" style="border-color:var(--red);color:var(--red)">CASH 100%</span>';
