@@ -6335,7 +6335,7 @@ const USER_DEFAULTS = {
   rankMode: 'Score',            // 'Score' | 'Score/Vol'
   trendEma: 0,                  // 0 = off; otherwise hold only assets with close > EMA(n)
   exposureMode: 'Score',        // 'State' (Long/Neutral/Short cash %) | 'Score' (scaled by MTPI score)
-  expLo: 0.10, expHi: 1.00,        // Score mode: 0% exposure at/below expLo, 100% at/above expHi
+  expLo: 0.10, expHi: 0.80,        // Score mode: 0% exposure at/below expLo, 100% at/above expHi — v31 (Dec-2026): full at 0.80 (was 1.00), owner choice after the 2019–2026 no-hindsight study
   expCurve: 'Linear',           // Score mode shape between expLo and expHi: Linear | Binary | Steps | Convex | Concave (Oct-2026 study: Linear)
   portVolTarget: 0,             // 0 = off; else scale gross exposure so est. portfolio vol <= target
   pvLook: 30,                   // look-back (days) for the vol-target covariance estimate
@@ -6347,7 +6347,7 @@ const USER_DEFAULTS = {
   autoRefresh: 30,              // minutes; 0 = off
   roTrendOn: true, roTrendFrac: 0.25,
   rebalMode: 'calendar',        // 'calendar' (full rebalance every rebalDays) | 'rank' (only on RSPS holding/ranking change) | 'schedRank' (check every rebalDays, trade only if changed)
-  cfgVer: 7,   // v30: min score 1.5 while the MTPI is positive
+  cfgVer: 8,   // v30: min score 1.5 while the MTPI is positive · v31: full exposure at MTPI 0.80
   msRegime: {lo: 2, hi: 1.5, at: 0},   // eligibility: score ≥ hi when MTPI ≥ at, else ≥ lo
 };
 // Presets — values chosen from the real-data robustness study (see Notes page)
@@ -6360,7 +6360,7 @@ const PRESETS = {
 const PROFILE_BASE = {expCurve:'Linear', exposureMode:'Score', rankMode:'Score', topN:4, leftoverTo:'Cash', cashYield:0, rebalMode:'calendar', volTargetMode:'Own Baseline', targetFloor:0.4, targetCeil:1.5, portVolTarget:0, roTrendOn:true};
 const OPT_CAPS = {capMajors:0.40, capAlts:0.70, capHB:0.15, volPow:0.25};
 const PROFILES = {
-  'Balanced':        Object.assign({}, PROFILE_BASE, OPT_CAPS, {msRegime:{lo:2, hi:1.5, at:0}, minScore:2, expLo:0.10, expHi:1.00, trendEma:0,   roTrendFrac:0.25, rebalDays:3, expTrigStep:0.25}),
+  'Balanced':        Object.assign({}, PROFILE_BASE, OPT_CAPS, {msRegime:{lo:2, hi:1.5, at:0}, minScore:2, expLo:0.10, expHi:0.80, trendEma:0,   roTrendFrac:0.25, rebalDays:3, expTrigStep:0.25}),
   'Max Return':      Object.assign({}, PROFILE_BASE, OPT_CAPS, {minScore:1, expLo:0.10, expHi:0.75, trendEma:100, roTrendFrac:0.50, rebalDays:7, expTrigStep:0}),
   'Max Sharpe':      Object.assign({}, PROFILE_BASE, OPT_CAPS, {minScore:2, expLo:0.10, expHi:1.00, trendEma:100, roTrendFrac:0.50, rebalDays:3, expTrigStep:0.25}),
   'Lowest Drawdown': Object.assign({}, PROFILE_BASE, OPT_CAPS, {minScore:2, expLo:0.10, expHi:1.25, trendEma:0,   roTrendFrac:0.25, rebalDays:3, expTrigStep:0}),
@@ -6372,7 +6372,7 @@ PROFILES['Defensive'] = Object.assign({}, PROFILES['Institutional'], {portVolTar
 // backtest evidence (Mar-2024 → Oct-2026, every rebalance start day averaged, 10 bp fee + 10 bp slippage, next-open execution, Sharpe/Sortino vs 4% cash)
 for(const n in PROFILES) if(!('msRegime' in PROFILES[n])) PROFILES[n].msRegime = null;   // only Balanced uses the MTPI-dependent min score
 const PROFILE_STATS = {
-  'Balanced':        {sh:2.24, so:4.88, cagr:1.49, dd:-0.246, cal:6.08, h1:2.22, h2:2.25, nz:1.23, turn:7.1, maxw:0.75, note:'Recommended. Fewer, higher-conviction positions; exposure scales in with the MTPI score. Full rebalance every 3 days; in between, all positions are resized when the MTPI score moves target exposure by 25+ points. Best all-round consistency.'},
+  'Balanced':        {sh:2.24, so:4.88, cagr:1.49, dd:-0.246, cal:6.08, h1:2.22, h2:2.25, nz:1.23, turn:7.1, maxw:0.75, note:'Recommended. Fewer, higher-conviction positions; exposure scales in with the MTPI score (0% at 0.10, 100% from 0.80). Full rebalance every 3 days; in between, all positions are resized when the MTPI score moves target exposure by 25+ points. Best all-round consistency.'},
   'Max Return':      {sh:2.00, so:3.76, cagr:2.07, dd:-0.316, cal:6.77, h1:1.91, h2:2.08, nz:1.03, turn:11.1, maxw:0.79, note:'Highest CAGR and Calmar. Weekly rebalancing, keeps 50% of trending holdings when the MTPI is negative, trend EMA-100 filter. Most dependent on big winners.'},
   'Max Sharpe':      {sh:2.38, so:5.13, cagr:1.90, dd:-0.332, cal:5.75, h1:2.58, h2:2.20, nz:1.30, turn:8.7, maxw:0.75, note:'Highest Sharpe and Sortino: Balanced plus EMA-100 filter and 50% risk-off residual.'},
   'Lowest Drawdown': {sh:2.28, so:4.91, cagr:1.17, dd:-0.210, cal:5.60, h1:2.28, h2:2.26, nz:1.23, turn:5.9, maxw:0.62, note:'Shallowest drawdowns: needs an MTPI score of 1.25 for full exposure (never more than ~69% invested); 3-day rebalance, no early exposure trades.'},
@@ -6487,7 +6487,8 @@ function applyUserCfg(obj){
   if(!(o.cfgVer >= 4) && d.preset && PROFILES[d.preset]){ Object.assign(d, JSON.parse(JSON.stringify(PROFILES[d.preset]))); }   // v23 profile refresh (3-day cadence, early exposure trades)
   if(!(o.cfgVer >= 6) && d.preset === 'Balanced' && Math.abs((d.capHB||0) - 0.10) < 1e-9) d.capHB = 0.15;   // v27b: undo the short-lived 10% High Beta default
   if(!(o.cfgVer >= 7) && d.preset === 'Balanced') d.msRegime = {lo: 2, hi: 1.5, at: 0};   // v30: user-chosen aggressive eligibility in risk-on
-  d.cfgVer = 7;
+  if(!(o.cfgVer >= 8) && d.preset === 'Balanced' && Math.abs((d.expHi||0) - 1.00) < 1e-9) d.expHi = 0.80;   // v31: full exposure at an MTPI score of 0.80 (owner choice, Dec-2026)
+  d.cfgVer = 8;
   Object.assign(CFG, d);
 }
 (function loadUserCfg(){
@@ -9973,7 +9974,8 @@ const EXP_VARIANTS = [
   {l:'Binary: 100% when score > 0, else 0%', c:{expCurve:'Binary', expLo:0}},
   {l:'Binary at score > 0.5', c:{expCurve:'Binary', expLo:0.5}},
   {l:'Linear 0 → 1.00', c:{expCurve:'Linear', expLo:0, expHi:1}},
-  {l:'Linear 0.10 → 1.00 (Balanced)', c:{expCurve:'Linear', expLo:0.1, expHi:1}},
+  {l:'Linear 0.10 → 0.80 (Balanced)', c:{expCurve:'Linear', expLo:0.1, expHi:0.8}},
+  {l:'Linear 0.10 → 1.00 (previous default)', c:{expCurve:'Linear', expLo:0.1, expHi:1}},
   {l:'Linear 0.20 → 1.00', c:{expCurve:'Linear', expLo:0.2, expHi:1}},
   {l:'Linear 0.30 → 0.75', c:{expCurve:'Linear', expLo:0.3, expHi:0.75}},
   {l:'Linear 0.10 → 1.25 (max 69% invested)', c:{expCurve:'Linear', expLo:0.1, expHi:1.25}},
