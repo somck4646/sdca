@@ -1,0 +1,4471 @@
+{
+ "built": "2026-12-27T11:27:25.702Z",
+ "binance": {
+  "BTCUSDT": {
+   "status": "TRADING",
+   "rows": 3419,
+   "first": "2017-08-17",
+   "last": "2026-12-26"
+  },
+  "ETHUSDT": {
+   "status": "TRADING",
+   "rows": 3419,
+   "first": "2017-08-17",
+   "last": "2026-12-26"
+  },
+  "BNBUSDT": {
+   "status": "TRADING",
+   "rows": 3338,
+   "first": "2017-11-06",
+   "last": "2026-12-26"
+  },
+  "BCCUSDT": {
+   "status": "BREAK",
+   "rows": 371,
+   "first": "2017-11-11",
+   "last": "2018-11-20"
+  },
+  "NEOUSDT": {
+   "status": "TRADING",
+   "rows": 3324,
+   "first": "2017-11-20",
+   "last": "2026-12-26"
+  },
+  "LTCUSDT": {
+   "status": "TRADING",
+   "rows": 3301,
+   "first": "2017-12-13",
+   "last": "2026-12-26"
+  },
+  "QTUMUSDT": {
+   "status": "TRADING",
+   "rows": 3205,
+   "first": "2018-03-19",
+   "last": "2026-12-26"
+  },
+  "ADAUSDT": {
+   "status": "TRADING",
+   "rows": 3176,
+   "first": "2018-04-17",
+   "last": "2026-12-26"
+  },
+  "XRPUSDT": {
+   "status": "TRADING",
+   "rows": 3159,
+   "first": "2018-05-04",
+   "last": "2026-12-26"
+  },
+  "EOSUSDT": {
+   "status": "BREAK",
+   "rows": 2556,
+   "first": "2018-05-28",
+   "last": "2025-05-26"
+  },
+  "IOTAUSDT": {
+   "status": "TRADING",
+   "rows": 3132,
+   "first": "2018-05-31",
+   "last": "2026-12-26"
+  },
+  "XLMUSDT": {
+   "status": "TRADING",
+   "rows": 3132,
+   "first": "2018-05-31",
+   "last": "2026-12-26"
+  },
+  "ONTUSDT": {
+   "status": "TRADING",
+   "rows": 3124,
+   "first": "2018-06-08",
+   "last": "2026-12-26"
+  },
+  "TRXUSDT": {
+   "status": "TRADING",
+   "rows": 3121,
+   "first": "2018-06-11",
+   "last": "2026-12-26"
+  },
+  "ETCUSDT": {
+   "status": "TRADING",
+   "rows": 3120,
+   "first": "2018-06-12",
+   "last": "2026-12-26"
+  },
+  "ICXUSDT": {
+   "status": "BREAK",
+   "rows": 3005,
+   "first": "2018-06-13",
+   "last": "2026-09-03"
+  },
+  "VENUSDT": {
+   "status": "BREAK",
+   "rows": 33,
+   "first": "2018-06-22",
+   "last": "2018-10-19"
+  },
+  "NULSUSDT": {
+   "status": "BREAK",
+   "rows": 2460,
+   "first": "2018-07-23",
+   "last": "2025-04-16"
+  },
+  "VETUSDT": {
+   "status": "TRADING",
+   "rows": 3077,
+   "first": "2018-07-25",
+   "last": "2026-12-26"
+  },
+  "BCHABCUSDT": {
+   "status": "BREAK",
+   "rows": 378,
+   "first": "2018-11-16",
+   "last": "2019-11-28"
+  },
+  "BCHSVUSDT": {
+   "status": "BREAK",
+   "rows": 158,
+   "first": "2018-11-16",
+   "last": "2019-04-22"
+  },
+  "LINKUSDT": {
+   "status": "TRADING",
+   "rows": 2902,
+   "first": "2019-01-16",
+   "last": "2026-12-26"
+  },
+  "WAVESUSDT": {
+   "status": "BREAK",
+   "rows": 1978,
+   "first": "2019-01-18",
+   "last": "2024-06-17"
+  },
+  "BTTUSDT": {
+   "status": "BREAK",
+   "rows": 1083,
+   "first": "2019-01-31",
+   "last": "2022-01-17"
+  },
+  "USDSOLDUSDT": {
+   "status": "BREAK",
+   "rows": 497,
+   "first": "2019-02-14",
+   "last": "2020-06-24"
+  },
+  "ONGUSDT": {
+   "status": "TRADING",
+   "rows": 2871,
+   "first": "2019-02-16",
+   "last": "2026-12-26"
+  },
+  "HOTUSDT": {
+   "status": "TRADING",
+   "rows": 2869,
+   "first": "2019-02-18",
+   "last": "2026-12-26"
+  },
+  "ZILUSDT": {
+   "status": "TRADING",
+   "rows": 2868,
+   "first": "2019-02-19",
+   "last": "2026-12-26"
+  },
+  "ZRXUSDT": {
+   "status": "TRADING",
+   "rows": 2859,
+   "first": "2019-02-28",
+   "last": "2026-12-26"
+  },
+  "FETUSDT": {
+   "status": "TRADING",
+   "rows": 2859,
+   "first": "2019-02-28",
+   "last": "2026-12-26"
+  },
+  "BATUSDT": {
+   "status": "TRADING",
+   "rows": 2855,
+   "first": "2019-03-04",
+   "last": "2026-12-26"
+  },
+  "XMRUSDT": {
+   "status": "BREAK",
+   "rows": 1804,
+   "first": "2019-03-15",
+   "last": "2024-02-20"
+  },
+  "ZECUSDT": {
+   "status": "TRADING",
+   "rows": 2838,
+   "first": "2019-03-21",
+   "last": "2026-12-26"
+  },
+  "IOSTUSDT": {
+   "status": "TRADING",
+   "rows": 2837,
+   "first": "2019-03-22",
+   "last": "2026-12-26"
+  },
+  "CELRUSDT": {
+   "status": "TRADING",
+   "rows": 2834,
+   "first": "2019-03-25",
+   "last": "2026-12-26"
+  },
+  "DASHUSDT": {
+   "status": "TRADING",
+   "rows": 2831,
+   "first": "2019-03-28",
+   "last": "2026-12-26"
+  },
+  "NANOUSDT": {
+   "status": "BREAK",
+   "rows": 1028,
+   "first": "2019-04-03",
+   "last": "2022-01-24"
+  },
+  "OMGUSDT": {
+   "status": "BREAK",
+   "rows": 1903,
+   "first": "2019-04-03",
+   "last": "2024-06-17"
+  },
+  "THETAUSDT": {
+   "status": "TRADING",
+   "rows": 2818,
+   "first": "2019-04-10",
+   "last": "2026-12-26"
+  },
+  "ENJUSDT": {
+   "status": "TRADING",
+   "rows": 2810,
+   "first": "2019-04-18",
+   "last": "2026-12-26"
+  },
+  "MITHUSDT": {
+   "status": "BREAK",
+   "rows": 1344,
+   "first": "2019-04-19",
+   "last": "2022-12-22"
+  },
+  "MATICUSDT": {
+   "status": "BREAK",
+   "rows": 1965,
+   "first": "2019-04-26",
+   "last": "2024-09-10"
+  },
+  "ATOMUSDT": {
+   "status": "TRADING",
+   "rows": 2799,
+   "first": "2019-04-29",
+   "last": "2026-12-26"
+  },
+  "TFUELUSDT": {
+   "status": "TRADING",
+   "rows": 2774,
+   "first": "2019-05-24",
+   "last": "2026-12-26"
+  },
+  "ONEUSDT": {
+   "status": "TRADING",
+   "rows": 2766,
+   "first": "2019-06-01",
+   "last": "2026-12-26"
+  },
+  "FTMUSDT": {
+   "status": "BREAK",
+   "rows": 2044,
+   "first": "2019-06-11",
+   "last": "2025-01-13"
+  },
+  "ALGOUSDT": {
+   "status": "TRADING",
+   "rows": 2745,
+   "first": "2019-06-22",
+   "last": "2026-12-26"
+  },
+  "GTOUSDT": {
+   "status": "BREAK",
+   "rows": 1247,
+   "first": "2019-07-01",
+   "last": "2022-11-28"
+  },
+  "ERDUSDT": {
+   "status": "BREAK",
+   "rows": 425,
+   "first": "2019-07-04",
+   "last": "2020-08-31"
+  },
+  "DOGEUSDT": {
+   "status": "TRADING",
+   "rows": 2732,
+   "first": "2019-07-05",
+   "last": "2026-12-26"
+  },
+  "DUSKUSDT": {
+   "status": "TRADING",
+   "rows": 2715,
+   "first": "2019-07-22",
+   "last": "2026-12-26"
+  },
+  "ANKRUSDT": {
+   "status": "TRADING",
+   "rows": 2714,
+   "first": "2019-07-23",
+   "last": "2026-12-26"
+  },
+  "WINUSDT": {
+   "status": "TRADING",
+   "rows": 2705,
+   "first": "2019-08-01",
+   "last": "2026-12-26"
+  },
+  "COSUSDT": {
+   "status": "BREAK",
+   "rows": 2513,
+   "first": "2019-08-03",
+   "last": "2026-06-19"
+  },
+  "NPXSUSDT": {
+   "status": "BREAK",
+   "rows": 602,
+   "first": "2019-08-13",
+   "last": "2021-04-05"
+  },
+  "COCOSUSDT": {
+   "status": "BREAK",
+   "rows": 1375,
+   "first": "2019-08-21",
+   "last": "2023-05-29"
+  },
+  "MTLUSDT": {
+   "status": "TRADING",
+   "rows": 2683,
+   "first": "2019-08-23",
+   "last": "2026-12-26"
+  },
+  "TOMOUSDT": {
+   "status": "BREAK",
+   "rows": 1550,
+   "first": "2019-08-24",
+   "last": "2023-11-20"
+  },
+  "PERLUSDT": {
+   "status": "BREAK",
+   "rows": 1565,
+   "first": "2019-08-26",
+   "last": "2023-12-07"
+  },
+  "DENTUSDT": {
+   "status": "BREAK",
+   "rows": 2437,
+   "first": "2019-08-27",
+   "last": "2026-04-28"
+  },
+  "MFTUSDT": {
+   "status": "BREAK",
+   "rows": 1226,
+   "first": "2019-08-27",
+   "last": "2023-01-03"
+  },
+  "KEYUSDT": {
+   "status": "BREAK",
+   "rows": 1906,
+   "first": "2019-08-27",
+   "last": "2024-12-10"
+  },
+  "STORMUSDT": {
+   "status": "BREAK",
+   "rows": 287,
+   "first": "2019-08-27",
+   "last": "2020-06-08"
+  },
+  "DOCKUSDT": {
+   "status": "BREAK",
+   "rows": 1792,
+   "first": "2019-08-27",
+   "last": "2024-07-22"
+  },
+  "WANUSDT": {
+   "status": "BREAK",
+   "rows": 2432,
+   "first": "2019-08-27",
+   "last": "2026-04-23"
+  },
+  "FUNUSDT": {
+   "status": "BREAK",
+   "rows": 2432,
+   "first": "2019-08-27",
+   "last": "2026-04-23"
+  },
+  "CVCUSDT": {
+   "status": "TRADING",
+   "rows": 2526,
+   "first": "2019-08-27",
+   "last": "2026-12-26"
+  },
+  "CHZUSDT": {
+   "status": "TRADING",
+   "rows": 2669,
+   "first": "2019-09-06",
+   "last": "2026-12-26"
+  },
+  "BANDUSDT": {
+   "status": "TRADING",
+   "rows": 2657,
+   "first": "2019-09-18",
+   "last": "2026-12-26"
+  },
+  "BEAMUSDT": {
+   "status": "BREAK",
+   "rows": 1224,
+   "first": "2019-09-21",
+   "last": "2023-01-26"
+  },
+  "XTZUSDT": {
+   "status": "TRADING",
+   "rows": 2651,
+   "first": "2019-09-24",
+   "last": "2026-12-26"
+  },
+  "RENUSDT": {
+   "status": "BREAK",
+   "rows": 1904,
+   "first": "2019-09-25",
+   "last": "2024-12-10"
+  },
+  "RVNUSDT": {
+   "status": "TRADING",
+   "rows": 2650,
+   "first": "2019-09-25",
+   "last": "2026-12-26"
+  },
+  "HCUSDT": {
+   "status": "BREAK",
+   "rows": 413,
+   "first": "2019-09-25",
+   "last": "2020-11-10"
+  },
+  "HBARUSDT": {
+   "status": "TRADING",
+   "rows": 2646,
+   "first": "2019-09-29",
+   "last": "2026-12-26"
+  },
+  "NKNUSDT": {
+   "status": "BREAK",
+   "rows": 2318,
+   "first": "2019-10-11",
+   "last": "2026-02-13"
+  },
+  "STXUSDT": {
+   "status": "TRADING",
+   "rows": 2620,
+   "first": "2019-10-25",
+   "last": "2026-12-26"
+  },
+  "KAVAUSDT": {
+   "status": "TRADING",
+   "rows": 2620,
+   "first": "2019-10-25",
+   "last": "2026-12-26"
+  },
+  "ARPAUSDT": {
+   "status": "TRADING",
+   "rows": 2608,
+   "first": "2019-11-06",
+   "last": "2026-12-26"
+  },
+  "IOTXUSDT": {
+   "status": "TRADING",
+   "rows": 2600,
+   "first": "2019-11-14",
+   "last": "2026-12-26"
+  },
+  "RLCUSDT": {
+   "status": "TRADING",
+   "rows": 2600,
+   "first": "2019-11-14",
+   "last": "2026-12-26"
+  },
+  "MCOUSDT": {
+   "status": "BREAK",
+   "rows": 340,
+   "first": "2019-11-19",
+   "last": "2020-10-23"
+  },
+  "CTXCUSDT": {
+   "status": "BREAK",
+   "rows": 1973,
+   "first": "2019-11-22",
+   "last": "2025-04-16"
+  },
+  "BCHUSDT": {
+   "status": "TRADING",
+   "rows": 2586,
+   "first": "2019-11-28",
+   "last": "2026-12-26"
+  },
+  "TROYUSDT": {
+   "status": "BREAK",
+   "rows": 1960,
+   "first": "2019-12-05",
+   "last": "2025-04-16"
+  },
+  "VITEUSDT": {
+   "status": "BREAK",
+   "rows": 1901,
+   "first": "2019-12-13",
+   "last": "2025-02-24"
+  },
+  "FTTUSDT": {
+   "status": "TRADING",
+   "rows": 2254,
+   "first": "2019-12-20",
+   "last": "2026-12-26"
+  },
+  "OGNUSDT": {
+   "status": "TRADING",
+   "rows": 2544,
+   "first": "2020-01-09",
+   "last": "2026-12-26"
+  },
+  "DREPUSDT": {
+   "status": "BREAK",
+   "rows": 1537,
+   "first": "2020-01-16",
+   "last": "2024-04-03"
+  },
+  "TCTUSDT": {
+   "status": "BREAK",
+   "rows": 1008,
+   "first": "2020-01-21",
+   "last": "2022-10-24"
+  },
+  "WRXUSDT": {
+   "status": "BREAK",
+   "rows": 1786,
+   "first": "2020-02-05",
+   "last": "2024-12-25"
+  },
+  "BTSUSDT": {
+   "status": "BREAK",
+   "rows": 1401,
+   "first": "2020-02-06",
+   "last": "2023-12-07"
+  },
+  "LSKUSDT": {
+   "status": "TRADING",
+   "rows": 2516,
+   "first": "2020-02-06",
+   "last": "2026-12-26"
+  },
+  "BNTUSDT": {
+   "status": "TRADING",
+   "rows": 2516,
+   "first": "2020-02-06",
+   "last": "2026-12-26"
+  },
+  "LTOUSDT": {
+   "status": "BREAK",
+   "rows": 1975,
+   "first": "2020-02-07",
+   "last": "2025-07-04"
+  },
+  "STRATUSDT": {
+   "status": "BREAK",
+   "rows": 268,
+   "first": "2020-02-19",
+   "last": "2020-11-12"
+  },
+  "AIONUSDT": {
+   "status": "BREAK",
+   "rows": 1105,
+   "first": "2020-02-19",
+   "last": "2023-02-27"
+  },
+  "MBLUSDT": {
+   "status": "TRADING",
+   "rows": 2501,
+   "first": "2020-02-21",
+   "last": "2026-12-26"
+  },
+  "COTIUSDT": {
+   "status": "TRADING",
+   "rows": 2496,
+   "first": "2020-02-26",
+   "last": "2026-12-26"
+  },
+  "STPTUSDT": {
+   "status": "BREAK",
+   "rows": 1882,
+   "first": "2020-03-25",
+   "last": "2025-05-19"
+  },
+  "WTCUSDT": {
+   "status": "BREAK",
+   "rows": 1340,
+   "first": "2020-04-07",
+   "last": "2023-12-07"
+  },
+  "DATAUSDT": {
+   "status": "BREAK",
+   "rows": 2139,
+   "first": "2020-04-07",
+   "last": "2026-02-13"
+  },
+  "XZCUSDT": {
+   "status": "BREAK",
+   "rows": 294,
+   "first": "2020-04-07",
+   "last": "2021-01-25"
+  },
+  "SOLUSDT": {
+   "status": "TRADING",
+   "rows": 2329,
+   "first": "2020-08-11",
+   "last": "2026-12-26"
+  },
+  "CTSIUSDT": {
+   "status": "TRADING",
+   "rows": 2439,
+   "first": "2020-04-23",
+   "last": "2026-12-26"
+  },
+  "HIVEUSDT": {
+   "status": "TRADING",
+   "rows": 2435,
+   "first": "2020-04-27",
+   "last": "2026-12-26"
+  },
+  "CHRUSDT": {
+   "status": "TRADING",
+   "rows": 2425,
+   "first": "2020-05-07",
+   "last": "2026-12-26"
+  },
+  "GXSUSDT": {
+   "status": "BREAK",
+   "rows": 713,
+   "first": "2020-05-13",
+   "last": "2022-04-25"
+  },
+  "ARDRUSDT": {
+   "status": "BREAK",
+   "rows": 2248,
+   "first": "2020-05-15",
+   "last": "2026-07-10"
+  },
+  "LENDUSDT": {
+   "status": "BREAK",
+   "rows": 151,
+   "first": "2020-05-15",
+   "last": "2020-10-12"
+  },
+  "MDTUSDT": {
+   "status": "BREAK",
+   "rows": 2149,
+   "first": "2020-06-05",
+   "last": "2026-04-23"
+  },
+  "STMXUSDT": {
+   "status": "BREAK",
+   "rows": 1720,
+   "first": "2020-06-11",
+   "last": "2025-02-24"
+  },
+  "KNCUSDT": {
+   "status": "TRADING",
+   "rows": 2389,
+   "first": "2020-06-12",
+   "last": "2026-12-26"
+  },
+  "REPUSDT": {
+   "status": "BREAK",
+   "rows": 924,
+   "first": "2020-06-12",
+   "last": "2022-12-22"
+  },
+  "LRCUSDT": {
+   "status": "BREAK",
+   "rows": 2120,
+   "first": "2020-06-12",
+   "last": "2026-04-01"
+  },
+  "PNTUSDT": {
+   "status": "BREAK",
+   "rows": 1382,
+   "first": "2020-06-22",
+   "last": "2024-04-03"
+  },
+  "COMPUSDT": {
+   "status": "TRADING",
+   "rows": 2376,
+   "first": "2020-06-25",
+   "last": "2026-12-26"
+  },
+  "BKRWUSDT": {
+   "status": "BREAK",
+   "rows": 33,
+   "first": "2020-07-06",
+   "last": "2020-08-07"
+  },
+  "SCUSDT": {
+   "status": "TRADING",
+   "rows": 2365,
+   "first": "2020-07-06",
+   "last": "2026-12-26"
+  },
+  "ZENUSDT": {
+   "status": "TRADING",
+   "rows": 2365,
+   "first": "2020-07-06",
+   "last": "2026-12-26"
+  },
+  "SNXUSDT": {
+   "status": "TRADING",
+   "rows": 2362,
+   "first": "2020-07-09",
+   "last": "2026-12-26"
+  },
+  "VTHOUSDT": {
+   "status": "TRADING",
+   "rows": 2354,
+   "first": "2020-07-17",
+   "last": "2026-12-26"
+  },
+  "DGBUSDT": {
+   "status": "TRADING",
+   "rows": 2351,
+   "first": "2020-07-20",
+   "last": "2026-12-26"
+  },
+  "SXPUSDT": {
+   "status": "BREAK",
+   "rows": 2082,
+   "first": "2020-07-20",
+   "last": "2026-04-01"
+  },
+  "MKRUSDT": {
+   "status": "BREAK",
+   "rows": 1881,
+   "first": "2020-07-23",
+   "last": "2025-09-15"
+  },
+  "DCRUSDT": {
+   "status": "TRADING",
+   "rows": 2341,
+   "first": "2020-07-30",
+   "last": "2026-12-26"
+  },
+  "STORJUSDT": {
+   "status": "BREAK",
+   "rows": 2227,
+   "first": "2020-07-30",
+   "last": "2026-09-03"
+  },
+  "MANAUSDT": {
+   "status": "TRADING",
+   "rows": 2334,
+   "first": "2020-08-06",
+   "last": "2026-12-26"
+  },
+  "YFIUSDT": {
+   "status": "TRADING",
+   "rows": 2330,
+   "first": "2020-08-10",
+   "last": "2026-12-26"
+  },
+  "BALUSDT": {
+   "status": "BREAK",
+   "rows": 1710,
+   "first": "2020-08-11",
+   "last": "2025-04-16"
+  },
+  "BLZUSDT": {
+   "status": "BREAK",
+   "rows": 1598,
+   "first": "2020-08-11",
+   "last": "2024-12-25"
+  },
+  "IRISUSDT": {
+   "status": "BREAK",
+   "rows": 1583,
+   "first": "2020-08-11",
+   "last": "2024-12-10"
+  },
+  "KMDUSDT": {
+   "status": "BREAK",
+   "rows": 1789,
+   "first": "2020-08-11",
+   "last": "2025-07-04"
+  },
+  "JSTUSDT": {
+   "status": "TRADING",
+   "rows": 2329,
+   "first": "2020-08-11",
+   "last": "2026-12-26"
+  },
+  "SRMUSDT": {
+   "status": "BREAK",
+   "rows": 840,
+   "first": "2020-08-11",
+   "last": "2022-11-28"
+  },
+  "ANTUSDT": {
+   "status": "BREAK",
+   "rows": 1287,
+   "first": "2020-08-13",
+   "last": "2024-02-20"
+  },
+  "CRVUSDT": {
+   "status": "TRADING",
+   "rows": 2325,
+   "first": "2020-08-15",
+   "last": "2026-12-26"
+  },
+  "SANDUSDT": {
+   "status": "TRADING",
+   "rows": 2326,
+   "first": "2020-08-14",
+   "last": "2026-12-26"
+  },
+  "OCEANUSDT": {
+   "status": "BREAK",
+   "rows": 1413,
+   "first": "2020-08-19",
+   "last": "2024-07-01"
+  },
+  "NMRUSDT": {
+   "status": "TRADING",
+   "rows": 2321,
+   "first": "2020-08-19",
+   "last": "2026-12-26"
+  },
+  "DOTUSDT": {
+   "status": "TRADING",
+   "rows": 2322,
+   "first": "2020-08-18",
+   "last": "2026-12-26"
+  },
+  "LUNAUSDT": {
+   "status": "TRADING",
+   "rows": 2302,
+   "first": "2020-08-21",
+   "last": "2026-12-26"
+  },
+  "RSRUSDT": {
+   "status": "TRADING",
+   "rows": 2313,
+   "first": "2020-08-27",
+   "last": "2026-12-26"
+  },
+  "PAXGUSDT": {
+   "status": "TRADING",
+   "rows": 2312,
+   "first": "2020-08-28",
+   "last": "2026-12-26"
+  },
+  "WNXMUSDT": {
+   "status": "BREAK",
+   "rows": 1390,
+   "first": "2020-08-28",
+   "last": "2024-06-17"
+  },
+  "TRBUSDT": {
+   "status": "TRADING",
+   "rows": 2311,
+   "first": "2020-08-29",
+   "last": "2026-12-26"
+  },
+  "BZRXUSDT": {
+   "status": "BREAK",
+   "rows": 477,
+   "first": "2020-08-31",
+   "last": "2021-12-20"
+  },
+  "SUSHIUSDT": {
+   "status": "TRADING",
+   "rows": 2308,
+   "first": "2020-09-01",
+   "last": "2026-12-26"
+  },
+  "YFIIUSDT": {
+   "status": "BREAK",
+   "rows": 1086,
+   "first": "2020-09-01",
+   "last": "2023-08-22"
+  },
+  "KSMUSDT": {
+   "status": "TRADING",
+   "rows": 2305,
+   "first": "2020-09-04",
+   "last": "2026-12-26"
+  },
+  "EGLDUSDT": {
+   "status": "TRADING",
+   "rows": 2306,
+   "first": "2020-09-03",
+   "last": "2026-12-26"
+  },
+  "DIAUSDT": {
+   "status": "TRADING",
+   "rows": 2305,
+   "first": "2020-09-04",
+   "last": "2026-12-26"
+  },
+  "RUNEUSDT": {
+   "status": "TRADING",
+   "rows": 2305,
+   "first": "2020-09-04",
+   "last": "2026-12-26"
+  },
+  "FIOUSDT": {
+   "status": "BREAK",
+   "rows": 2058,
+   "first": "2020-09-04",
+   "last": "2026-04-23"
+  },
+  "UMAUSDT": {
+   "status": "TRADING",
+   "rows": 2300,
+   "first": "2020-09-09",
+   "last": "2026-12-26"
+  },
+  "BELUSDT": {
+   "status": "TRADING",
+   "rows": 2294,
+   "first": "2020-09-15",
+   "last": "2026-12-26"
+  },
+  "WINGUSDT": {
+   "status": "BREAK",
+   "rows": 1690,
+   "first": "2020-09-16",
+   "last": "2025-05-02"
+  },
+  "UNIUSDT": {
+   "status": "TRADING",
+   "rows": 2292,
+   "first": "2020-09-17",
+   "last": "2026-12-26"
+  },
+  "NBSUSDT": {
+   "status": "BREAK",
+   "rows": 764,
+   "first": "2020-09-21",
+   "last": "2022-10-24"
+  },
+  "OXTUSDT": {
+   "status": "BREAK",
+   "rows": 2041,
+   "first": "2020-09-21",
+   "last": "2026-04-23"
+  },
+  "SUNUSDT": {
+   "status": "TRADING",
+   "rows": 2285,
+   "first": "2020-09-21",
+   "last": "2026-12-26"
+  },
+  "AVAXUSDT": {
+   "status": "TRADING",
+   "rows": 2287,
+   "first": "2020-09-22",
+   "last": "2026-12-26"
+  },
+  "HNTUSDT": {
+   "status": "BREAK",
+   "rows": 751,
+   "first": "2020-09-24",
+   "last": "2022-10-14"
+  },
+  "FLMUSDT": {
+   "status": "BREAK",
+   "rows": 1872,
+   "first": "2020-09-28",
+   "last": "2025-11-12"
+  },
+  "ORNUSDT": {
+   "status": "BREAK",
+   "rows": 1477,
+   "first": "2020-09-30",
+   "last": "2024-10-15"
+  },
+  "UTKUSDT": {
+   "status": "BREAK",
+   "rows": 2021,
+   "first": "2020-10-02",
+   "last": "2026-04-14"
+  },
+  "XVSUSDT": {
+   "status": "TRADING",
+   "rows": 2273,
+   "first": "2020-10-06",
+   "last": "2026-12-26"
+  },
+  "ALPHAUSDT": {
+   "status": "BREAK",
+   "rows": 1729,
+   "first": "2020-10-10",
+   "last": "2025-07-04"
+  },
+  "AAVEUSDT": {
+   "status": "TRADING",
+   "rows": 2264,
+   "first": "2020-10-15",
+   "last": "2026-12-26"
+  },
+  "NEARUSDT": {
+   "status": "TRADING",
+   "rows": 2265,
+   "first": "2020-10-14",
+   "last": "2026-12-26"
+  },
+  "FILUSDT": {
+   "status": "TRADING",
+   "rows": 2264,
+   "first": "2020-10-15",
+   "last": "2026-12-26"
+  },
+  "INJUSDT": {
+   "status": "TRADING",
+   "rows": 2258,
+   "first": "2020-10-21",
+   "last": "2026-12-26"
+  },
+  "AUDIOUSDT": {
+   "status": "TRADING",
+   "rows": 2256,
+   "first": "2020-10-23",
+   "last": "2026-12-26"
+  },
+  "CTKUSDT": {
+   "status": "TRADING",
+   "rows": 2252,
+   "first": "2020-10-27",
+   "last": "2026-12-26"
+  },
+  "AKROUSDT": {
+   "status": "BREAK",
+   "rows": 1515,
+   "first": "2020-11-02",
+   "last": "2024-12-25"
+  },
+  "AXSUSDT": {
+   "status": "TRADING",
+   "rows": 2244,
+   "first": "2020-11-04",
+   "last": "2026-12-26"
+  },
+  "HARDUSDT": {
+   "status": "BREAK",
+   "rows": 1623,
+   "first": "2020-11-06",
+   "last": "2025-04-16"
+  },
+  "DNTUSDT": {
+   "status": "BREAK",
+   "rows": 714,
+   "first": "2020-11-10",
+   "last": "2022-10-24"
+  },
+  "STRAXUSDT": {
+   "status": "TRADING",
+   "rows": 2223,
+   "first": "2020-11-18",
+   "last": "2026-12-26"
+  },
+  "UNFIUSDT": {
+   "status": "BREAK",
+   "rows": 1449,
+   "first": "2020-11-19",
+   "last": "2024-11-06"
+  },
+  "ROSEUSDT": {
+   "status": "TRADING",
+   "rows": 2229,
+   "first": "2020-11-19",
+   "last": "2026-12-26"
+  },
+  "AVAUSDT": {
+   "status": "TRADING",
+   "rows": 2224,
+   "first": "2020-11-24",
+   "last": "2026-12-26"
+  },
+  "XEMUSDT": {
+   "status": "BREAK",
+   "rows": 1302,
+   "first": "2020-11-24",
+   "last": "2024-06-17"
+  },
+  "SKLUSDT": {
+   "status": "TRADING",
+   "rows": 2217,
+   "first": "2020-12-01",
+   "last": "2026-12-26"
+  },
+  "GRTUSDT": {
+   "status": "TRADING",
+   "rows": 2201,
+   "first": "2020-12-17",
+   "last": "2026-12-26"
+  },
+  "JUVUSDT": {
+   "status": "TRADING",
+   "rows": 2197,
+   "first": "2020-12-21",
+   "last": "2026-12-26"
+  },
+  "PSGUSDT": {
+   "status": "TRADING",
+   "rows": 2197,
+   "first": "2020-12-21",
+   "last": "2026-12-26"
+  },
+  "1INCHUSDT": {
+   "status": "TRADING",
+   "rows": 2193,
+   "first": "2020-12-25",
+   "last": "2026-12-26"
+  },
+  "REEFUSDT": {
+   "status": "BREAK",
+   "rows": 1337,
+   "first": "2020-12-29",
+   "last": "2024-08-26"
+  },
+  "OGUSDT": {
+   "status": "TRADING",
+   "rows": 2188,
+   "first": "2020-12-30",
+   "last": "2026-12-26"
+  },
+  "ATMUSDT": {
+   "status": "TRADING",
+   "rows": 2188,
+   "first": "2020-12-30",
+   "last": "2026-12-26"
+  },
+  "ASRUSDT": {
+   "status": "TRADING",
+   "rows": 2188,
+   "first": "2020-12-30",
+   "last": "2026-12-26"
+  },
+  "CELOUSDT": {
+   "status": "TRADING",
+   "rows": 2182,
+   "first": "2021-01-05",
+   "last": "2026-12-26"
+  },
+  "RIFUSDT": {
+   "status": "TRADING",
+   "rows": 2180,
+   "first": "2021-01-07",
+   "last": "2026-12-26"
+  },
+  "BTCSTUSDT": {
+   "status": "BREAK",
+   "rows": 682,
+   "first": "2021-01-13",
+   "last": "2022-11-28"
+  },
+  "TRUUSDT": {
+   "status": "BREAK",
+   "rows": 1926,
+   "first": "2021-01-19",
+   "last": "2026-04-28"
+  },
+  "CKBUSDT": {
+   "status": "TRADING",
+   "rows": 2161,
+   "first": "2021-01-26",
+   "last": "2026-12-26"
+  },
+  "TWTUSDT": {
+   "status": "TRADING",
+   "rows": 2160,
+   "first": "2021-01-27",
+   "last": "2026-12-26"
+  },
+  "FIROUSDT": {
+   "status": "BREAK",
+   "rows": 1539,
+   "first": "2021-01-29",
+   "last": "2025-04-16"
+  },
+  "LITUSDT": {
+   "status": "BREAK",
+   "rows": 1468,
+   "first": "2021-02-04",
+   "last": "2025-02-10"
+  },
+  "SFPUSDT": {
+   "status": "TRADING",
+   "rows": 2148,
+   "first": "2021-02-08",
+   "last": "2026-12-26"
+  },
+  "DODOUSDT": {
+   "status": "TRADING",
+   "rows": 2137,
+   "first": "2021-02-19",
+   "last": "2026-12-26"
+  },
+  "CAKEUSDT": {
+   "status": "TRADING",
+   "rows": 2137,
+   "first": "2021-02-19",
+   "last": "2026-12-26"
+  },
+  "ACMUSDT": {
+   "status": "TRADING",
+   "rows": 2132,
+   "first": "2021-02-24",
+   "last": "2026-12-26"
+  },
+  "BADGERUSDT": {
+   "status": "BREAK",
+   "rows": 1507,
+   "first": "2021-03-02",
+   "last": "2025-04-16"
+  },
+  "FISUSDT": {
+   "status": "BREAK",
+   "rows": 1751,
+   "first": "2021-03-03",
+   "last": "2025-12-17"
+  },
+  "OMUSDT": {
+   "status": "BREAK",
+   "rows": 1821,
+   "first": "2021-03-08",
+   "last": "2026-03-02"
+  },
+  "PONDUSDT": {
+   "status": "BREAK",
+   "rows": 1950,
+   "first": "2021-03-09",
+   "last": "2026-07-10"
+  },
+  "DEGOUSDT": {
+   "status": "BREAK",
+   "rows": 1876,
+   "first": "2021-03-10",
+   "last": "2026-04-28"
+  },
+  "ALICEUSDT": {
+   "status": "TRADING",
+   "rows": 2113,
+   "first": "2021-03-15",
+   "last": "2026-12-26"
+  },
+  "LINAUSDT": {
+   "status": "BREAK",
+   "rows": 1472,
+   "first": "2021-03-18",
+   "last": "2025-03-28"
+  },
+  "PERPUSDT": {
+   "status": "BREAK",
+   "rows": 1700,
+   "first": "2021-03-19",
+   "last": "2025-11-12"
+  },
+  "RAMPUSDT": {
+   "status": "BREAK",
+   "rows": 470,
+   "first": "2021-03-22",
+   "last": "2022-07-04"
+  },
+  "SUPERUSDT": {
+   "status": "TRADING",
+   "rows": 2103,
+   "first": "2021-03-25",
+   "last": "2026-12-26"
+  },
+  "CFXUSDT": {
+   "status": "TRADING",
+   "rows": 2099,
+   "first": "2021-03-29",
+   "last": "2026-12-26"
+  },
+  "EPSUSDT": {
+   "status": "BREAK",
+   "rows": 403,
+   "first": "2021-04-02",
+   "last": "2022-05-09"
+  },
+  "AUTOUSDT": {
+   "status": "BREAK",
+   "rows": 747,
+   "first": "2021-04-02",
+   "last": "2023-04-18"
+  },
+  "TKOUSDT": {
+   "status": "TRADING",
+   "rows": 2090,
+   "first": "2021-04-07",
+   "last": "2026-12-26"
+  },
+  "PUNDIXUSDT": {
+   "status": "TRADING",
+   "rows": 2088,
+   "first": "2021-04-09",
+   "last": "2026-12-26"
+  },
+  "TLMUSDT": {
+   "status": "TRADING",
+   "rows": 2084,
+   "first": "2021-04-13",
+   "last": "2026-12-26"
+  },
+  "BTGUSDT": {
+   "status": "BREAK",
+   "rows": 557,
+   "first": "2021-04-16",
+   "last": "2022-10-24"
+  },
+  "MIRUSDT": {
+   "status": "BREAK",
+   "rows": 618,
+   "first": "2021-04-19",
+   "last": "2022-12-27"
+  },
+  "BARUSDT": {
+   "status": "TRADING",
+   "rows": 2076,
+   "first": "2021-04-21",
+   "last": "2026-12-26"
+  },
+  "FORTHUSDT": {
+   "status": "BREAK",
+   "rows": 1805,
+   "first": "2021-04-23",
+   "last": "2026-04-01"
+  },
+  "BAKEUSDT": {
+   "status": "BREAK",
+   "rows": 1602,
+   "first": "2021-04-30",
+   "last": "2025-09-17"
+  },
+  "BURGERUSDT": {
+   "status": "BREAK",
+   "rows": 1429,
+   "first": "2021-04-30",
+   "last": "2025-03-28"
+  },
+  "SLPUSDT": {
+   "status": "TRADING",
+   "rows": 2067,
+   "first": "2021-04-30",
+   "last": "2026-12-26"
+  },
+  "SHIBUSDT": {
+   "status": "TRADING",
+   "rows": 2057,
+   "first": "2021-05-10",
+   "last": "2026-12-26"
+  },
+  "ICPUSDT": {
+   "status": "TRADING",
+   "rows": 2056,
+   "first": "2021-05-11",
+   "last": "2026-12-26"
+  },
+  "ARUSDT": {
+   "status": "TRADING",
+   "rows": 2053,
+   "first": "2021-05-14",
+   "last": "2026-12-26"
+  },
+  "POLSUSDT": {
+   "status": "BREAK",
+   "rows": 1161,
+   "first": "2021-05-19",
+   "last": "2024-07-22"
+  },
+  "MDXUSDT": {
+   "status": "BREAK",
+   "rows": 1156,
+   "first": "2021-05-24",
+   "last": "2024-07-22"
+  },
+  "MASKUSDT": {
+   "status": "TRADING",
+   "rows": 2042,
+   "first": "2021-05-25",
+   "last": "2026-12-26"
+  },
+  "LPTUSDT": {
+   "status": "TRADING",
+   "rows": 2039,
+   "first": "2021-05-28",
+   "last": "2026-12-26"
+  },
+  "NUUSDT": {
+   "status": "BREAK",
+   "rows": 258,
+   "first": "2021-06-04",
+   "last": "2022-02-16"
+  },
+  "XVGUSDT": {
+   "status": "TRADING",
+   "rows": 2030,
+   "first": "2021-06-06",
+   "last": "2026-12-26"
+  },
+  "ATAUSDT": {
+   "status": "BREAK",
+   "rows": 1816,
+   "first": "2021-06-07",
+   "last": "2026-05-27"
+  },
+  "GTCUSDT": {
+   "status": "TRADING",
+   "rows": 2026,
+   "first": "2021-06-10",
+   "last": "2026-12-26"
+  },
+  "TORNUSDT": {
+   "status": "BREAK",
+   "rows": 565,
+   "first": "2021-06-11",
+   "last": "2022-12-27"
+  },
+  "KEEPUSDT": {
+   "status": "BREAK",
+   "rows": 245,
+   "first": "2021-06-17",
+   "last": "2022-02-16"
+  },
+  "ERNUSDT": {
+   "status": "BREAK",
+   "rows": 1358,
+   "first": "2021-06-22",
+   "last": "2025-03-10"
+  },
+  "KLAYUSDT": {
+   "status": "BREAK",
+   "rows": 1225,
+   "first": "2021-06-24",
+   "last": "2024-10-30"
+  },
+  "PHAUSDT": {
+   "status": "TRADING",
+   "rows": 2011,
+   "first": "2021-06-25",
+   "last": "2026-12-26"
+  },
+  "BONDUSDT": {
+   "status": "BREAK",
+   "rows": 1114,
+   "first": "2021-07-05",
+   "last": "2024-07-22"
+  },
+  "MLNUSDT": {
+   "status": "BREAK",
+   "rows": 1788,
+   "first": "2021-07-05",
+   "last": "2026-05-27"
+  },
+  "DEXEUSDT": {
+   "status": "TRADING",
+   "rows": 1983,
+   "first": "2021-07-23",
+   "last": "2026-12-26"
+  },
+  "C98USDT": {
+   "status": "TRADING",
+   "rows": 1983,
+   "first": "2021-07-23",
+   "last": "2026-12-26"
+  },
+  "CLVUSDT": {
+   "status": "BREAK",
+   "rows": 1307,
+   "first": "2021-07-29",
+   "last": "2025-02-24"
+  },
+  "QNTUSDT": {
+   "status": "TRADING",
+   "rows": 1977,
+   "first": "2021-07-29",
+   "last": "2026-12-26"
+  },
+  "FLOWUSDT": {
+   "status": "TRADING",
+   "rows": 1976,
+   "first": "2021-07-30",
+   "last": "2026-12-26"
+  },
+  "TVKUSDT": {
+   "status": "BREAK",
+   "rows": 844,
+   "first": "2021-08-06",
+   "last": "2023-11-27"
+  },
+  "MINAUSDT": {
+   "status": "TRADING",
+   "rows": 1965,
+   "first": "2021-08-10",
+   "last": "2026-12-26"
+  },
+  "RAYUSDT": {
+   "status": "TRADING",
+   "rows": 1965,
+   "first": "2021-08-10",
+   "last": "2026-12-26"
+  },
+  "FARMUSDT": {
+   "status": "BREAK",
+   "rows": 1751,
+   "first": "2021-08-11",
+   "last": "2026-05-27"
+  },
+  "ALPACAUSDT": {
+   "status": "BREAK",
+   "rows": 1361,
+   "first": "2021-08-11",
+   "last": "2025-05-02"
+  },
+  "QUICKUSDT": {
+   "status": "BREAK",
+   "rows": 1900,
+   "first": "2021-08-13",
+   "last": "2026-10-28"
+  },
+  "MBOXUSDT": {
+   "status": "BREAK",
+   "rows": 1766,
+   "first": "2021-08-19",
+   "last": "2026-06-19"
+  },
+  "FORUSDT": {
+   "status": "BREAK",
+   "rows": 1103,
+   "first": "2021-08-20",
+   "last": "2024-08-26"
+  },
+  "REQUSDT": {
+   "status": "TRADING",
+   "rows": 1955,
+   "first": "2021-08-20",
+   "last": "2026-12-26"
+  },
+  "GHSTUSDT": {
+   "status": "BREAK",
+   "rows": 1639,
+   "first": "2021-08-20",
+   "last": "2026-02-13"
+  },
+  "WAXPUSDT": {
+   "status": "TRADING",
+   "rows": 1952,
+   "first": "2021-08-23",
+   "last": "2026-12-26"
+  },
+  "TRIBEUSDT": {
+   "status": "BREAK",
+   "rows": 462,
+   "first": "2021-08-24",
+   "last": "2022-11-28"
+  },
+  "GNOUSDT": {
+   "status": "TRADING",
+   "rows": 1945,
+   "first": "2021-08-30",
+   "last": "2026-12-26"
+  },
+  "XECUSDT": {
+   "status": "TRADING",
+   "rows": 1941,
+   "first": "2021-09-03",
+   "last": "2026-12-26"
+  },
+  "ELFUSDT": {
+   "status": "BREAK",
+   "rows": 1317,
+   "first": "2021-09-08",
+   "last": "2025-04-16"
+  },
+  "DYDXUSDT": {
+   "status": "TRADING",
+   "rows": 1935,
+   "first": "2021-09-09",
+   "last": "2026-12-26"
+  },
+  "POLYUSDT": {
+   "status": "BREAK",
+   "rows": 397,
+   "first": "2021-09-09",
+   "last": "2022-10-10"
+  },
+  "IDEXUSDT": {
+   "status": "BREAK",
+   "rows": 1666,
+   "first": "2021-09-09",
+   "last": "2026-04-01"
+  },
+  "VIDTUSDT": {
+   "status": "BREAK",
+   "rows": 1308,
+   "first": "2021-09-09",
+   "last": "2025-04-16"
+  },
+  "GALAUSDT": {
+   "status": "TRADING",
+   "rows": 1931,
+   "first": "2021-09-13",
+   "last": "2026-12-26"
+  },
+  "ILVUSDT": {
+   "status": "TRADING",
+   "rows": 1922,
+   "first": "2021-09-22",
+   "last": "2026-12-26"
+  },
+  "YGGUSDT": {
+   "status": "TRADING",
+   "rows": 1920,
+   "first": "2021-09-24",
+   "last": "2026-12-26"
+  },
+  "SYSUSDT": {
+   "status": "BREAK",
+   "rows": 1707,
+   "first": "2021-09-24",
+   "last": "2026-05-27"
+  },
+  "DFUSDT": {
+   "status": "BREAK",
+   "rows": 1604,
+   "first": "2021-09-24",
+   "last": "2026-02-13"
+  },
+  "FIDAUSDT": {
+   "status": "TRADING",
+   "rows": 1914,
+   "first": "2021-09-30",
+   "last": "2026-12-26"
+  },
+  "FRONTUSDT": {
+   "status": "BREAK",
+   "rows": 1059,
+   "first": "2021-10-04",
+   "last": "2024-08-27"
+  },
+  "CVPUSDT": {
+   "status": "BREAK",
+   "rows": 1058,
+   "first": "2021-10-04",
+   "last": "2024-08-26"
+  },
+  "AGLDUSDT": {
+   "status": "TRADING",
+   "rows": 1909,
+   "first": "2021-10-05",
+   "last": "2026-12-26"
+  },
+  "RADUSDT": {
+   "status": "TRADING",
+   "rows": 1907,
+   "first": "2021-10-07",
+   "last": "2026-12-26"
+  },
+  "BETAUSDT": {
+   "status": "BREAK",
+   "rows": 1287,
+   "first": "2021-10-08",
+   "last": "2025-04-16"
+  },
+  "RAREUSDT": {
+   "status": "TRADING",
+   "rows": 1903,
+   "first": "2021-10-11",
+   "last": "2026-12-26"
+  },
+  "LAZIOUSDT": {
+   "status": "TRADING",
+   "rows": 1893,
+   "first": "2021-10-21",
+   "last": "2026-12-26"
+  },
+  "CHESSUSDT": {
+   "status": "BREAK",
+   "rows": 1576,
+   "first": "2021-10-22",
+   "last": "2026-02-13"
+  },
+  "ADXUSDT": {
+   "status": "TRADING",
+   "rows": 1885,
+   "first": "2021-10-29",
+   "last": "2026-12-26"
+  },
+  "AUCTIONUSDT": {
+   "status": "TRADING",
+   "rows": 1885,
+   "first": "2021-10-29",
+   "last": "2026-12-26"
+  },
+  "DARUSDT": {
+   "status": "BREAK",
+   "rows": 1160,
+   "first": "2021-11-04",
+   "last": "2025-01-06"
+  },
+  "BNXUSDT": {
+   "status": "BREAK",
+   "rows": 1226,
+   "first": "2021-11-04",
+   "last": "2025-03-18"
+  },
+  "RGTUSDT": {
+   "status": "BREAK",
+   "rows": 130,
+   "first": "2021-11-05",
+   "last": "2022-03-14"
+  },
+  "MOVRUSDT": {
+   "status": "BREAK",
+   "rows": 1871,
+   "first": "2021-11-08",
+   "last": "2026-12-22"
+  },
+  "CITYUSDT": {
+   "status": "TRADING",
+   "rows": 1873,
+   "first": "2021-11-10",
+   "last": "2026-12-26"
+  },
+  "ENSUSDT": {
+   "status": "TRADING",
+   "rows": 1873,
+   "first": "2021-11-10",
+   "last": "2026-12-26"
+  },
+  "KP3RUSDT": {
+   "status": "BREAK",
+   "rows": 1091,
+   "first": "2021-11-12",
+   "last": "2024-11-06"
+  },
+  "QIUSDT": {
+   "status": "TRADING",
+   "rows": 1868,
+   "first": "2021-11-15",
+   "last": "2026-12-26"
+  },
+  "PORTOUSDT": {
+   "status": "TRADING",
+   "rows": 1867,
+   "first": "2021-11-16",
+   "last": "2026-12-26"
+  },
+  "POWRUSDT": {
+   "status": "TRADING",
+   "rows": 1866,
+   "first": "2021-11-17",
+   "last": "2026-12-26"
+  },
+  "VGXUSDT": {
+   "status": "BREAK",
+   "rows": 1009,
+   "first": "2021-11-22",
+   "last": "2024-08-26"
+  },
+  "JASMYUSDT": {
+   "status": "TRADING",
+   "rows": 1861,
+   "first": "2021-11-22",
+   "last": "2026-12-26"
+  },
+  "AMPUSDT": {
+   "status": "TRADING",
+   "rows": 1860,
+   "first": "2021-11-23",
+   "last": "2026-12-26"
+  },
+  "PLAUSDT": {
+   "status": "BREAK",
+   "rows": 826,
+   "first": "2021-11-23",
+   "last": "2024-02-26"
+  },
+  "PYRUSDT": {
+   "status": "BREAK",
+   "rows": 1726,
+   "first": "2021-11-26",
+   "last": "2026-08-17"
+  },
+  "RNDRUSDT": {
+   "status": "BREAK",
+   "rows": 969,
+   "first": "2021-11-27",
+   "last": "2024-07-22"
+  },
+  "ALCXUSDT": {
+   "status": "BREAK",
+   "rows": 1684,
+   "first": "2021-11-30",
+   "last": "2026-07-10"
+  },
+  "SANTOSUSDT": {
+   "status": "TRADING",
+   "rows": 1852,
+   "first": "2021-12-01",
+   "last": "2026-12-26"
+  },
+  "MCUSDT": {
+   "status": "BREAK",
+   "rows": 706,
+   "first": "2021-12-02",
+   "last": "2023-11-07"
+  },
+  "ANYUSDT": {
+   "status": "BREAK",
+   "rows": 117,
+   "first": "2021-12-04",
+   "last": "2022-03-30"
+  },
+  "BICOUSDT": {
+   "status": "TRADING",
+   "rows": 1844,
+   "first": "2021-12-09",
+   "last": "2026-12-26"
+  },
+  "FLUXUSDT": {
+   "status": "TRADING",
+   "rows": 1843,
+   "first": "2021-12-10",
+   "last": "2026-12-26"
+  },
+  "FXSUSDT": {
+   "status": "BREAK",
+   "rows": 1496,
+   "first": "2021-12-10",
+   "last": "2026-01-13"
+  },
+  "VOXELUSDT": {
+   "status": "BREAK",
+   "rows": 1465,
+   "first": "2021-12-14",
+   "last": "2025-12-17"
+  },
+  "HIGHUSDT": {
+   "status": "BREAK",
+   "rows": 1646,
+   "first": "2021-12-17",
+   "last": "2026-06-19"
+  },
+  "CVXUSDT": {
+   "status": "TRADING",
+   "rows": 1830,
+   "first": "2021-12-23",
+   "last": "2026-12-26"
+  },
+  "PEOPLEUSDT": {
+   "status": "TRADING",
+   "rows": 1830,
+   "first": "2021-12-23",
+   "last": "2026-12-26"
+  },
+  "OOKIUSDT": {
+   "status": "BREAK",
+   "rows": 1049,
+   "first": "2021-12-24",
+   "last": "2024-11-06"
+  },
+  "SPELLUSDT": {
+   "status": "TRADING",
+   "rows": 1829,
+   "first": "2021-12-24",
+   "last": "2026-12-26"
+  },
+  "JOEUSDT": {
+   "status": "TRADING",
+   "rows": 1825,
+   "first": "2021-12-28",
+   "last": "2026-12-26"
+  },
+  "ACHUSDT": {
+   "status": "TRADING",
+   "rows": 1812,
+   "first": "2022-01-10",
+   "last": "2026-12-26"
+  },
+  "IMXUSDT": {
+   "status": "TRADING",
+   "rows": 1812,
+   "first": "2022-01-10",
+   "last": "2026-12-26"
+  },
+  "GLMRUSDT": {
+   "status": "BREAK",
+   "rows": 1807,
+   "first": "2022-01-11",
+   "last": "2026-12-22"
+  },
+  "LOKAUSDT": {
+   "status": "BREAK",
+   "rows": 1286,
+   "first": "2022-01-20",
+   "last": "2025-07-28"
+  },
+  "SCRTUSDT": {
+   "status": "BREAK",
+   "rows": 1687,
+   "first": "2022-01-21",
+   "last": "2026-09-03"
+  },
+  "API3USDT": {
+   "status": "TRADING",
+   "rows": 1801,
+   "first": "2022-01-21",
+   "last": "2026-12-26"
+  },
+  "BTTCUSDT": {
+   "status": "TRADING",
+   "rows": 1797,
+   "first": "2022-01-25",
+   "last": "2026-12-26"
+  },
+  "ACAUSDT": {
+   "status": "BREAK",
+   "rows": 1481,
+   "first": "2022-01-25",
+   "last": "2026-02-13"
+  },
+  "ANCUSDT": {
+   "status": "BREAK",
+   "rows": 337,
+   "first": "2022-01-25",
+   "last": "2022-12-27"
+  },
+  "XNOUSDT": {
+   "status": "TRADING",
+   "rows": 1794,
+   "first": "2022-01-28",
+   "last": "2026-12-26"
+  },
+  "WOOUSDT": {
+   "status": "TRADING",
+   "rows": 1783,
+   "first": "2022-02-08",
+   "last": "2026-12-26"
+  },
+  "ALPINEUSDT": {
+   "status": "TRADING",
+   "rows": 1770,
+   "first": "2022-02-21",
+   "last": "2026-12-26"
+  },
+  "TUSDT": {
+   "status": "TRADING",
+   "rows": 1766,
+   "first": "2022-02-25",
+   "last": "2026-12-26"
+  },
+  "ASTRUSDT": {
+   "status": "TRADING",
+   "rows": 1763,
+   "first": "2022-02-28",
+   "last": "2026-12-26"
+  },
+  "GMTUSDT": {
+   "status": "TRADING",
+   "rows": 1754,
+   "first": "2022-03-09",
+   "last": "2026-12-26"
+  },
+  "KDAUSDT": {
+   "status": "BREAK",
+   "rows": 1343,
+   "first": "2022-03-11",
+   "last": "2025-11-12"
+  },
+  "APEUSDT": {
+   "status": "TRADING",
+   "rows": 1746,
+   "first": "2022-03-17",
+   "last": "2026-12-26"
+  },
+  "BSWUSDT": {
+   "status": "BREAK",
+   "rows": 1202,
+   "first": "2022-03-21",
+   "last": "2025-07-04"
+  },
+  "BIFIUSDT": {
+   "status": "BREAK",
+   "rows": 1484,
+   "first": "2022-04-01",
+   "last": "2026-04-23"
+  },
+  "MULTIUSDT": {
+   "status": "BREAK",
+   "rows": 686,
+   "first": "2022-04-06",
+   "last": "2024-02-20"
+  },
+  "STEEMUSDT": {
+   "status": "TRADING",
+   "rows": 1710,
+   "first": "2022-04-22",
+   "last": "2026-12-26"
+  },
+  "MOBUSDT": {
+   "status": "BREAK",
+   "rows": 706,
+   "first": "2022-04-29",
+   "last": "2024-04-03"
+  },
+  "NEXOUSDT": {
+   "status": "TRADING",
+   "rows": 1703,
+   "first": "2022-04-29",
+   "last": "2026-12-26"
+  },
+  "REIUSDT": {
+   "status": "BREAK",
+   "rows": 1324,
+   "first": "2022-05-04",
+   "last": "2025-12-17"
+  },
+  "GALUSDT": {
+   "status": "BREAK",
+   "rows": 803,
+   "first": "2022-05-05",
+   "last": "2024-07-15"
+  },
+  "LDOUSDT": {
+   "status": "TRADING",
+   "rows": 1693,
+   "first": "2022-05-09",
+   "last": "2026-12-26"
+  },
+  "EPXUSDT": {
+   "status": "BREAK",
+   "rows": 827,
+   "first": "2022-05-23",
+   "last": "2024-08-26"
+  },
+  "OPUSDT": {
+   "status": "TRADING",
+   "rows": 1670,
+   "first": "2022-06-01",
+   "last": "2026-12-26"
+  },
+  "LEVERUSDT": {
+   "status": "BREAK",
+   "rows": 1088,
+   "first": "2022-07-13",
+   "last": "2025-07-04"
+  },
+  "STGUSDT": {
+   "status": "BREAK",
+   "rows": 1510,
+   "first": "2022-08-19",
+   "last": "2026-10-06"
+  },
+  "LUNCUSDT": {
+   "status": "TRADING",
+   "rows": 1570,
+   "first": "2022-09-09",
+   "last": "2026-12-26"
+  },
+  "GMXUSDT": {
+   "status": "TRADING",
+   "rows": 1544,
+   "first": "2022-10-05",
+   "last": "2026-12-26"
+  },
+  "NEBLUSDT": {
+   "status": "BREAK",
+   "rows": 187,
+   "first": "2022-10-14",
+   "last": "2023-04-18"
+  },
+  "POLYXUSDT": {
+   "status": "TRADING",
+   "rows": 1532,
+   "first": "2022-10-17",
+   "last": "2026-12-26"
+  },
+  "APTUSDT": {
+   "status": "TRADING",
+   "rows": 1530,
+   "first": "2022-10-19",
+   "last": "2026-12-26"
+  },
+  "OSMOUSDT": {
+   "status": "TRADING",
+   "rows": 1521,
+   "first": "2022-10-28",
+   "last": "2026-12-26"
+  },
+  "HFTUSDT": {
+   "status": "BREAK",
+   "rows": 1380,
+   "first": "2022-11-07",
+   "last": "2026-08-17"
+  },
+  "PHBUSDT": {
+   "status": "BREAK",
+   "rows": 1287,
+   "first": "2022-11-18",
+   "last": "2026-05-27"
+  },
+  "HOOKUSDT": {
+   "status": "BREAK",
+   "rows": 1218,
+   "first": "2022-12-01",
+   "last": "2026-04-01"
+  },
+  "MAGICUSDT": {
+   "status": "TRADING",
+   "rows": 1476,
+   "first": "2022-12-12",
+   "last": "2026-12-26"
+  },
+  "HIFIUSDT": {
+   "status": "BREAK",
+   "rows": 980,
+   "first": "2023-01-12",
+   "last": "2025-09-17"
+  },
+  "RPLUSDT": {
+   "status": "TRADING",
+   "rows": 1439,
+   "first": "2023-01-18",
+   "last": "2026-12-26"
+  },
+  "PROSUSDT": {
+   "status": "BREAK",
+   "rows": 811,
+   "first": "2023-01-27",
+   "last": "2025-04-16"
+  },
+  "AGIXUSDT": {
+   "status": "BREAK",
+   "rows": 501,
+   "first": "2023-02-17",
+   "last": "2024-07-01"
+  },
+  "GNSUSDT": {
+   "status": "BREAK",
+   "rows": 1405,
+   "first": "2023-02-17",
+   "last": "2026-12-22"
+  },
+  "SYNUSDT": {
+   "status": "TRADING",
+   "rows": 1404,
+   "first": "2023-02-22",
+   "last": "2026-12-26"
+  },
+  "VIBUSDT": {
+   "status": "BREAK",
+   "rows": 799,
+   "first": "2023-02-24",
+   "last": "2025-05-02"
+  },
+  "SSVUSDT": {
+   "status": "TRADING",
+   "rows": 1402,
+   "first": "2023-02-24",
+   "last": "2026-12-26"
+  },
+  "LQTYUSDT": {
+   "status": "TRADING",
+   "rows": 1398,
+   "first": "2023-02-28",
+   "last": "2026-12-26"
+  },
+  "AMBUSDT": {
+   "status": "BREAK",
+   "rows": 725,
+   "first": "2023-03-03",
+   "last": "2025-02-24"
+  },
+  "BETHUSDT": {
+   "status": "BREAK",
+   "rows": 223,
+   "first": "2023-03-03",
+   "last": "2023-10-11"
+  },
+  "GASUSDT": {
+   "status": "TRADING",
+   "rows": 1381,
+   "first": "2023-03-17",
+   "last": "2026-12-26"
+  },
+  "GLMUSDT": {
+   "status": "TRADING",
+   "rows": 1381,
+   "first": "2023-03-17",
+   "last": "2026-12-26"
+  },
+  "PROMUSDT": {
+   "status": "TRADING",
+   "rows": 1381,
+   "first": "2023-03-17",
+   "last": "2026-12-26"
+  },
+  "QKCUSDT": {
+   "status": "TRADING",
+   "rows": 1381,
+   "first": "2023-03-17",
+   "last": "2026-12-26"
+  },
+  "UFTUSDT": {
+   "status": "BREAK",
+   "rows": 762,
+   "first": "2023-03-17",
+   "last": "2025-04-16"
+  },
+  "IDUSDT": {
+   "status": "TRADING",
+   "rows": 1376,
+   "first": "2023-03-22",
+   "last": "2026-12-26"
+  },
+  "ARBUSDT": {
+   "status": "TRADING",
+   "rows": 1375,
+   "first": "2023-03-23",
+   "last": "2026-12-26"
+  },
+  "LOOMUSDT": {
+   "status": "BREAK",
+   "rows": 522,
+   "first": "2023-03-24",
+   "last": "2024-08-26"
+  },
+  "OAXUSDT": {
+   "status": "BREAK",
+   "rows": 628,
+   "first": "2023-03-24",
+   "last": "2024-12-10"
+  },
+  "RDNTUSDT": {
+   "status": "BREAK",
+   "rows": 1099,
+   "first": "2023-03-30",
+   "last": "2026-04-01"
+  },
+  "WBTCUSDT": {
+   "status": "TRADING",
+   "rows": 1339,
+   "first": "2023-04-28",
+   "last": "2026-12-26"
+  },
+  "EDUUSDT": {
+   "status": "TRADING",
+   "rows": 1339,
+   "first": "2023-04-28",
+   "last": "2026-12-26"
+  },
+  "SUIUSDT": {
+   "status": "TRADING",
+   "rows": 1334,
+   "first": "2023-05-03",
+   "last": "2026-12-26"
+  },
+  "AERGOUSDT": {
+   "status": "BREAK",
+   "rows": 694,
+   "first": "2023-05-05",
+   "last": "2025-03-28"
+  },
+  "PEPEUSDT": {
+   "status": "TRADING",
+   "rows": 1332,
+   "first": "2023-05-05",
+   "last": "2026-12-26"
+  },
+  "FLOKIUSDT": {
+   "status": "TRADING",
+   "rows": 1332,
+   "first": "2023-05-05",
+   "last": "2026-12-26"
+  },
+  "ASTUSDT": {
+   "status": "BREAK",
+   "rows": 680,
+   "first": "2023-05-19",
+   "last": "2025-03-28"
+  },
+  "SNTUSDT": {
+   "status": "BREAK",
+   "rows": 699,
+   "first": "2023-05-19",
+   "last": "2025-04-16"
+  },
+  "COMBOUSDT": {
+   "status": "BREAK",
+   "rows": 666,
+   "first": "2023-06-02",
+   "last": "2025-03-28"
+  },
+  "MAVUSDT": {
+   "status": "TRADING",
+   "rows": 1278,
+   "first": "2023-06-28",
+   "last": "2026-12-26"
+  },
+  "PENDLEUSDT": {
+   "status": "TRADING",
+   "rows": 1273,
+   "first": "2023-07-03",
+   "last": "2026-12-26"
+  },
+  "ARKMUSDT": {
+   "status": "TRADING",
+   "rows": 1258,
+   "first": "2023-07-18",
+   "last": "2026-12-26"
+  },
+  "WBETHUSDT": {
+   "status": "TRADING",
+   "rows": 1257,
+   "first": "2023-07-19",
+   "last": "2026-12-26"
+  },
+  "WLDUSDT": {
+   "status": "TRADING",
+   "rows": 1252,
+   "first": "2023-07-24",
+   "last": "2026-12-26"
+  },
+  "SEIUSDT": {
+   "status": "TRADING",
+   "rows": 1230,
+   "first": "2023-08-15",
+   "last": "2026-12-26"
+  },
+  "CYBERUSDT": {
+   "status": "TRADING",
+   "rows": 1230,
+   "first": "2023-08-15",
+   "last": "2026-12-26"
+  },
+  "ARKUSDT": {
+   "status": "TRADING",
+   "rows": 1192,
+   "first": "2023-09-22",
+   "last": "2026-12-26"
+  },
+  "CREAMUSDT": {
+   "status": "BREAK",
+   "rows": 573,
+   "first": "2023-09-22",
+   "last": "2025-04-16"
+  },
+  "GFTUSDT": {
+   "status": "BREAK",
+   "rows": 439,
+   "first": "2023-09-22",
+   "last": "2024-12-03"
+  },
+  "IQUSDT": {
+   "status": "TRADING",
+   "rows": 1192,
+   "first": "2023-09-22",
+   "last": "2026-12-26"
+  },
+  "NTRNUSDT": {
+   "status": "BREAK",
+   "rows": 905,
+   "first": "2023-10-10",
+   "last": "2026-04-01"
+  },
+  "TIAUSDT": {
+   "status": "TRADING",
+   "rows": 1153,
+   "first": "2023-10-31",
+   "last": "2026-12-26"
+  },
+  "MEMEUSDT": {
+   "status": "TRADING",
+   "rows": 1150,
+   "first": "2023-11-03",
+   "last": "2026-12-26"
+  },
+  "ORDIUSDT": {
+   "status": "TRADING",
+   "rows": 1146,
+   "first": "2023-11-07",
+   "last": "2026-12-26"
+  },
+  "BEAMXUSDT": {
+   "status": "TRADING",
+   "rows": 1139,
+   "first": "2023-11-14",
+   "last": "2026-12-26"
+  },
+  "PIVXUSDT": {
+   "status": "BREAK",
+   "rows": 1006,
+   "first": "2023-11-16",
+   "last": "2026-08-17"
+  },
+  "VICUSDT": {
+   "status": "BREAK",
+   "rows": 998,
+   "first": "2023-11-24",
+   "last": "2026-08-17"
+  },
+  "BLURUSDT": {
+   "status": "TRADING",
+   "rows": 1129,
+   "first": "2023-11-24",
+   "last": "2026-12-26"
+  },
+  "VANRYUSDT": {
+   "status": "BREAK",
+   "rows": 991,
+   "first": "2023-12-01",
+   "last": "2026-08-17"
+  },
+  "JTOUSDT": {
+   "status": "TRADING",
+   "rows": 1116,
+   "first": "2023-12-07",
+   "last": "2026-12-26"
+  },
+  "1000SATSUSDT": {
+   "status": "TRADING",
+   "rows": 1111,
+   "first": "2023-12-12",
+   "last": "2026-12-26"
+  },
+  "BONKUSDT": {
+   "status": "TRADING",
+   "rows": 1108,
+   "first": "2023-12-15",
+   "last": "2026-12-26"
+  },
+  "ACEUSDT": {
+   "status": "TRADING",
+   "rows": 1105,
+   "first": "2023-12-18",
+   "last": "2026-12-26"
+  },
+  "NFPUSDT": {
+   "status": "BREAK",
+   "rows": 927,
+   "first": "2023-12-27",
+   "last": "2026-07-10"
+  },
+  "AIUSDT": {
+   "status": "TRADING",
+   "rows": 1088,
+   "first": "2024-01-04",
+   "last": "2026-12-26"
+  },
+  "XAIUSDT": {
+   "status": "TRADING",
+   "rows": 1083,
+   "first": "2024-01-09",
+   "last": "2026-12-26"
+  },
+  "MANTAUSDT": {
+   "status": "TRADING",
+   "rows": 1074,
+   "first": "2024-01-18",
+   "last": "2026-12-26"
+  },
+  "ALTUSDT": {
+   "status": "TRADING",
+   "rows": 1067,
+   "first": "2024-01-25",
+   "last": "2026-12-26"
+  },
+  "PYTHUSDT": {
+   "status": "TRADING",
+   "rows": 1059,
+   "first": "2024-02-02",
+   "last": "2026-12-26"
+  },
+  "RONINUSDT": {
+   "status": "TRADING",
+   "rows": 1056,
+   "first": "2024-02-05",
+   "last": "2026-12-26"
+  },
+  "DYMUSDT": {
+   "status": "TRADING",
+   "rows": 1055,
+   "first": "2024-02-06",
+   "last": "2026-12-26"
+  },
+  "PIXELUSDT": {
+   "status": "TRADING",
+   "rows": 1042,
+   "first": "2024-02-19",
+   "last": "2026-12-26"
+  },
+  "STRKUSDT": {
+   "status": "TRADING",
+   "rows": 1041,
+   "first": "2024-02-20",
+   "last": "2026-12-26"
+  },
+  "PORTALUSDT": {
+   "status": "TRADING",
+   "rows": 1032,
+   "first": "2024-02-29",
+   "last": "2026-12-26"
+  },
+  "PDAUSDT": {
+   "status": "BREAK",
+   "rows": 428,
+   "first": "2024-03-01",
+   "last": "2025-05-02"
+  },
+  "AXLUSDT": {
+   "status": "TRADING",
+   "rows": 1031,
+   "first": "2024-03-01",
+   "last": "2026-12-26"
+  },
+  "WIFUSDT": {
+   "status": "TRADING",
+   "rows": 1027,
+   "first": "2024-03-05",
+   "last": "2026-12-26"
+  },
+  "METISUSDT": {
+   "status": "TRADING",
+   "rows": 1021,
+   "first": "2024-03-11",
+   "last": "2026-12-26"
+  },
+  "AEVOUSDT": {
+   "status": "TRADING",
+   "rows": 1019,
+   "first": "2024-03-13",
+   "last": "2026-12-26"
+  },
+  "BOMEUSDT": {
+   "status": "TRADING",
+   "rows": 1016,
+   "first": "2024-03-16",
+   "last": "2026-12-26"
+  },
+  "ETHFIUSDT": {
+   "status": "TRADING",
+   "rows": 1014,
+   "first": "2024-03-18",
+   "last": "2026-12-26"
+  },
+  "ENAUSDT": {
+   "status": "TRADING",
+   "rows": 999,
+   "first": "2024-04-02",
+   "last": "2026-12-26"
+  },
+  "WUSDT": {
+   "status": "TRADING",
+   "rows": 998,
+   "first": "2024-04-03",
+   "last": "2026-12-26"
+  },
+  "TNSRUSDT": {
+   "status": "TRADING",
+   "rows": 993,
+   "first": "2024-04-08",
+   "last": "2026-12-26"
+  },
+  "SAGAUSDT": {
+   "status": "TRADING",
+   "rows": 992,
+   "first": "2024-04-09",
+   "last": "2026-12-26"
+  },
+  "TAOUSDT": {
+   "status": "TRADING",
+   "rows": 990,
+   "first": "2024-04-11",
+   "last": "2026-12-26"
+  },
+  "OMNIUSDT": {
+   "status": "BREAK",
+   "rows": 531,
+   "first": "2024-04-17",
+   "last": "2025-09-29"
+  },
+  "REZUSDT": {
+   "status": "TRADING",
+   "rows": 971,
+   "first": "2024-04-30",
+   "last": "2026-12-26"
+  },
+  "BBUSDT": {
+   "status": "TRADING",
+   "rows": 958,
+   "first": "2024-05-13",
+   "last": "2026-12-26"
+  },
+  "NOTUSDT": {
+   "status": "TRADING",
+   "rows": 955,
+   "first": "2024-05-16",
+   "last": "2026-12-26"
+  },
+  "IOUSDT": {
+   "status": "TRADING",
+   "rows": 929,
+   "first": "2024-06-11",
+   "last": "2026-12-26"
+  },
+  "ZKUSDT": {
+   "status": "TRADING",
+   "rows": 923,
+   "first": "2024-06-17",
+   "last": "2026-12-26"
+  },
+  "LISTAUSDT": {
+   "status": "TRADING",
+   "rows": 920,
+   "first": "2024-06-20",
+   "last": "2026-12-26"
+  },
+  "ZROUSDT": {
+   "status": "TRADING",
+   "rows": 920,
+   "first": "2024-06-20",
+   "last": "2026-12-26"
+  },
+  "GUSDT": {
+   "status": "TRADING",
+   "rows": 891,
+   "first": "2024-07-19",
+   "last": "2026-12-26"
+  },
+  "BANANAUSDT": {
+   "status": "TRADING",
+   "rows": 890,
+   "first": "2024-07-20",
+   "last": "2026-12-26"
+  },
+  "RENDERUSDT": {
+   "status": "TRADING",
+   "rows": 884,
+   "first": "2024-07-26",
+   "last": "2026-12-26"
+  },
+  "TONUSDT": {
+   "status": "BREAK",
+   "rows": 692,
+   "first": "2024-08-08",
+   "last": "2026-06-30"
+  },
+  "DOGSUSDT": {
+   "status": "TRADING",
+   "rows": 853,
+   "first": "2024-08-26",
+   "last": "2026-12-26"
+  },
+  "SLFUSDT": {
+   "status": "BREAK",
+   "rows": 384,
+   "first": "2024-08-30",
+   "last": "2025-09-17"
+  },
+  "POLUSDT": {
+   "status": "TRADING",
+   "rows": 835,
+   "first": "2024-09-13",
+   "last": "2026-12-26"
+  },
+  "NEIROUSDT": {
+   "status": "TRADING",
+   "rows": 832,
+   "first": "2024-09-16",
+   "last": "2026-12-26"
+  },
+  "TURBOUSDT": {
+   "status": "TRADING",
+   "rows": 832,
+   "first": "2024-09-16",
+   "last": "2026-12-26"
+  },
+  "1MBABYDOGEUSDT": {
+   "status": "TRADING",
+   "rows": 832,
+   "first": "2024-09-16",
+   "last": "2026-12-26"
+  },
+  "CATIUSDT": {
+   "status": "TRADING",
+   "rows": 828,
+   "first": "2024-09-20",
+   "last": "2026-12-26"
+  },
+  "HMSTRUSDT": {
+   "status": "TRADING",
+   "rows": 822,
+   "first": "2024-09-26",
+   "last": "2026-12-26"
+  },
+  "EIGENUSDT": {
+   "status": "TRADING",
+   "rows": 817,
+   "first": "2024-10-01",
+   "last": "2026-12-26"
+  },
+  "SCRUSDT": {
+   "status": "TRADING",
+   "rows": 807,
+   "first": "2024-10-11",
+   "last": "2026-12-26"
+  },
+  "BNSOLUSDT": {
+   "status": "TRADING",
+   "rows": 801,
+   "first": "2024-10-17",
+   "last": "2026-12-26"
+  },
+  "LUMIAUSDT": {
+   "status": "TRADING",
+   "rows": 800,
+   "first": "2024-10-18",
+   "last": "2026-12-26"
+  },
+  "KAIAUSDT": {
+   "status": "TRADING",
+   "rows": 787,
+   "first": "2024-10-31",
+   "last": "2026-12-26"
+  },
+  "COWUSDT": {
+   "status": "TRADING",
+   "rows": 781,
+   "first": "2024-11-06",
+   "last": "2026-12-26"
+  },
+  "CETUSUSDT": {
+   "status": "TRADING",
+   "rows": 781,
+   "first": "2024-11-06",
+   "last": "2026-12-26"
+  },
+  "PNUTUSDT": {
+   "status": "BREAK",
+   "rows": 766,
+   "first": "2024-11-11",
+   "last": "2026-12-16"
+  },
+  "ACTUSDT": {
+   "status": "TRADING",
+   "rows": 776,
+   "first": "2024-11-11",
+   "last": "2026-12-26"
+  },
+  "USUALUSDT": {
+   "status": "TRADING",
+   "rows": 768,
+   "first": "2024-11-19",
+   "last": "2026-12-26"
+  },
+  "THEUSDT": {
+   "status": "TRADING",
+   "rows": 760,
+   "first": "2024-11-27",
+   "last": "2026-12-26"
+  },
+  "ACXUSDT": {
+   "status": "BREAK",
+   "rows": 620,
+   "first": "2024-12-06",
+   "last": "2026-08-17"
+  },
+  "ORCAUSDT": {
+   "status": "TRADING",
+   "rows": 751,
+   "first": "2024-12-06",
+   "last": "2026-12-26"
+  },
+  "MOVEUSDT": {
+   "status": "TRADING",
+   "rows": 748,
+   "first": "2024-12-09",
+   "last": "2026-12-26"
+  },
+  "MEUSDT": {
+   "status": "TRADING",
+   "rows": 747,
+   "first": "2024-12-10",
+   "last": "2026-12-26"
+  },
+  "VELODROMEUSDT": {
+   "status": "BREAK",
+   "rows": 691,
+   "first": "2024-12-13",
+   "last": "2026-11-03"
+  },
+  "VANAUSDT": {
+   "status": "TRADING",
+   "rows": 741,
+   "first": "2024-12-16",
+   "last": "2026-12-26"
+  },
+  "1000CATUSDT": {
+   "status": "TRADING",
+   "rows": 740,
+   "first": "2024-12-17",
+   "last": "2026-12-26"
+  },
+  "PENGUUSDT": {
+   "status": "TRADING",
+   "rows": 740,
+   "first": "2024-12-17",
+   "last": "2026-12-26"
+  },
+  "BIOUSDT": {
+   "status": "TRADING",
+   "rows": 723,
+   "first": "2025-01-03",
+   "last": "2026-12-26"
+  },
+  "DUSDT": {
+   "status": "BREAK",
+   "rows": 527,
+   "first": "2025-01-09",
+   "last": "2026-06-19"
+  },
+  "AIXBTUSDT": {
+   "status": "TRADING",
+   "rows": 716,
+   "first": "2025-01-10",
+   "last": "2026-12-26"
+  },
+  "CGPTUSDT": {
+   "status": "TRADING",
+   "rows": 716,
+   "first": "2025-01-10",
+   "last": "2026-12-26"
+  },
+  "COOKIEUSDT": {
+   "status": "TRADING",
+   "rows": 716,
+   "first": "2025-01-10",
+   "last": "2026-12-26"
+  },
+  "SUSDT": {
+   "status": "TRADING",
+   "rows": 710,
+   "first": "2025-01-16",
+   "last": "2026-12-26"
+  },
+  "SOLVUSDT": {
+   "status": "TRADING",
+   "rows": 709,
+   "first": "2025-01-17",
+   "last": "2026-12-26"
+  },
+  "TRUMPUSDT": {
+   "status": "TRADING",
+   "rows": 707,
+   "first": "2025-01-19",
+   "last": "2026-12-26"
+  },
+  "ANIMEUSDT": {
+   "status": "TRADING",
+   "rows": 703,
+   "first": "2025-01-23",
+   "last": "2026-12-26"
+  },
+  "BERAUSDT": {
+   "status": "TRADING",
+   "rows": 689,
+   "first": "2025-02-06",
+   "last": "2026-12-26"
+  },
+  "1000CHEEMSUSDT": {
+   "status": "TRADING",
+   "rows": 686,
+   "first": "2025-02-09",
+   "last": "2026-12-26"
+  },
+  "TSTUSDT": {
+   "status": "TRADING",
+   "rows": 686,
+   "first": "2025-02-09",
+   "last": "2026-12-26"
+  },
+  "LAYERUSDT": {
+   "status": "TRADING",
+   "rows": 684,
+   "first": "2025-02-11",
+   "last": "2026-12-26"
+  },
+  "HEIUSDT": {
+   "status": "BREAK",
+   "rows": 678,
+   "first": "2025-02-13",
+   "last": "2026-12-22"
+  },
+  "KAITOUSDT": {
+   "status": "TRADING",
+   "rows": 675,
+   "first": "2025-02-20",
+   "last": "2026-12-26"
+  },
+  "SHELLUSDT": {
+   "status": "TRADING",
+   "rows": 668,
+   "first": "2025-02-27",
+   "last": "2026-12-26"
+  },
+  "REDUSDT": {
+   "status": "TRADING",
+   "rows": 667,
+   "first": "2025-02-28",
+   "last": "2026-12-26"
+  },
+  "GPSUSDT": {
+   "status": "TRADING",
+   "rows": 663,
+   "first": "2025-03-04",
+   "last": "2026-12-26"
+  },
+  "EPICUSDT": {
+   "status": "BREAK",
+   "rows": 595,
+   "first": "2025-03-13",
+   "last": "2026-10-28"
+  },
+  "BMTUSDT": {
+   "status": "TRADING",
+   "rows": 649,
+   "first": "2025-03-18",
+   "last": "2026-12-26"
+  },
+  "FORMUSDT": {
+   "status": "TRADING",
+   "rows": 648,
+   "first": "2025-03-19",
+   "last": "2026-12-26"
+  },
+  "NILUSDT": {
+   "status": "TRADING",
+   "rows": 643,
+   "first": "2025-03-24",
+   "last": "2026-12-26"
+  },
+  "PARTIUSDT": {
+   "status": "TRADING",
+   "rows": 642,
+   "first": "2025-03-25",
+   "last": "2026-12-26"
+  },
+  "MUBARAKUSDT": {
+   "status": "TRADING",
+   "rows": 640,
+   "first": "2025-03-27",
+   "last": "2026-12-26"
+  },
+  "TUTUSDT": {
+   "status": "TRADING",
+   "rows": 640,
+   "first": "2025-03-27",
+   "last": "2026-12-26"
+  },
+  "BROCCOLI714USDT": {
+   "status": "TRADING",
+   "rows": 640,
+   "first": "2025-03-27",
+   "last": "2026-12-26"
+  },
+  "BANANAS31USDT": {
+   "status": "TRADING",
+   "rows": 640,
+   "first": "2025-03-27",
+   "last": "2026-12-26"
+  },
+  "GUNUSDT": {
+   "status": "TRADING",
+   "rows": 636,
+   "first": "2025-03-31",
+   "last": "2026-12-26"
+  },
+  "BABYUSDT": {
+   "status": "TRADING",
+   "rows": 626,
+   "first": "2025-04-10",
+   "last": "2026-12-26"
+  },
+  "ONDOUSDT": {
+   "status": "TRADING",
+   "rows": 625,
+   "first": "2025-04-11",
+   "last": "2026-12-26"
+  },
+  "BIGTIMEUSDT": {
+   "status": "TRADING",
+   "rows": 625,
+   "first": "2025-04-11",
+   "last": "2026-12-26"
+  },
+  "VIRTUALUSDT": {
+   "status": "TRADING",
+   "rows": 625,
+   "first": "2025-04-11",
+   "last": "2026-12-26"
+  },
+  "KERNELUSDT": {
+   "status": "TRADING",
+   "rows": 622,
+   "first": "2025-04-14",
+   "last": "2026-12-26"
+  },
+  "WCTUSDT": {
+   "status": "TRADING",
+   "rows": 621,
+   "first": "2025-04-15",
+   "last": "2026-12-26"
+  },
+  "HYPERUSDT": {
+   "status": "TRADING",
+   "rows": 614,
+   "first": "2025-04-22",
+   "last": "2026-12-26"
+  },
+  "INITUSDT": {
+   "status": "TRADING",
+   "rows": 612,
+   "first": "2025-04-24",
+   "last": "2026-12-26"
+  },
+  "SIGNUSDT": {
+   "status": "TRADING",
+   "rows": 608,
+   "first": "2025-04-28",
+   "last": "2026-12-26"
+  },
+  "STOUSDT": {
+   "status": "TRADING",
+   "rows": 604,
+   "first": "2025-05-02",
+   "last": "2026-12-26"
+  },
+  "KMNOUSDT": {
+   "status": "TRADING",
+   "rows": 600,
+   "first": "2025-05-06",
+   "last": "2026-12-26"
+  },
+  "SXTUSDT": {
+   "status": "TRADING",
+   "rows": 598,
+   "first": "2025-05-08",
+   "last": "2026-12-26"
+  },
+  "NXPCUSDT": {
+   "status": "TRADING",
+   "rows": 591,
+   "first": "2025-05-15",
+   "last": "2026-12-26"
+  },
+  "AWEUSDT": {
+   "status": "TRADING",
+   "rows": 585,
+   "first": "2025-05-21",
+   "last": "2026-12-26"
+  },
+  "HAEDALUSDT": {
+   "status": "TRADING",
+   "rows": 585,
+   "first": "2025-05-21",
+   "last": "2026-12-26"
+  },
+  "HUMAUSDT": {
+   "status": "TRADING",
+   "rows": 580,
+   "first": "2025-05-26",
+   "last": "2026-12-26"
+  },
+  "AUSDT": {
+   "status": "TRADING",
+   "rows": 578,
+   "first": "2025-05-28",
+   "last": "2026-12-26"
+  },
+  "SOPHUSDT": {
+   "status": "TRADING",
+   "rows": 578,
+   "first": "2025-05-28",
+   "last": "2026-12-26"
+  },
+  "RESOLVUSDT": {
+   "status": "TRADING",
+   "rows": 564,
+   "first": "2025-06-11",
+   "last": "2026-12-26"
+  },
+  "HOMEUSDT": {
+   "status": "TRADING",
+   "rows": 563,
+   "first": "2025-06-12",
+   "last": "2026-12-26"
+  },
+  "SPKUSDT": {
+   "status": "TRADING",
+   "rows": 558,
+   "first": "2025-06-17",
+   "last": "2026-12-26"
+  },
+  "NEWTUSDT": {
+   "status": "TRADING",
+   "rows": 551,
+   "first": "2025-06-24",
+   "last": "2026-12-26"
+  },
+  "SAHARAUSDT": {
+   "status": "TRADING",
+   "rows": 549,
+   "first": "2025-06-26",
+   "last": "2026-12-26"
+  },
+  "LAUSDT": {
+   "status": "TRADING",
+   "rows": 536,
+   "first": "2025-07-09",
+   "last": "2026-12-26"
+  },
+  "ERAUSDT": {
+   "status": "TRADING",
+   "rows": 528,
+   "first": "2025-07-17",
+   "last": "2026-12-26"
+  },
+  "CUSDT": {
+   "status": "TRADING",
+   "rows": 527,
+   "first": "2025-07-18",
+   "last": "2026-12-26"
+  },
+  "TREEUSDT": {
+   "status": "TRADING",
+   "rows": 516,
+   "first": "2025-07-29",
+   "last": "2026-12-26"
+  },
+  "A2ZUSDT": {
+   "status": "BREAK",
+   "rows": 246,
+   "first": "2025-07-30",
+   "last": "2026-04-01"
+  },
+  "TOWNSUSDT": {
+   "status": "TRADING",
+   "rows": 509,
+   "first": "2025-08-05",
+   "last": "2026-12-26"
+  },
+  "PROVEUSDT": {
+   "status": "TRADING",
+   "rows": 509,
+   "first": "2025-08-05",
+   "last": "2026-12-26"
+  },
+  "PLUMEUSDT": {
+   "status": "TRADING",
+   "rows": 496,
+   "first": "2025-08-18",
+   "last": "2026-12-26"
+  },
+  "DOLOUSDT": {
+   "status": "TRADING",
+   "rows": 487,
+   "first": "2025-08-27",
+   "last": "2026-12-26"
+  },
+  "MITOUSDT": {
+   "status": "TRADING",
+   "rows": 485,
+   "first": "2025-08-29",
+   "last": "2026-12-26"
+  },
+  "WLFIUSDT": {
+   "status": "TRADING",
+   "rows": 482,
+   "first": "2025-09-01",
+   "last": "2026-12-26"
+  },
+  "SOMIUSDT": {
+   "status": "TRADING",
+   "rows": 481,
+   "first": "2025-09-02",
+   "last": "2026-12-26"
+  },
+  "OPENUSDT": {
+   "status": "TRADING",
+   "rows": 475,
+   "first": "2025-09-08",
+   "last": "2026-12-26"
+  },
+  "LINEAUSDT": {
+   "status": "TRADING",
+   "rows": 473,
+   "first": "2025-09-10",
+   "last": "2026-12-26"
+  },
+  "HOLOUSDT": {
+   "status": "TRADING",
+   "rows": 472,
+   "first": "2025-09-11",
+   "last": "2026-12-26"
+  },
+  "PUMPUSDT": {
+   "status": "TRADING",
+   "rows": 472,
+   "first": "2025-09-11",
+   "last": "2026-12-26"
+  },
+  "AVNTUSDT": {
+   "status": "TRADING",
+   "rows": 468,
+   "first": "2025-09-15",
+   "last": "2026-12-26"
+  },
+  "ZKCUSDT": {
+   "status": "TRADING",
+   "rows": 468,
+   "first": "2025-09-15",
+   "last": "2026-12-26"
+  },
+  "SKYUSDT": {
+   "status": "TRADING",
+   "rows": 466,
+   "first": "2025-09-17",
+   "last": "2026-12-26"
+  },
+  "BARDUSDT": {
+   "status": "TRADING",
+   "rows": 465,
+   "first": "2025-09-18",
+   "last": "2026-12-26"
+  },
+  "0GUSDT": {
+   "status": "TRADING",
+   "rows": 461,
+   "first": "2025-09-22",
+   "last": "2026-12-26"
+  },
+  "HEMIUSDT": {
+   "status": "TRADING",
+   "rows": 460,
+   "first": "2025-09-23",
+   "last": "2026-12-26"
+  },
+  "XPLUSDT": {
+   "status": "TRADING",
+   "rows": 458,
+   "first": "2025-09-25",
+   "last": "2026-12-26"
+  },
+  "MIRAUSDT": {
+   "status": "TRADING",
+   "rows": 457,
+   "first": "2025-09-26",
+   "last": "2026-12-26"
+  },
+  "FFUSDT": {
+   "status": "TRADING",
+   "rows": 454,
+   "first": "2025-09-29",
+   "last": "2026-12-26"
+  },
+  "EDENUSDT": {
+   "status": "TRADING",
+   "rows": 453,
+   "first": "2025-09-30",
+   "last": "2026-12-26"
+  },
+  "NOMUSDT": {
+   "status": "TRADING",
+   "rows": 452,
+   "first": "2025-10-01",
+   "last": "2026-12-26"
+  },
+  "2ZUSDT": {
+   "status": "TRADING",
+   "rows": 451,
+   "first": "2025-10-02",
+   "last": "2026-12-26"
+  },
+  "MORPHOUSDT": {
+   "status": "TRADING",
+   "rows": 450,
+   "first": "2025-10-03",
+   "last": "2026-12-26"
+  },
+  "ASTERUSDT": {
+   "status": "TRADING",
+   "rows": 447,
+   "first": "2025-10-06",
+   "last": "2026-12-26"
+  },
+  "WALUSDT": {
+   "status": "TRADING",
+   "rows": 443,
+   "first": "2025-10-10",
+   "last": "2026-12-26"
+  },
+  "EULUSDT": {
+   "status": "TRADING",
+   "rows": 440,
+   "first": "2025-10-13",
+   "last": "2026-12-26"
+  },
+  "ENSOUSDT": {
+   "status": "TRADING",
+   "rows": 439,
+   "first": "2025-10-14",
+   "last": "2026-12-26"
+  },
+  "YBUSDT": {
+   "status": "TRADING",
+   "rows": 438,
+   "first": "2025-10-15",
+   "last": "2026-12-26"
+  },
+  "ZBTUSDT": {
+   "status": "TRADING",
+   "rows": 436,
+   "first": "2025-10-17",
+   "last": "2026-12-26"
+  },
+  "TURTLEUSDT": {
+   "status": "TRADING",
+   "rows": 431,
+   "first": "2025-10-22",
+   "last": "2026-12-26"
+  },
+  "GIGGLEUSDT": {
+   "status": "TRADING",
+   "rows": 428,
+   "first": "2025-10-25",
+   "last": "2026-12-26"
+  },
+  "FUSDT": {
+   "status": "TRADING",
+   "rows": 428,
+   "first": "2025-10-25",
+   "last": "2026-12-26"
+  },
+  "KITEUSDT": {
+   "status": "TRADING",
+   "rows": 419,
+   "first": "2025-11-03",
+   "last": "2026-12-26"
+  },
+  "MMTUSDT": {
+   "status": "TRADING",
+   "rows": 418,
+   "first": "2025-11-04",
+   "last": "2026-12-26"
+  },
+  "SAPIENUSDT": {
+   "status": "TRADING",
+   "rows": 416,
+   "first": "2025-11-06",
+   "last": "2026-12-26"
+  },
+  "ALLOUSDT": {
+   "status": "TRADING",
+   "rows": 411,
+   "first": "2025-11-11",
+   "last": "2026-12-26"
+  },
+  "BANKUSDT": {
+   "status": "TRADING",
+   "rows": 409,
+   "first": "2025-11-13",
+   "last": "2026-12-26"
+  },
+  "METUSDT": {
+   "status": "TRADING",
+   "rows": 409,
+   "first": "2025-11-13",
+   "last": "2026-12-26"
+  },
+  "ATUSDT": {
+   "status": "TRADING",
+   "rows": 395,
+   "first": "2025-11-27",
+   "last": "2026-12-26"
+  },
+  "KGSTUSDT": {
+   "status": "TRADING",
+   "rows": 368,
+   "first": "2025-12-24",
+   "last": "2026-12-26"
+  },
+  "BREVUSDT": {
+   "status": "TRADING",
+   "rows": 355,
+   "first": "2026-01-06",
+   "last": "2026-12-26"
+  },
+  "币安人生USDT": {
+   "status": "TRADING",
+   "rows": 354,
+   "first": "2026-01-07",
+   "last": "2026-12-26"
+  },
+  "ZKPUSDT": {
+   "status": "TRADING",
+   "rows": 354,
+   "first": "2026-01-07",
+   "last": "2026-12-26"
+  },
+  "UUSDT": {
+   "status": "TRADING",
+   "rows": 348,
+   "first": "2026-01-13",
+   "last": "2026-12-26"
+  },
+  "FRAXUSDT": {
+   "status": "TRADING",
+   "rows": 346,
+   "first": "2026-01-15",
+   "last": "2026-12-26"
+  },
+  "FOGOUSDT": {
+   "status": "TRADING",
+   "rows": 346,
+   "first": "2026-01-15",
+   "last": "2026-12-26"
+  },
+  "SENTUSDT": {
+   "status": "TRADING",
+   "rows": 339,
+   "first": "2026-01-22",
+   "last": "2026-12-26"
+  },
+  "ZAMAUSDT": {
+   "status": "TRADING",
+   "rows": 328,
+   "first": "2026-02-02",
+   "last": "2026-12-26"
+  },
+  "ESPUSDT": {
+   "status": "TRADING",
+   "rows": 318,
+   "first": "2026-02-12",
+   "last": "2026-12-26"
+  },
+  "MANTRAUSDT": {
+   "status": "TRADING",
+   "rows": 298,
+   "first": "2026-03-04",
+   "last": "2026-12-26"
+  },
+  "ROBOUSDT": {
+   "status": "TRADING",
+   "rows": 298,
+   "first": "2026-03-04",
+   "last": "2026-12-26"
+  },
+  "OPNUSDT": {
+   "status": "TRADING",
+   "rows": 297,
+   "first": "2026-03-05",
+   "last": "2026-12-26"
+  },
+  "NIGHTUSDT": {
+   "status": "TRADING",
+   "rows": 291,
+   "first": "2026-03-11",
+   "last": "2026-12-26"
+  },
+  "CFGUSDT": {
+   "status": "TRADING",
+   "rows": 286,
+   "first": "2026-03-16",
+   "last": "2026-12-26"
+  },
+  "KATUSDT": {
+   "status": "TRADING",
+   "rows": 284,
+   "first": "2026-03-18",
+   "last": "2026-12-26"
+  },
+  "XAUTUSDT": {
+   "status": "TRADING",
+   "rows": 276,
+   "first": "2026-03-26",
+   "last": "2026-12-26"
+  },
+  "CHIPUSDT": {
+   "status": "TRADING",
+   "rows": 250,
+   "first": "2026-04-21",
+   "last": "2026-12-26"
+  },
+  "MEGAUSDT": {
+   "status": "TRADING",
+   "rows": 241,
+   "first": "2026-04-30",
+   "last": "2026-12-26"
+  },
+  "AIGENSYNUSDT": {
+   "status": "TRADING",
+   "rows": 227,
+   "first": "2026-05-14",
+   "last": "2026-12-26"
+  },
+  "GENIUSUSDT": {
+   "status": "TRADING",
+   "rows": 219,
+   "first": "2026-05-22",
+   "last": "2026-12-26"
+  },
+  "OPGUSDT": {
+   "status": "TRADING",
+   "rows": 219,
+   "first": "2026-05-22",
+   "last": "2026-12-26"
+  },
+  "MUBUSDT": {
+   "status": "TRADING",
+   "rows": 199,
+   "first": "2026-06-11",
+   "last": "2026-12-26"
+  },
+  "CRCLBUSDT": {
+   "status": "TRADING",
+   "rows": 199,
+   "first": "2026-06-11",
+   "last": "2026-12-26"
+  },
+  "NVDABUSDT": {
+   "status": "TRADING",
+   "rows": 199,
+   "first": "2026-06-11",
+   "last": "2026-12-26"
+  },
+  "SNDKBUSDT": {
+   "status": "TRADING",
+   "rows": 199,
+   "first": "2026-06-11",
+   "last": "2026-12-26"
+  },
+  "TSLABUSDT": {
+   "status": "TRADING",
+   "rows": 199,
+   "first": "2026-06-11",
+   "last": "2026-12-26"
+  },
+  "SPCXBUSDT": {
+   "status": "TRADING",
+   "rows": 198,
+   "first": "2026-06-12",
+   "last": "2026-12-26"
+  },
+  "REUSDT": {
+   "status": "TRADING",
+   "rows": 192,
+   "first": "2026-06-18",
+   "last": "2026-12-26"
+  },
+  "AMDBUSDT": {
+   "status": "TRADING",
+   "rows": 187,
+   "first": "2026-06-23",
+   "last": "2026-12-26"
+  },
+  "EWYBUSDT": {
+   "status": "TRADING",
+   "rows": 187,
+   "first": "2026-06-23",
+   "last": "2026-12-26"
+  },
+  "INTCBUSDT": {
+   "status": "TRADING",
+   "rows": 187,
+   "first": "2026-06-23",
+   "last": "2026-12-26"
+  },
+  "MSTRBUSDT": {
+   "status": "TRADING",
+   "rows": 187,
+   "first": "2026-06-23",
+   "last": "2026-12-26"
+  },
+  "LITEBUSDT": {
+   "status": "TRADING",
+   "rows": 180,
+   "first": "2026-06-30",
+   "last": "2026-12-26"
+  },
+  "METABUSDT": {
+   "status": "TRADING",
+   "rows": 180,
+   "first": "2026-06-30",
+   "last": "2026-12-26"
+  },
+  "MSFTBUSDT": {
+   "status": "TRADING",
+   "rows": 180,
+   "first": "2026-06-30",
+   "last": "2026-12-26"
+  },
+  "PLTRBUSDT": {
+   "status": "TRADING",
+   "rows": 180,
+   "first": "2026-06-30",
+   "last": "2026-12-26"
+  },
+  "QQQBUSDT": {
+   "status": "TRADING",
+   "rows": 180,
+   "first": "2026-06-30",
+   "last": "2026-12-26"
+  },
+  "GRAMUSDT": {
+   "status": "TRADING",
+   "rows": 178,
+   "first": "2026-07-02",
+   "last": "2026-12-26"
+  },
+  "CBRSBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "COINBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "DRAMBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "GLWBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "GOOGLBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "NBISBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "QCOMBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "SOXLBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "SPYBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "WDCBUSDT": {
+   "status": "TRADING",
+   "rows": 173,
+   "first": "2026-07-07",
+   "last": "2026-12-26"
+  },
+  "SKHYBUSDT": {
+   "status": "TRADING",
+   "rows": 167,
+   "first": "2026-07-13",
+   "last": "2026-12-26"
+  },
+  "AAOIBUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "ARMBUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "AVGOBUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "BABABUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "HOODBUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "IBMBUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "MRVLBUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "NOKBUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "TSMBUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "RKLBBUSDT": {
+   "status": "TRADING",
+   "rows": 165,
+   "first": "2026-07-15",
+   "last": "2026-12-26"
+  },
+  "AEROUSDT": {
+   "status": "TRADING",
+   "rows": 163,
+   "first": "2026-07-17",
+   "last": "2026-12-26"
+  },
+  "AXTIBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "CRWVBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "INTWBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "KORUBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "MUUBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "MVLLBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "ORCLBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "QNTBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "SNXXBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "TQQQBUSDT": {
+   "status": "TRADING",
+   "rows": 158,
+   "first": "2026-07-22",
+   "last": "2026-12-26"
+  },
+  "AAPLBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "AMATBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "AMZNBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "BEBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "DELLBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "FLNCBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "GSBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "PYPLBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "SMHBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "SOXSBUSDT": {
+   "status": "TRADING",
+   "rows": 151,
+   "first": "2026-07-29",
+   "last": "2026-12-26"
+  },
+  "ASMLBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "ASTSBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "BMNRBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "COHRBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "CRDOBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "IRENBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "NFLXBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "SMCIBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "USARBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "ALABBUSDT": {
+   "status": "TRADING",
+   "rows": 144,
+   "first": "2026-08-05",
+   "last": "2026-12-26"
+  },
+  "GMEBUSDT": {
+   "status": "TRADING",
+   "rows": 137,
+   "first": "2026-08-12",
+   "last": "2026-12-26"
+  },
+  "DJTBUSDT": {
+   "status": "TRADING",
+   "rows": 123,
+   "first": "2026-08-26",
+   "last": "2026-12-26"
+  },
+  "CRWDBUSDT": {
+   "status": "TRADING",
+   "rows": 116,
+   "first": "2026-09-02",
+   "last": "2026-12-26"
+  },
+  "MRNABUSDT": {
+   "status": "TRADING",
+   "rows": 116,
+   "first": "2026-09-02",
+   "last": "2026-12-26"
+  },
+  "SQQQBUSDT": {
+   "status": "TRADING",
+   "rows": 116,
+   "first": "2026-09-02",
+   "last": "2026-12-26"
+  },
+  "STXBUSDT": {
+   "status": "TRADING",
+   "rows": 116,
+   "first": "2026-09-02",
+   "last": "2026-12-26"
+  },
+  "MARSCOINUSDT": {
+   "status": "TRADING",
+   "rows": 114,
+   "first": "2026-09-04",
+   "last": "2026-12-26"
+  },
+  "CRMBUSDT": {
+   "status": "TRADING",
+   "rows": 109,
+   "first": "2026-09-09",
+   "last": "2026-12-26"
+  },
+  "HIMSBUSDT": {
+   "status": "TRADING",
+   "rows": 109,
+   "first": "2026-09-09",
+   "last": "2026-12-26"
+  },
+  "牛来USDT": {
+   "status": "TRADING",
+   "rows": 109,
+   "first": "2026-09-09",
+   "last": "2026-12-26"
+  },
+  "BNCBUSDT": {
+   "status": "TRADING",
+   "rows": 104,
+   "first": "2026-09-14",
+   "last": "2026-12-26"
+  },
+  "GPROBUSDT": {
+   "status": "TRADING",
+   "rows": 102,
+   "first": "2026-09-16",
+   "last": "2026-12-26"
+  },
+  "RDDTBUSDT": {
+   "status": "TRADING",
+   "rows": 102,
+   "first": "2026-09-16",
+   "last": "2026-12-26"
+  },
+  "AGPUBUSDT": {
+   "status": "TRADING",
+   "rows": 95,
+   "first": "2026-09-23",
+   "last": "2026-12-26"
+  },
+  "AMCBUSDT": {
+   "status": "TRADING",
+   "rows": 95,
+   "first": "2026-09-23",
+   "last": "2026-12-26"
+  },
+  "CYPHBUSDT": {
+   "status": "TRADING",
+   "rows": 95,
+   "first": "2026-09-23",
+   "last": "2026-12-26"
+  },
+  "HYPEUSDT": {
+   "status": "TRADING",
+   "rows": 94,
+   "first": "2026-09-24",
+   "last": "2026-12-26"
+  },
+  "ADBEBUSDT": {
+   "status": "TRADING",
+   "rows": 88,
+   "first": "2026-09-30",
+   "last": "2026-12-26"
+  },
+  "FWDIBUSDT": {
+   "status": "TRADING",
+   "rows": 88,
+   "first": "2026-09-30",
+   "last": "2026-12-26"
+  },
+  "HPEBUSDT": {
+   "status": "TRADING",
+   "rows": 88,
+   "first": "2026-09-30",
+   "last": "2026-12-26"
+  },
+  "PDDBUSDT": {
+   "status": "TRADING",
+   "rows": 88,
+   "first": "2026-09-30",
+   "last": "2026-12-26"
+  },
+  "SHAZBUSDT": {
+   "status": "TRADING",
+   "rows": 88,
+   "first": "2026-09-30",
+   "last": "2026-12-26"
+  },
+  "WENBUSDT": {
+   "status": "TRADING",
+   "rows": 88,
+   "first": "2026-09-30",
+   "last": "2026-12-26"
+  },
+  "ZMBUSDT": {
+   "status": "TRADING",
+   "rows": 88,
+   "first": "2026-09-30",
+   "last": "2026-12-26"
+  },
+  "USDEBUSDT": {
+   "status": "TRADING",
+   "rows": 81,
+   "first": "2026-10-07",
+   "last": "2026-12-26"
+  },
+  "SECZBUSDT": {
+   "status": "TRADING",
+   "rows": 81,
+   "first": "2026-10-07",
+   "last": "2026-12-26"
+  },
+  "LLYBUSDT": {
+   "status": "TRADING",
+   "rows": 81,
+   "first": "2026-10-07",
+   "last": "2026-12-26"
+  },
+  "JPMBUSDT": {
+   "status": "TRADING",
+   "rows": 81,
+   "first": "2026-10-07",
+   "last": "2026-12-26"
+  },
+  "RWUSDUSDT": {
+   "status": "TRADING",
+   "rows": 75,
+   "first": "2026-10-13",
+   "last": "2026-12-26"
+  },
+  "BBBUSDT": {
+   "status": "TRADING",
+   "rows": 74,
+   "first": "2026-10-14",
+   "last": "2026-12-26"
+  },
+  "MDBBUSDT": {
+   "status": "TRADING",
+   "rows": 74,
+   "first": "2026-10-14",
+   "last": "2026-12-26"
+  },
+  "PENGBUSDT": {
+   "status": "TRADING",
+   "rows": 74,
+   "first": "2026-10-14",
+   "last": "2026-12-26"
+  },
+  "UVXYBUSDT": {
+   "status": "TRADING",
+   "rows": 74,
+   "first": "2026-10-14",
+   "last": "2026-12-26"
+  },
+  "BOTBUSDT": {
+   "status": "TRADING",
+   "rows": 67,
+   "first": "2026-10-21",
+   "last": "2026-12-26"
+  },
+  "KSTRBUSDT": {
+   "status": "TRADING",
+   "rows": 67,
+   "first": "2026-10-21",
+   "last": "2026-12-26"
+  },
+  "TMFBUSDT": {
+   "status": "TRADING",
+   "rows": 67,
+   "first": "2026-10-21",
+   "last": "2026-12-26"
+  },
+  "VSTBUSDT": {
+   "status": "TRADING",
+   "rows": 67,
+   "first": "2026-10-21",
+   "last": "2026-12-26"
+  },
+  "BRKBBUSDT": {
+   "status": "TRADING",
+   "rows": 67,
+   "first": "2026-10-21",
+   "last": "2026-12-26"
+  },
+  "APPBUSDT": {
+   "status": "TRADING",
+   "rows": 60,
+   "first": "2026-10-28",
+   "last": "2026-12-26"
+  },
+  "BSPBUSDT": {
+   "status": "TRADING",
+   "rows": 60,
+   "first": "2026-10-28",
+   "last": "2026-12-26"
+  },
+  "GEVBUSDT": {
+   "status": "TRADING",
+   "rows": 60,
+   "first": "2026-10-28",
+   "last": "2026-12-26"
+  },
+  "SKDDBUSDT": {
+   "status": "TRADING",
+   "rows": 60,
+   "first": "2026-10-28",
+   "last": "2026-12-26"
+  },
+  "SKUUBUSDT": {
+   "status": "TRADING",
+   "rows": 60,
+   "first": "2026-10-28",
+   "last": "2026-12-26"
+  },
+  "EWJBUSDT": {
+   "status": "TRADING",
+   "rows": 39,
+   "first": "2026-11-18",
+   "last": "2026-12-26"
+  },
+  "EWTBUSDT": {
+   "status": "TRADING",
+   "rows": 39,
+   "first": "2026-11-18",
+   "last": "2026-12-26"
+  },
+  "EWZBUSDT": {
+   "status": "TRADING",
+   "rows": 39,
+   "first": "2026-11-18",
+   "last": "2026-12-26"
+  },
+  "EWZSBUSDT": {
+   "status": "TRADING",
+   "rows": 39,
+   "first": "2026-11-18",
+   "last": "2026-12-26"
+  },
+  "IWMBUSDT": {
+   "status": "TRADING",
+   "rows": 39,
+   "first": "2026-11-18",
+   "last": "2026-12-26"
+  },
+  "MELIBUSDT": {
+   "status": "TRADING",
+   "rows": 39,
+   "first": "2026-11-18",
+   "last": "2026-12-26"
+  },
+  "NUBUSDT": {
+   "status": "TRADING",
+   "rows": 39,
+   "first": "2026-11-18",
+   "last": "2026-12-26"
+  },
+  "ANTBUSDT": {
+   "status": "TRADING",
+   "rows": 38,
+   "first": "2026-11-19",
+   "last": "2026-12-26"
+  },
+  "ARTYBUSDT": {
+   "status": "TRADING",
+   "rows": 32,
+   "first": "2026-11-25",
+   "last": "2026-12-26"
+  },
+  "FRHCBUSDT": {
+   "status": "TRADING",
+   "rows": 32,
+   "first": "2026-11-25",
+   "last": "2026-12-26"
+  },
+  "IBITBUSDT": {
+   "status": "TRADING",
+   "rows": 32,
+   "first": "2026-11-25",
+   "last": "2026-12-26"
+  },
+  "IGVBUSDT": {
+   "status": "TRADING",
+   "rows": 32,
+   "first": "2026-11-25",
+   "last": "2026-12-26"
+  },
+  "SOXXBUSDT": {
+   "status": "TRADING",
+   "rows": 32,
+   "first": "2026-11-25",
+   "last": "2026-12-26"
+  },
+  "TTWOBUSDT": {
+   "status": "TRADING",
+   "rows": 27,
+   "first": "2026-11-30",
+   "last": "2026-12-26"
+  },
+  "TENCENTBUSDT": {
+   "status": "TRADING",
+   "rows": 26,
+   "first": "2026-12-01",
+   "last": "2026-12-26"
+  },
+  "MINIMAXBUSDT": {
+   "status": "TRADING",
+   "rows": 26,
+   "first": "2026-12-01",
+   "last": "2026-12-26"
+  },
+  "ZHIPUBUSDT": {
+   "status": "TRADING",
+   "rows": 26,
+   "first": "2026-12-01",
+   "last": "2026-12-26"
+  },
+  "MONUSDT": {
+   "status": "TRADING",
+   "rows": 25,
+   "first": "2026-12-02",
+   "last": "2026-12-26"
+  },
+  "XIAOMIBUSDT": {
+   "status": "TRADING",
+   "rows": 18,
+   "first": "2026-12-09",
+   "last": "2026-12-26"
+  },
+  "ZHONGJIBUSDT": {
+   "status": "TRADING",
+   "rows": 18,
+   "first": "2026-12-09",
+   "last": "2026-12-26"
+  },
+  "COSTBUSDT": {
+   "status": "TRADING",
+   "rows": 18,
+   "first": "2026-12-09",
+   "last": "2026-12-26"
+  },
+  "PREDICTUSDT": {
+   "status": "TRADING",
+   "rows": 16,
+   "first": "2026-12-11",
+   "last": "2026-12-26"
+  },
+  "BYDBUSDT": {
+   "status": "TRADING",
+   "rows": 11,
+   "first": "2026-12-16",
+   "last": "2026-12-26"
+  },
+  "GIGADEVBUSDT": {
+   "status": "TRADING",
+   "rows": 11,
+   "first": "2026-12-16",
+   "last": "2026-12-26"
+  },
+  "POPMARTBUSDT": {
+   "status": "TRADING",
+   "rows": 11,
+   "first": "2026-12-16",
+   "last": "2026-12-26"
+  },
+  "KUAISHOUBUSDT": {
+   "status": "TRADING",
+   "rows": 4,
+   "first": "2026-12-23",
+   "last": "2026-12-26"
+  },
+  "MEITUANBUSDT": {
+   "status": "TRADING",
+   "rows": 4,
+   "first": "2026-12-23",
+   "last": "2026-12-26"
+  },
+  "NVDLBUSDT": {
+   "status": "TRADING",
+   "rows": 4,
+   "first": "2026-12-23",
+   "last": "2026-12-26"
+  },
+  "JUPUSDT": {
+   "status": "direct",
+   "rows": 1061,
+   "first": "2024-01-31",
+   "last": "2026-12-26"
+  }
+ },
+ "bybit": {},
+ "funding": {},
+ "checkonchain": {
+  "mri": {
+   "rows": 6008,
+   "first": "2010-07-17",
+   "last": "2026-12-27",
+   "note": "as published 2026-12-27 (refitted on all history)"
+  },
+  "rp": {
+   "rows": 5109,
+   "first": "2013-01-01",
+   "last": "2026-12-27",
+   "note": "as published 2026-12-27 (refitted on all history)"
+  },
+  "sth": {
+   "rows": 5963,
+   "first": "2010-08-31",
+   "last": "2026-12-27",
+   "note": "as published 2026-12-27 (refitted on all history)"
+  },
+  "d200": {
+   "rows": 5809,
+   "first": "2011-02-01",
+   "last": "2026-12-27",
+   "note": "as published 2026-12-27 (refitted on all history)"
+  },
+  "w200": {
+   "rows": 4609,
+   "first": "2014-05-16",
+   "last": "2026-12-27",
+   "note": "as published 2026-12-27 (refitted on all history)"
+  },
+  "pl": {
+   "rows": 6008,
+   "first": "2010-07-17",
+   "last": "2026-12-27",
+   "note": "as published 2026-12-27 (refitted on all history)"
+  },
+  "ism": {
+   "rows": 6008,
+   "first": "2010-07-17",
+   "last": "2026-12-27",
+   "note": "as published 2026-12-27 (refitted on all history)"
+  },
+  "plq": {
+   "rows": 6008,
+   "first": "2010-07-17",
+   "last": "2026-12-27",
+   "note": "as published 2026-12-27 (refitted on all history)"
+  },
+  "tmm": {
+   "rows": 5109,
+   "first": "2013-01-01",
+   "last": "2026-12-27",
+   "note": "as published 2026-12-27 (refitted on all history)"
+  }
+ },
+ "failures": [
+  "cryptocompare XMR: HTTP 401",
+  "cryptocompare JUP: HTTP 401",
+  "cryptocompare HYPE: HTTP 401",
+  "bybit spot HYPEUSDT: HTTP 403",
+  "bybit linear HYPEUSDT: HTTP 403",
+  "bybit linear XMRUSDT: HTTP 403",
+  "funding HYPEUSDT: HTTP 403",
+  "funding XMRUSDT: HTTP 403"
+ ],
+ "hyperliquid": {
+  "PERP_HYPE": {
+   "rows": 752,
+   "first": "2024-12-05",
+   "last": "2026-12-26"
+  },
+  "SPOT_HYPE": {
+   "rows": 758,
+   "first": "2024-11-29",
+   "last": "2026-12-26"
+  },
+  "funding_HYPE": {
+   "rows": 753,
+   "first": "2024-12-05"
+  }
+ },
+ "cryptocompare": {},
+ "binanceSymbolsListed": 729
+}
