@@ -708,6 +708,7 @@
   .sd-lf-row .sd-sym { width:38px; }
   .sd-tog { gap:5px !important; } .sd-tog > span:nth-child(2) { color:var(--text); font-size:12px; display:flex; gap:6px; align-items:center; }
   .sd-legx { color:var(--text); text-decoration:none; border-bottom:1px dotted var(--border2); } .sd-legx:hover { color:var(--teal); }
+  .hl-sys { display:inline-block; padding:1px 6px; border-radius:8px; font-size:10.5px; font-weight:600; } .hl-sys.s { background:rgba(99,102,241,.18); color:#a5b4fc; } .hl-sys.r { background:rgba(16,185,129,.16); color:#6ee7b7; }
   .sd-tbl tr.sd-row-sell td, .sd-tbl tr.sd-row-sell .sd-legx, .sd-tbl tr.sd-row-sell .sd-dim { color:var(--red); } .sd-tbl tr.sd-row-sell .sd-legx { border-bottom-color:var(--red); }
   .sd-tbl td.sd-t-buy { color:var(--green); font-weight:600; } .sd-tbl td.sd-t-sell { color:var(--red); font-weight:600; }
   @media (max-width: 600px){ .sd-hero-big { font-size:22px; } .sd-hero.go .sd-hero-big b { font-size:30px; } }
@@ -2779,6 +2780,11 @@
       <div><span class="rsps-inlabel">AUD/USD override (blank = live)</span><input class="rsps-input" type="number" step="0.0001" min="0" id="hl-fx" placeholder="live"></div>
     </div>
     <div class="hd-note">Stablecoins (USDT, USDC, FDUSD) entered as positions count as cash. Everything is saved in this browser only: use Export / Import to move it to another device. Nothing is sent anywhere except the price and exchange-rate requests.</div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px" id="hl-sys-card">
+    <div class="hp-top"><div><div class="hd-title">Portfolio by system <span>(SDCA vs RSPS bucket)</span></div><div class="hd-date">How the whole portfolio splits between the two systems. Each system's page sizes its trades on its own part only.</div></div></div>
+    <div id="hl-sys"></div>
   </div>
 
   <div class="card" style="margin-bottom:16px">
@@ -11054,6 +11060,7 @@ function hldPrice(p){
     expired = true; }
   const ex = expired ? ' · manual price expired (>24 h)' : '';
   if(HLD_STABLES.includes(a)) return {usd: 1, src: 'stablecoin'};
+  { const hm = hlMid(a); if(hm && (hldIsPerp(p) || a.includes(':') || !HLD.px[hldTicker(a)])) return {usd: hm, src: 'Hyperliquid live' + ex}; }
   const live = HLD.px[hldTicker(a)]; if(live && live.usd > 0){ const age = live.t ? Date.now() - live.t : null; return {usd: live.usd, src: (age != null && age > 10*60e3 ? live.src.replace(/ live$/, '') + ', ' + hldAge(age) : live.src) + ex, t: live.t}; }
   const k = hldTicker(a), arr = PRICES && PRICES[k]; if(arr && arr.length && arr[arr.length-1].close > 0) return {usd: arr[arr.length-1].close, src: 'daily close ' + arr[arr.length-1].date + ex};
   return {usd: null, src: expired ? 'manual price expired (>24 h) — enter it again' : 'no price — enter one'};
@@ -11091,7 +11098,8 @@ async function hldFetchJSON(url, ms){ const r = await tFetch(url, {}, ms || 8000
 async function hldRefreshPrices(){
   if(HLD.busy) return; HLD.busy = true; const st = document.getElementById('hl-status'); if(st) st.textContent = 'refreshing prices…';
   const s = hldLoad(); const want = new Set(ASSETS);
-  for(const p of s.positions){ const a = hldSym(p.asset); if(a && !HLD_STABLES.includes(a)) want.add(hldTicker(a)); }
+  for(const p of s.positions){ const a = hldSym(p.asset); if(a && !HLD_STABLES.includes(a) && !a.includes(':')) want.add(hldTicker(a)); }
+  try{ const tw = typeof trwLoad === 'function' ? trwLoad() : null; await hlRefresh(s.positions.map(p => p.asset).concat(tw && tw.signal ? tw.signal.longs.concat(tw.signal.shorts).map(x => trwMarket(x.asset)) : [])); }catch(e){}
   for(const e of s.exits){ const a = hldSym(e.asset); if(a && !HLD_STABLES.includes(a)) want.add(hldTicker(a)); }
   const bin = {}, byb = [];
   for(const a of want){ const m = SRC[a]; if(m && m.binance) bin[m.binance] = a; else if(m && (m.bybitLinear || m.bybitSpot)) byb.push([a, m.bybitLinear ? 'linear' : 'spot', m.bybitLinear || m.bybitSpot]); else if(!m) bin[a+'USDT'] = a; }
@@ -11115,20 +11123,49 @@ async function hldRefreshPrices(){
 }
 
 /* ── portfolio maths ── */
+/* ── Hyperliquid (owner 2026-12-30): any Hyperliquid market can be held long or short (perps), incl. the HIP-3 markets
+   such as xyz:CL (WTI crude) and xyz:BRENTOIL. Market list cached for a day; mid prices refreshed with the other prices. */
+const HL = {names: [], up: {}, mids: {}, t: 0, busy: false, err: null};
+const HL_KEY = 'hl_meta_v1';
+async function hlPost(b){ const r = await tFetch('https://api.hyperliquid.xyz/info', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)}, 9000); if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+function hlIndex(names){ HL.names = names; HL.up = {}; for(const n of names) HL.up[n.toUpperCase()] = n; }
+function hlKey(a){ const u = hldSym(a); return HL.up[u] || null; }          // holdings symbol (upper case) → Hyperliquid name
+function hlMid(a){ const k = hlKey(a); const v = k ? +HL.mids[k] : NaN; return v > 0 ? v : null; }
+(function(){ try{ const c = JSON.parse(localStorage.getItem(HL_KEY) || 'null'); if(c && Array.isArray(c.names)){ hlIndex(c.names); HL.dexs = c.dexs || []; HL.metaT = c.t || 0; } }catch(e){} })();
+async function hlRefresh(want){
+  if(HL.busy) return false; HL.busy = true;
+  try{
+    if(!HL.names.length || Date.now() - (HL.metaT || 0) > 24*3600e3){
+      const dexs = (await hlPost({type: 'perpDexs'})).filter(Boolean).map(d => d.name);
+      const names = []; const m0 = await hlPost({type: 'meta'}); for(const u of m0.universe) if(!u.isDelisted) names.push(u.name);
+      for(const d of dexs){ try{ const m = await hlPost({type: 'meta', dex: d}); for(const u of m.universe) if(!u.isDelisted) names.push(u.name); }catch(e){} }
+      hlIndex(names); HL.dexs = dexs; HL.metaT = Date.now(); try{ localStorage.setItem(HL_KEY, JSON.stringify({names, dexs, t: HL.metaT})); }catch(e){}
+    }
+    const need = new Set(['']); for(const a of (want || [])){ const k = hlKey(a); if(k && k.includes(':')) need.add(k.split(':')[0]); }
+    for(const d of need){ try{ Object.assign(HL.mids, await hlPost(d ? {type: 'allMids', dex: d} : {type: 'allMids'})); }catch(e){} }
+    HL.t = Date.now(); HL.err = null; return true;
+  }catch(e){ HL.err = String(e && e.message || e); return false; } finally{ HL.busy = false; }
+}
+const hldIsPerp = p => p && (p.side === 'long' || p.side === 'short');
 function hldBook(){
   const s = hldLoad(); const fx = hldAudPerUsd().r;
-  const pos = []; let inv = 0;
+  const pos = []; let inv = 0, pnl = 0; const perpL = {}, perpS = {};
   for(const p of s.positions){
     const a = hldSym(p.asset); const q = +p.qty || 0; if(!a){ pos.push({p, a: '', q, pr: {usd: null, src: 'choose an asset'}, usd: 0, blank: true}); continue; }
     const pr = hldPrice(p); const usd = pr.usd > 0 ? q*pr.usd : 0;
+    if(hldIsPerp(p)){ const k = hldTicker(a), dir = p.side === 'short' ? -1 : 1, e = +p.entry || 0;
+      const pl = (e > 0 && pr.usd > 0) ? q * (pr.usd - e) * dir : 0; pnl += pl;
+      if(dir > 0) perpL[k] = (perpL[k] || 0) + usd; else perpS[k] = (perpS[k] || 0) + usd;
+      pos.push({p, a, k, q, pr, usd: pl, notional: usd, pnl: pl, perp: p.side}); continue; }
     if(HLD_STABLES.includes(a)){ pos.push({p, a, q, pr, usd, stable: true}); continue; }
     pos.push({p, a, k: hldTicker(a), q, pr, usd}); inv += usd;
   }
   const stableUsd = pos.filter(x => x.stable && !x.blank).reduce((s,x)=>s+x.usd, 0);
   const cashUsd = (+s.cashUSD || 0) + stableUsd + (s.countAud ? (+s.cashAUD || 0)/fx : 0);
-  const total = inv + cashUsd;
-  const byAsset = {}; for(const x of pos) if(!x.stable && !x.blank){ byAsset[x.k] = byAsset[x.k] || {usd: 0, q: 0, price: x.pr.usd, src: x.pr.src}; byAsset[x.k].usd += x.usd; byAsset[x.k].q += x.q; }
-  return {pos, inv, cashUsd, total, fx, byAsset, w: a => total > 0 && byAsset[a] ? byAsset[a].usd/total : 0};
+  const total = inv + cashUsd + pnl;
+  const byAsset = {}; for(const x of pos) if(!x.stable && !x.blank && !x.perp){ byAsset[x.k] = byAsset[x.k] || {usd: 0, q: 0, price: x.pr.usd, src: x.pr.src}; byAsset[x.k].usd += x.usd; byAsset[x.k].q += x.q; }
+  const gL = inv + Object.values(perpL).reduce((x,y)=>x+y,0), gS = Object.values(perpS).reduce((x,y)=>x+y,0);
+  return {pos, inv, cashUsd, total, fx, byAsset, perpL, perpS, pnl, grossLong: gL, grossShort: gS, w: a => total > 0 && byAsset[a] ? byAsset[a].usd/total : 0};
 }
 // what the system wants now (same engine as the trade plan)
 function hldTargets(o){
@@ -11158,13 +11195,13 @@ function hldSdcaPart(){
     HLD.handover = null;
     const book = hldBook(); if(!(book.total > 0)) return {};
     const M = sdcaModel(SD.px);
-    const out = {}, p = M.bk.parcel;
+    const out = {}, p = M.bk.parcel; HLD.sdUnits = {};
     // owner decision 2026-12-04 (b): the hand-over parcel is protected for at most HLD_HANDOVER_DAYS calendar days after the
     // hand-over row; after that the targets follow the RSPS fully (round-2 issue 2: the floor could otherwise hold forever)
     HLD.handover = null;
     let useP = false;
     if(p && !p.done){ const day = Math.floor((Date.parse(sdLocalDate()) - Date.parse(p.d)) / 864e5) + 1; useP = day <= HLD_HANDOVER_DAYS; HLD.handover = {d: p.d, day, of: HLD_HANDOVER_DAYS, expired: !useP}; }
-    for(const [k, name] of SDCA_ASSETS){ let u = M.bk.u[k] || 0; if(useP) u += p.units[k] || 0; if(!(u > 0)) continue;
+    for(const [k, name] of SDCA_ASSETS){ let u = M.bk.u[k] || 0; if(useP) u += p.units[k] || 0; if(!(u > 0)) continue; HLD.sdUnits[name] = u;
       const pr = hldPrice({asset: name}).usd || (book.byAsset[name] && book.byAsset[name].price) || (SD.px && SD.px[k]);
       if(pr > 0) out[name] = u * pr / book.total; }
     return out;
@@ -11364,12 +11401,18 @@ function hldBuckets(book, tg){
   const keep = tg ? (tg.g.sleeve <= 0 || !!tg.g.held) : !(M && M.mtpiPos);
   out.keep = keep;
   const coin = {};
-  for(const a in sdAll){ const held = book.byAsset[a] ? book.byAsset[a].usd : 0; const u = Math.min(sdAll[a] * T, held); if(u > 0.005) coin[a] = u; }
+  out.sdUnits = {};
+  for(const a in sdAll){ const ba = book.byAsset[a], held = ba ? ba.usd : 0; let u;
+    // value the SDCA's own units at the Holdings price (falls back to the weight when the unit count is unknown)
+    if(HLD.sdUnits && HLD.sdUnits[a] > 0 && ba && ba.price > 0){ const q = Math.min(HLD.sdUnits[a], ba.q); out.sdUnits[a] = q; u = q * ba.price; } else u = Math.min(sdAll[a] * T, held);
+    if(u > 0.005) coin[a] = u; }
   if(keep){ out.sd = coin; if(bi && M && !M.S.closed && M.mtpiPos !== true) out.sdCash = Math.max(0, Math.min(M.remaining || 0, book.cashUsd || 0)); }
   else { out.hand = coin; out.handUsd = Object.values(coin).reduce((x,y)=>x+y,0); }
   out.SDv = Object.values(out.sd).reduce((x,y)=>x+y,0) + out.sdCash;
   out.R = Math.max(0, T - out.SDv);
   for(const a in book.byAsset){ const u = book.byAsset[a].usd - (out.sd[a] || 0); if(u > 0.005) out.rHold[a] = u; }
+  for(const a in (book.perpL || {})) out.rHold[a] = (out.rHold[a] || 0) + book.perpL[a];     // perps always belong to the RSPS bucket
+  out.rShort = Object.assign({}, book.perpS || {}); out.rPnl = book.pnl || 0;
   out.rCash = Math.max(0, (book.cashUsd || 0) - out.sdCash);
   if(tg){ const rs = (tg.g.residual || tg.g.held) && bi ? bi.rs : 1;
     for(const a in tg.g.targets){ const w = tg.g.targets[a] / rs; if(w > 0.0005) out.wR[a] = w; } }
@@ -11520,11 +11563,40 @@ function hldAutoExits(book){
     const v = book.byAsset[a]; if(v.usd < 1) continue;
     if((tg.t[a] || 0) > 0.0005) continue;
     flagged.add(a); if(!s.flagLog[a]) s.flagLog[a] = today;
-    out.push({a, v, reason: hldExitReason(a), since: s.flagLog[a]});
+    let why = hldExitReason(a); try{ if(tg.trw) why = 'not in the current TRW signal (TRW Portfolio page)'; }catch(e){}
+    out.push({a, v, reason: why, since: s.flagLog[a]});
   }
   let ch = false; for(const a in s.flagLog) if(!flagged.has(a)){ delete s.flagLog[a]; ch = true; }
   if(out.length || ch){ try{ localStorage.setItem(HLD_KEY, JSON.stringify(s)); }catch(e){} }
   return out;
+}
+function hldSysHtml(book, B, fx){
+  const T = book.total || 0; if(!(T > 0)) return '<div class="sd-dim">Enter positions below to see the split.</div>';
+  const usd = x => (x < 0 ? '−' : '') + 'US$' + Math.abs(+x||0).toLocaleString('en-AU', {maximumFractionDigits: 0});
+  const P = x => (x*100).toFixed(1) + '%';
+  const on = !!(B && B.on), trw = (() => { try{ return trwOn(); }catch(e){ return false; } })();
+  const sdV = on ? B.SDv : 0, rV = on ? B.R : T, rLong = on ? Object.values(B.rHold).reduce((x,y)=>x+y,0) : book.grossLong, rShort = on ? Object.values(B.rShort || {}).reduce((x,y)=>x+y,0) : book.grossShort, rCash = on ? B.rCash : book.cashUsd;
+  const M = on ? B.M : null, sdPnl = M && M.bk && M.bk.value != null ? M.bk.value - M.bk.cost : null;
+  const coins = on ? Object.keys(B.sd).map(a => { const pr = book.byAsset[a] && book.byAsset[a].price; return '<tr><td class="l">'+a+'</td><td>'+(pr > 0 ? (+(B.sd[a]/pr).toPrecision(6)) : '')+'</td><td>'+usd(B.sd[a])+'</td><td>'+P(B.sd[a]/T)+'</td></tr>'; }).join('') : '';
+  const hand = on && B.handUsd > 0 ? '<div class="hp-banner act" style="margin:6px 0">Hand-over under way: '+usd(B.handUsd)+' of SDCA coins now count as RSPS holdings.</div>' : '';
+  const longs = on ? Object.keys(B.rHold).filter(a => B.rHold[a] >= 1).sort((a,b) => B.rHold[b]-B.rHold[a]).map(a => '<tr><td class="l">'+a+((book.perpL||{})[a] ? ' <span class="tag">perp</span>' : '')+'</td><td style="color:var(--green)">LONG</td><td>'+usd(B.rHold[a])+'</td><td>'+P(rV > 0 ? B.rHold[a]/rV : 0)+'</td></tr>').join('') : '';
+  const shorts = on ? Object.keys(B.rShort || {}).sort((a,b) => B.rShort[b]-B.rShort[a]).map(a => '<tr><td class="l">'+a+' <span class="tag">perp</span></td><td style="color:var(--red)">SHORT</td><td style="color:var(--red)">−'+usd(B.rShort[a])+'</td><td>'+P(rV > 0 ? -B.rShort[a]/rV : 0)+'</td></tr>').join('') : '';
+  // whole-portfolio bar: SDCA | RSPS longs | RSPS cash  (shorts drawn as a separate red bar)
+  const seg = (v, c, l) => v > 0 ? '<div title="'+l+' '+usd(v)+'" style="width:'+(v/T*100)+'%;background:'+c+';height:100%"></div>' : '';
+  const rLongVal = Math.max(0, rV - rCash);
+  const bar = '<div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--border2);margin:4px 0 2px">'+seg(sdV, '#6366f1', 'SDCA')+seg(rLongVal, '#10b981', 'RSPS invested')+seg(rCash, '#475569', 'RSPS cash')+'</div>'
+    + (rShort > 0 ? '<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin:2px 0"><div title="shorts" style="width:'+Math.min(100, rShort/T*100)+'%;background:#ef4444"></div></div>' : '')
+    + '<div class="sd-dim" style="font-size:11.5px;display:flex;gap:14px;flex-wrap:wrap"><span><b style="color:#6366f1">■</b> SDCA '+P(sdV/T)+'</span><span><b style="color:#10b981">■</b> RSPS invested '+P(rLongVal/T)+'</span><span><b style="color:#94a3b8">■</b> RSPS cash '+P(rCash/T)+'</span>'+(rShort > 0 ? '<span><b style="color:#ef4444">■</b> shorts '+P(rShort/T)+' (position size)</span>' : '')+'</div>';
+  const panel = (title, sub, kpis, table, link) => '<div style="border:1px solid var(--border2);border-radius:10px;padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="hd-title" style="font-size:15px">'+title+'</div>'+link+'</div><div class="sd-dim" style="font-size:11.5px;margin:2px 0 8px">'+sub+'</div><div class="hp-kpis" style="grid-template-columns:repeat(3,1fr)">'+kpis+'</div>'+(table ? '<table class="pm-table" style="margin-top:8px">'+table+'</table>' : '')+'</div>';
+  const sdPanel = panel('SDCA bucket', on ? 'Coins from your SDCA log (capped at what Holdings shows) plus unspent bucket cash.' : 'No SDCA log in this browser — the SDCA coins cannot be separated here.',
+    '<div><span>Value</span><b>'+usd(sdV)+'</b><i>'+P(sdV/T)+' of the portfolio</i></div><div><span>Target bucket</span><b>'+(M && M.bucket ? usd(M.bucket) : '—')+'</b><i>'+(M && M.bucket ? P(M.bucket/T) : '')+'</i></div><div><span>Unrealised P&amp;L</span><b class="'+(sdPnl >= 0 ? 'pos' : 'neg')+'">'+(sdPnl != null ? usd(sdPnl) : '—')+'</b><i>vs average cost</i></div>',
+    (coins || (on && B.sdCash > 0.5) ? '<thead><tr><th class="l">Coin</th><th>Units</th><th>US$</th><th>% of total</th></tr></thead><tbody>'+coins+(on && B.sdCash > 0.5 ? '<tr><td class="l">Cash</td><td></td><td>'+usd(B.sdCash)+'</td><td>'+P(B.sdCash/T)+'</td></tr>' : '')+'</tbody>' : ''),
+    '<a href="#" onclick="showPage(\'sdca\');SDCA.show();return false">SDCA page →</a>');
+  const rPanel = panel('RSPS bucket <span style="font-size:12px;color:var(--text3)">· '+(trw ? 'following the TRW signal' : 'RSPS model')+'</span>', 'Everything that is not SDCA: other spot coins, every Hyperliquid perp (long and short) and the cash.',
+    '<div><span>Value (equity)</span><b>'+usd(rV)+'</b><i>'+P(rV/T)+' of the portfolio</i></div><div><span>Long / short</span><b>'+P(rV > 0 ? rLong/rV : 0)+' / '+P(rV > 0 ? rShort/rV : 0)+'</b><i>of the bucket · net '+P(rV > 0 ? (rLong-rShort)/rV : 0)+'</i></div><div><span>Cash</span><b>'+usd(rCash)+'</b><i>'+(book.pnl ? 'perp P&amp;L '+(book.pnl >= 0 ? '+' : '')+usd(book.pnl) : 'incl. perp collateral')+'</i></div>',
+    (longs || shorts ? '<thead><tr><th class="l">Position</th><th>Side</th><th>US$</th><th>% of bucket</th></tr></thead><tbody>'+longs+shorts+'</tbody>' : ''),
+    trw ? '<a href="#" onclick="showPage(\'trw\');TRW.render();return false">TRW Portfolio page →</a>' : '<a href="#" onclick="showPage(\'rsps\');RSPS.autorun();return false">RSPS page →</a>');
+  return bar + hand + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:10px">' + sdPanel + rPanel + '</div>';
 }
 function hldRenderPage(){
   const root = document.getElementById('hl-root'); if(!root) return;
@@ -11532,31 +11604,48 @@ function hldRenderPage(){
   const P = (x,d=1) => isFinite(x) ? (x*100).toFixed(d)+'%' : '—';
   const usd = x => 'US$'+(+x||0).toLocaleString('en-AU', {maximumFractionDigits: Math.abs(x) < 100 ? 2 : 0});
   const aud = x => 'A$'+(+x||0).toLocaleString('en-AU', {maximumFractionDigits: Math.abs(x) < 100 ? 2 : 0});
+  hldFillAssets();
+  const net = book.grossLong - book.grossShort;
   document.getElementById('hl-kpis').innerHTML =
-    '<div><span>Total value</span><b>'+usd(book.total)+'</b><i>'+aud(book.total*fx.r)+'</i></div>'
-    + '<div><span>Crypto</span><b>'+usd(book.inv)+'</b><i>'+P(book.total ? book.inv/book.total : 0)+' of portfolio</i></div>'
-    + '<div><span>Cash (counted)</span><b>'+usd(book.cashUsd)+'</b><i>'+P(book.total ? book.cashUsd/book.total : 0)+'</i></div>'
+    '<div><span>Total value</span><b>'+usd(book.total)+'</b><i>'+aud(book.total*fx.r)+(book.pnl ? ' · incl. perp P&amp;L '+(book.pnl>=0?'+':'−')+usd(Math.abs(book.pnl)) : '')+'</i></div>'
+    + '<div><span>Long / short</span><b>'+P(book.total ? book.grossLong/book.total : 0)+' / '+P(book.total ? book.grossShort/book.total : 0)+'</b><i>net '+P(book.total ? net/book.total : 0)+' · '+usd(net)+'</i></div>'
+    + '<div><span>Cash (counted)</span><b>'+usd(book.cashUsd)+'</b><i>'+P(book.total ? book.cashUsd/book.total : 0)+' (incl. perp collateral)</i></div>'
     + '<div><span>System target invested</span><b>'+(tg ? P(tg.inv) : '—')+'</b><i>'+(tg && tg.m ? 'MTPI '+(tg.m.mtpi>=0?'+':'')+tg.m.mtpi.toFixed(2)+' ('+tg.m.date+') · '+stateLabel(tg.m.signal)+(tg.g.held ? ' · hand-over floor held' : '') : 'loading…')+(tg && hldBlockers(book).length ? ' · <b style="color:#b3261e">TRADING BLOCKED — see below</b>' : '')+'</i></div>'
     + '<div><span>AUD / USD</span><b>'+(1/fx.r).toFixed(4)+'</b><i>'+hldEsc(fx.src)+'</i></div>';
   try{ hldRenderVol(book, fx); }catch(e){}
+  let B = null; try{ B = hldBuckets(book, hldTargets({raw: true})); }catch(e){ B = null; }
+  try{ document.getElementById('hl-sys').innerHTML = hldSysHtml(book, B, fx); }catch(e){ console.warn('sys split', e); }
+  const sdU = {}; if(B) for(const a in B.sd){ const pr = book.byAsset[a] && book.byAsset[a].price; sdU[a] = B.sdUnits && B.sdUnits[a] ? B.sdUnits[a] : (pr > 0 ? B.sd[a] / pr : 0); }
+  let trwL = null, trwS = {}; try{ if(trwOn()){ trwL = {}; const TP = trwPlan(); if(TP && TP.rows) for(const r of TP.rows){ const w = r.tgt / (book.total || 1); if(r.side === 'short') trwS[r.k] = (trwS[r.k] || 0) + w; else trwL[r.k] = (trwL[r.k] || 0) + w; }
+      if(B && B.keep) for(const a in B.sd) trwL[a] = (trwL[a] || 0) + B.sd[a] / (book.total || 1); } }catch(e){ trwL = null; }
   const fxIn = document.getElementById('hl-fx'); if(fxIn && document.activeElement !== fxIn) fxIn.value = s.fxManual > 0 ? (1/s.fxManual).toFixed(4) : '';
   const cu = document.getElementById('hl-cash-usd'), ca = document.getElementById('hl-cash-aud'), cc = document.getElementById('hl-count-aud');
   if(cu && document.activeElement !== cu) cu.value = s.cashUSD || ''; if(ca && document.activeElement !== ca) ca.value = s.cashAUD || ''; if(cc) cc.checked = !!s.countAud;
   // positions
   let html = '';
+  const sdLeft = Object.assign({}, sdU);
   for(const x of book.pos){
-    const p = x.p, inU = ASSETS.includes(x.k||'') || x.stable;
-    const tw = tg && !x.stable && !x.blank ? (tg.t[x.k] || 0) : null;
-    const st = x.blank ? '<span class="hl-b cash">new</span>' : x.stable ? '<span class="hl-b cash">cash</span>' : !inU ? '<span class="hl-b out">not in system</span>' : tw > 0.0005 ? '<span class="hl-b ok">hold</span>' : '<span class="hl-b exit">exit</span>';
-    html += '<tr data-id="'+p.id+'"><td class="l"><input class="rsps-input hl-in" list="hl-assets" value="'+hldEsc(p.asset)+'" data-f="asset" style="width:86px"></td>'
-      + '<td><input class="rsps-input hl-in" type="number" step="any" min="0" value="'+hldEsc(p.qty)+'" data-f="qty" style="width:120px"></td>'
-      + '<td><input class="rsps-input hl-in" type="number" step="any" min="0" placeholder="'+(x.pr.usd>0 ? x.pr.usd.toPrecision(6) : 'enter')+'" value="'+(p.priceOverride>0 ? p.priceOverride : '')+'" data-f="priceOverride" style="width:100px"><span class="tag">'+hldEsc(x.pr.src)+'</span></td>'
-      + '<td class="strong">'+usd(x.usd)+'</td><td>'+aud(x.usd*fx.r)+'</td><td>'+P(book.total ? x.usd/book.total : 0)+'</td><td>'+(tw===null ? '—' : P(tw))+'</td><td>'+st+'</td>'
+    const p = x.p, perp = !!x.perp, inU = ASSETS.includes(x.k||'') || x.stable || perp || !!(trwL && trwL[x.k]);
+    const tw = x.stable || x.blank ? null : trwL ? (x.perp === 'short' ? -(trwS[x.k] || 0) : (trwL[x.k] || 0)) : tg ? (x.perp === 'short' ? 0 : (tg.t[x.k] || 0)) : null;
+    const expo = perp ? (x.perp === 'short' ? -x.notional : x.notional) : x.usd;
+    const st = x.blank ? '<span class="hl-b cash">new</span>' : x.stable ? '<span class="hl-b cash">cash</span>' : !inU ? '<span class="hl-b out">not in system</span>' : Math.abs(tw) > 0.0005 ? '<span class="hl-b ok">hold</span>' : '<span class="hl-b exit">'+(x.perp === 'short' ? 'close' : 'exit')+'</span>';
+    // which system owns the row: SDCA units first (spot BTC / ETH / SOL), the rest and every perp is RSPS
+    let sys = '—'; if(x.stable) sys = '<span class="tag">cash</span>'; else if(!x.blank){ if(perp) sys = '<span class="hl-sys r">RSPS</span>'; else { const su = Math.min(sdLeft[x.k] || 0, x.q); sdLeft[x.k] = (sdLeft[x.k] || 0) - su;
+      sys = su > 1e-9 ? (su >= x.q - 1e-9 ? '<span class="hl-sys s">SDCA</span>' : '<span class="hl-sys s">SDCA '+(+su.toPrecision(6))+'</span> <span class="hl-sys r">RSPS '+(+(x.q - su).toPrecision(6))+'</span>') : '<span class="hl-sys r">RSPS</span>'; } }
+    const side = p.side || 'spot';
+    html += '<tr data-id="'+p.id+'"><td class="l"><input class="rsps-input hl-in" list="hl-assets" value="'+hldEsc(p.asset)+'" data-f="asset" style="width:96px"></td>'
+      + '<td><select class="rsps-input hl-in" data-f="side" style="width:96px">'+[['spot','Spot'],['long','Long perp'],['short','Short perp']].map(([v,l]) => '<option value="'+v+'"'+(v===side?' selected':'')+'>'+l+'</option>').join('')+'</select></td>'
+      + '<td><input class="rsps-input hl-in" type="number" step="any" min="0" value="'+hldEsc(p.qty)+'" data-f="qty" style="width:110px"></td>'
+      + '<td>'+(perp ? '<input class="rsps-input hl-in" type="number" step="any" min="0" placeholder="entry" value="'+(p.entry>0 ? p.entry : '')+'" data-f="entry" style="width:90px">' : '')+'</td>'
+      + '<td><input class="rsps-input hl-in" type="number" step="any" min="0" placeholder="'+(x.pr.usd>0 ? x.pr.usd.toPrecision(6) : 'enter')+'" value="'+(p.priceOverride>0 ? p.priceOverride : '')+'" data-f="priceOverride" style="width:96px"><span class="tag">'+hldEsc(x.pr.src)+'</span></td>'
+      + '<td class="strong" style="'+(expo < 0 ? 'color:var(--red)' : '')+'">'+(expo < 0 ? '−' : '')+usd(Math.abs(expo))+(perp ? '<span class="tag">position size</span>' : '')+'</td>'
+      + '<td>'+(perp ? (p.entry > 0 ? '<span style="color:'+(x.pnl >= 0 ? 'var(--green)' : 'var(--red)')+'">'+(x.pnl >= 0 ? '+' : '−')+usd(Math.abs(x.pnl))+'</span>' : '<span class="tag">add entry</span>') : aud(x.usd*fx.r))+'</td>'
+      + '<td>'+P(book.total ? expo/book.total : 0)+'</td><td>'+sys+'</td><td>'+(tw===null ? '—' : P(tw))+'</td><td>'+st+'</td>'
       + '<td class="l"><input class="rsps-input hl-in" value="'+hldEsc(p.venue||'')+'" data-f="venue" placeholder="exchange / wallet" style="width:130px"></td>'
       + '<td><button class="hl-x" data-del="'+p.id+'" title="Remove">✕</button></td></tr>';
   }
-  if(!book.pos.length) html = '<tr><td class="l" colspan="10" style="color:var(--text3)">No positions yet — press "+ Add position". Enter the number of coins you hold; prices fill in automatically.</td></tr>';
-  document.getElementById('hl-pos').innerHTML = '<thead><tr><th class="l">Asset</th><th>Quantity</th><th>Price US$ (override)</th><th>Value US$</th><th>Value A$</th><th>Weight</th><th>System target</th><th>Status</th><th class="l">Held at</th><th></th></tr></thead><tbody>'+html+'</tbody>';
+  if(!book.pos.length) html = '<tr><td class="l" colspan="13" style="color:var(--text3)">No positions yet — press "+ Add position". Enter the number of coins you hold; prices fill in automatically.</td></tr>';
+  document.getElementById('hl-pos').innerHTML = '<thead><tr><th class="l">Asset</th><th>Type</th><th>Quantity</th><th>Entry US$</th><th>Price US$ (override)</th><th>Value / size US$</th><th>A$ / P&amp;L</th><th>Weight</th><th>System</th><th>System target</th><th>Status</th><th class="l">Held at</th><th></th></tr></thead><tbody>'+html+'</tbody>';
   // auto exits
   const ex = hldAutoExits(book);
   const today = LAST_RES ? LAST_RES.lastDate : todayUTC();
@@ -11590,13 +11679,19 @@ function hldRenderAll(){
   if(ae && ae.dataset && ae.dataset.f && ae.closest('#hl-root')){ const tr = ae.closest('tr'); keep = {id: tr && (tr.dataset.id || tr.dataset.xid), x: tr && !!tr.dataset.xid, f: ae.dataset.f, v: ae.value}; }
   try{ hldRenderPage(); }catch(e){ console.warn('holdings page', e); }
   if(keep && keep.id){ const el = document.querySelector('#hl-root tr[data-'+(keep.x?'xid':'id')+'="'+keep.id+'"] [data-f="'+keep.f+'"]'); if(el && el !== document.activeElement){ if(keep.v !== undefined && el.tagName !== 'SELECT') el.value = keep.v; el.focus(); if(el.tagName === 'INPUT' && el.type !== 'date') try{ const v = el.value; el.value = ''; el.value = v; }catch(e){} }   /* keeps what you were typing if prices refresh mid-entry */ } try{ hldRenderPlan(); }catch(e){ console.warn('rebalance card', e); } }
+function hldFillAssets(){
+  const dl = document.getElementById('hl-assets'); if(!dl) return; const n = ASSETS.length + HL.names.length; if(dl.dataset.n == n) return; dl.dataset.n = n;
+  const seen = new Set(), opts = [];
+  for(const a of ASSETS.map(a => a === 'ZROL' ? 'ZRO' : a).concat(HLD_STABLES.slice(0,3), HL.names)){ const u = String(a).toUpperCase(); if(seen.has(u)) continue; seen.add(u); opts.push('<option value="'+hldEsc(a)+'">'); }
+  dl.innerHTML = opts.join('');
+}
 function hldBind(){
   const root = document.getElementById('hl-root'); if(!root || root.dataset.bound) return; root.dataset.bound = '1';
-  const dl = document.getElementById('hl-assets'); if(dl) dl.innerHTML = ASSETS.map(a => '<option value="'+(a==='ZROL'?'ZRO':a)+'">').join('') + HLD_STABLES.slice(0,3).map(a => '<option value="'+a+'">').join('');
+  hldFillAssets();
   root.addEventListener('change', ev => {
     const el = ev.target; const s = hldLoad();
     if(el.classList.contains('hl-in')){ const id = el.closest('tr').dataset.id; const p = s.positions.find(x => x.id === id); if(!p) return; const f = el.dataset.f;
-      p[f] = (f === 'qty' || f === 'priceOverride') ? (parseFloat(el.value) || 0) : (f === 'asset' ? hldSym(el.value) : el.value); if(f === 'priceOverride') p.priceOverrideAt = p.priceOverride > 0 ? new Date().toISOString() : null; hldSave(); hldRenderSoon(); if(f === 'asset' && !HLD.px[hldTicker(p.asset)]) hldRefreshPrices(); }
+      p[f] = (f === 'qty' || f === 'priceOverride' || f === 'entry') ? (parseFloat(el.value) || 0) : (f === 'asset' ? hldSym(el.value) : el.value); if(f === 'priceOverride') p.priceOverrideAt = p.priceOverride > 0 ? new Date().toISOString() : null; hldSave(); hldRenderSoon(); if((f === 'asset' || f === 'side') && !(HLD.px[hldTicker(p.asset)] || hlMid(p.asset))) hldRefreshPrices(); }
     else if(el.classList.contains('hl-ex')){ const id = el.closest('tr').dataset.xid; const e = s.exits.find(x => x.id === id); if(!e) return; const f = el.dataset.f;
       e[f] = f === 'qty' ? (parseFloat(el.value) || 0) : (f === 'asset' ? hldSym(el.value) : el.value); hldSave(); hldRenderSoon(); }
     else if(el.id === 'hl-cash-usd'){ s.cashUSD = Math.max(0, parseFloat(el.value) || 0); hldSave(); hldRenderSoon(); }
@@ -11611,7 +11706,7 @@ function hldBind(){
     else if(el.dataset.xdel){ s.exits = s.exits.filter(x => x.id !== el.dataset.xdel); hldSave(); hldRenderAll(); }
     else if(el.dataset.track){ const a = el.dataset.track; if(!s.exits.some(e => hldTicker(e.asset) === a && e.status !== 'Done')){ s.exits.push({id: hldId(), asset: a==='ZROL'?'ZRO':a, qty: 0, reason: HB_POOL.includes(a) ? HLD_REASONS[0] : ASSETS.includes(a) ? HLD_REASONS[1] : HLD_REASONS[2], note: hldExitReason(a), added: today, target: '', status: 'Pending'}); hldSave(); hldRenderAll(); } }
     else if(el.dataset.sold){ const a = el.dataset.sold; for(const p of s.positions) if(hldTicker(p.asset) === a) p.qty = 0; s.positions = s.positions.filter(p => !(hldTicker(p.asset) === a && !(p.qty > 0))); for(const e of s.exits) if(hldTicker(e.asset) === a) e.status = 'Done'; hldSave(); hldRenderAll(); }
-    else if(el.id === 'hl-add'){ s.positions.push({id: hldId(), asset: '', qty: 0, priceOverride: 0, venue: ''}); hldSave(); hldRenderAll(); const ins = root.querySelectorAll('#hl-pos input[data-f="asset"]'); if(ins.length) ins[ins.length-1].focus(); }
+    else if(el.id === 'hl-add'){ s.positions.push({id: hldId(), asset: '', side: 'spot', qty: 0, priceOverride: 0, entry: 0, venue: ''}); hldSave(); hldRenderAll(); const ins = root.querySelectorAll('#hl-pos input[data-f="asset"]'); if(ins.length) ins[ins.length-1].focus(); }
     else if(el.id === 'hl-xadd'){ s.exits.push({id: hldId(), asset: '', qty: 0, reason: HLD_REASONS[3], note: '', added: today, target: '', status: 'Pending'}); hldSave(); hldRenderAll(); }
     else if(el.id === 'hl-refresh'){ hldRefreshPrices(); }
     else if(el.id === 'hl-export'){ const blob = new Blob([JSON.stringify(hldLoad(), null, 1)], {type: 'application/json'}); const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = 'rsps_holdings_'+todayUTC()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 2000); }
@@ -12496,8 +12591,17 @@ function trwParse(text){
   return {longs, shorts, grossLong: sum(longs), grossShort: sum(shorts), statedLong: gl != null ? gl/100 : null, statedShort: gs != null ? gs/100 : null};
 }
 const trwOn = () => { const s = trwLoad(); return !!(s.follow && s.signal && (s.signal.longs.length || s.signal.shorts.length)); };
-function trwTicker(name){ try{ return hldTicker(name); }catch(e){ return name; } }
-function trwPx(name, book){ const k = trwTicker(name); if(book && book.byAsset[k] && book.byAsset[k].price > 0) return book.byAsset[k].price; try{ const p = hldPrice({asset: name}); return p && p.usd > 0 ? p.usd : null; }catch(e){ return null; } }
+const TRW_ALIAS = {WTI: 'xyz:CL', WTIOIL: 'xyz:CL', CRUDE: 'xyz:CL', CRUDEOIL: 'xyz:CL', USOIL: 'xyz:CL', OIL: 'xyz:CL', BRENT: 'xyz:BRENTOIL', BRENTOIL: 'xyz:BRENTOIL', UKOIL: 'xyz:BRENTOIL', GOLD: 'xyz:GOLD', XAU: 'xyz:GOLD', XAUUSD: 'xyz:GOLD', SILVER: 'xyz:SILVER', XAG: 'xyz:SILVER'};
+// the market a signal name trades on: your own choice on the TRW page, else a known alias, else the same name
+function trwMarket(name){
+  const s = trwLoad(); if(s.map && s.map[name]) return hldSym(s.map[name]);
+  const n = String(name || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if(TRW_ALIAS[n]) return hldSym(TRW_ALIAS[n]);
+  if(typeof HL !== 'undefined' && HL.up){ if(HL.up[n]) return n; for(const u in HL.up){ const b = u.includes(':') ? u.split(':')[1] : u; if(b === n) return u; } }
+  return hldSym(String(name || '').split(' ')[0]);
+}
+function trwTicker(name){ try{ return hldTicker(trwMarket(name)); }catch(e){ return name; } }
+function trwPx(name, book, perp){ const k = trwTicker(name); if(!perp && book && book.byAsset[k] && book.byAsset[k].price > 0) return book.byAsset[k].price; try{ const p = hldPrice({asset: trwMarket(name), side: perp ? 'long' : undefined}); return p && p.usd > 0 ? p.usd : null; }catch(e){ return null; } }
 // the TRW plan against the RSPS bucket
 function trwPlan(){
   const s = trwLoad(); if(!s.signal) return null;
@@ -12505,11 +12609,12 @@ function trwPlan(){
   let tg = null; try{ tg = hldTargets({raw: true}); }catch(e){ tg = null; }
   const B = hldBuckets(book, tg), R = B.R, rows = [];
   const inSig = new Set();
-  for(const L of s.signal.longs){ const k = trwTicker(L.asset); inSig.add(k); const held = B.rHold[k] || 0, tgt = L.pct * R, px = trwPx(L.asset, book);
+  for(const L of s.signal.longs){ const k = trwTicker(L.asset); inSig.add(k); const held = B.rHold[k] || 0, tgt = L.pct * R, px = trwPx(L.asset, book, !!(book.perpL && book.perpL[k]));
     rows.push({side: 'long', asset: L.asset, k, pct: L.pct, tgt, held, d: tgt - held, px}); }
   for(const a in B.rHold) if(!inSig.has(a) && B.rHold[a] > 0.5) rows.push({side: 'long', asset: a, k: a, pct: 0, tgt: 0, held: B.rHold[a], d: -B.rHold[a], px: book.byAsset[a] ? book.byAsset[a].price : null, extra: true});
-  for(const S of s.signal.shorts){ const held = +(s.shorts[S.asset] || 0), tgt = S.pct * R; rows.push({side: 'short', asset: S.asset, pct: S.pct, tgt, held, d: tgt - held, px: null}); }
-  for(const a in s.shorts) if(s.shorts[a] > 0 && !s.signal.shorts.some(x => x.asset === a)) rows.push({side: 'short', asset: a, pct: 0, tgt: 0, held: +s.shorts[a], d: -s.shorts[a], px: null, extra: true});
+  const shSig = new Set();
+  for(const S of s.signal.shorts){ const k = trwTicker(S.asset); shSig.add(k); const held = (B.rShort || {})[k] || 0, tgt = S.pct * R; rows.push({side: 'short', asset: S.asset, k, pct: S.pct, tgt, held, d: tgt - held, px: trwPx(S.asset, book, true)}); }
+  for(const a in (B.rShort || {})) if(!shSig.has(a) && B.rShort[a] > 0.5) rows.push({side: 'short', asset: a, k: a, pct: 0, tgt: 0, held: B.rShort[a], d: -B.rShort[a], px: hlMid(a), extra: true});
   const longT = rows.filter(r => r.side === 'long').reduce((x, r) => x + r.tgt, 0), shortT = rows.filter(r => r.side === 'short').reduce((x, r) => x + r.tgt, 0);
   return {s, book, B, R, rows, longT, shortT, cashAfter: R - longT};
 }
@@ -12523,6 +12628,7 @@ function trwTargetsInto(base, book){
 }
 function trwRender(){
   const root = document.getElementById('trw-root'); if(!root) return;
+  try{ hldFillAssets(); }catch(e){}
   const s = trwLoad(), P = s.signal ? trwPlan() : null, fx = hldAudPerUsd().r || 0;
   const money = (x, cur) => { const v = Math.abs(x) < 0.005 ? 0 : x; return (v < 0 ? '−' : '') + (cur || 'US$') + Math.abs(v).toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
   const pc = x => (x * 100).toFixed(2) + '%';
@@ -12547,8 +12653,9 @@ function trwRender(){
     for(const r of P.rows){ const act = Math.abs(r.d) < 1 ? '<span class="hp-dim">HOLD</span>' : r.side === 'long' ? (r.d > 0 ? '<span class="hp-buy">BUY</span>' : (r.tgt === 0 ? '<span class="hp-sell">SELL ALL</span>' : '<span class="hp-sell">SELL</span>')) : (r.d > 0 ? '<span class="hp-sell">OPEN / ADD SHORT</span>' : (r.tgt === 0 ? '<span class="hp-buy">CLOSE SHORT</span>' : '<span class="hp-buy">REDUCE SHORT</span>'));
       const dcol = Math.abs(r.d) < 1 ? 'var(--text3)' : (r.side === 'long') === (r.d > 0) ? 'var(--green)' : 'var(--red)';
       const units = r.px > 0 && Math.abs(r.d) >= 1 ? (r.d > 0 ? '+' : '−') + (Math.abs(r.d) / r.px).toLocaleString('en-AU', {maximumSignificantDigits: 6}) : '';
-      const heldCell = r.side === 'short' ? '<input type="number" step="any" value="' + (r.held || '') + '" placeholder="0" style="width:96px;background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:4px;padding:3px 6px;text-align:right;font-family:var(--font-mono)" onchange="TRW.setShort(\'' + sdEsc(r.asset).replace(/'/g, '') + '\', this.value)">' : money(r.held);
-      body += '<tr><td class="l"><b>' + sdEsc(r.asset) + '</b>' + (r.extra ? ' <span class="hp-dim">not in signal</span>' : '') + '</td><td style="color:' + (r.side === 'long' ? 'var(--green)' : 'var(--red)') + '">' + r.side.toUpperCase() + '</td>'
+      const heldCell = money(r.held);
+      const mk = r.extra ? '' : '<div><input class="trw-mk" list="hl-assets" value="' + sdEsc(trwMarket(r.asset)) + '" title="Market you trade it on (Hyperliquid name, e.g. xyz:CL)" style="width:120px;margin-top:3px;background:transparent;color:var(--text3);border:1px solid var(--border2);border-radius:4px;padding:2px 5px;font-size:11px;font-family:var(--font-mono)" onchange="TRW.setMarket(\'' + sdEsc(r.asset).replace(/'/g, '') + '\', this.value)"></div>';
+      body += '<tr><td class="l"><b>' + sdEsc(r.asset) + '</b>' + (r.extra ? ' <span class="hp-dim">not in signal</span>' : '') + mk + '</td><td style="color:' + (r.side === 'long' ? 'var(--green)' : 'var(--red)') + '">' + r.side.toUpperCase() + '</td>'
         + '<td class="g2 strong">' + pc(r.pct) + '</td><td class="g2">' + money(r.tgt) + '</td><td class="g1">' + heldCell + '</td>'
         + '<td class="g3" style="color:' + dcol + '">' + money(r.d) + '</td><td class="g3" style="color:' + dcol + '">' + money(r.d * fx, 'A$') + '</td><td>' + act + '</td><td>' + units + '</td><td>' + (r.px > 0 ? '$' + (+r.px.toPrecision(6)).toLocaleString('en-AU') : '') + '</td></tr>'; }
     const cashNow = B.rCash;
@@ -12558,7 +12665,7 @@ function trwRender(){
       + '<div class="pm-tablewrap"><table class="pm-table hp-table"><thead><tr class="hp-grp"><th></th><th></th><th colspan="2" class="g2">TRW target</th><th class="g1">Held now</th><th colspan="2" class="g3">Trade</th><th colspan="3"></th></tr>'
       + '<tr><th class="l">Asset</th><th>Side</th><th class="g2">% of bucket</th><th class="g2">US$</th><th class="g1">US$</th><th class="g3">US$</th><th class="g3">A$</th><th>Action</th><th>Units</th><th>Price</th></tr></thead><tbody>' + body + '</tbody></table></div>'
       + '<div class="hp-kpis" style="margin-top:12px"><div><span>Gross long</span><b>' + money(P.longT) + '</b><i>' + pc(P.R > 0 ? P.longT / P.R : 0) + ' of the bucket</i></div><div><span>Gross short</span><b>' + money(P.shortT) + '</b><i>' + pc(P.R > 0 ? P.shortT / P.R : 0) + ' · position size</i></div><div><span>Cash after</span><b>' + money(P.cashAfter) + '</b><i>USDC, incl. short collateral</i></div><div><span>Net long</span><b>' + money(P.longT - P.shortT) + '</b><i>' + pc(P.R > 0 ? (P.longT - P.shortT) / P.R : 0) + '</i></div></div>'
-      + '<div class="sd-dim" style="margin-top:10px;font-size:11.5px">Shorts: enter the size of each open short (US$ position size) in "Held now". New BTC / ETH bought here sit in the same exchange balance as the SDCA coins: add them to the BTC / ETH quantity in Holdings; the SDCA keeps counting only its own logged units.</div>';
+      + '<div class="sd-dim" style="margin-top:10px;font-size:11.5px">"Held now" comes from Current Holdings: spot coins (minus the SDCA\'s own units) plus Hyperliquid long perps, and Hyperliquid short perps for the shorts. Under each signal asset is the market it maps to — change it if you trade it elsewhere (e.g. WTI → xyz:CL, Brent → xyz:BRENTOIL). Record each trade in Holdings (type Long / Short perp, size and entry) and this table updates.</div>';
   }
   h += '</div>';
   root.innerHTML = h;
@@ -12576,6 +12683,7 @@ const TRW_API = {
     s.signal = Object.assign({at: new Date().toISOString(), text: t}, p); s.hist = (s.hist || []).concat([{at: s.signal.at, longs: p.longs, shorts: p.shorts}]).slice(-30); s.draft = '';
     trwSaveState(s); try{ hldRender && document.getElementById('page-holdings') && document.getElementById('page-holdings').classList.contains('active') && hldRender(); }catch(e){} trwRender(); return true; },
   setShort(a, v){ const s = trwLoad(); const x = parseFloat(v); if(x > 0) s.shorts[a] = x; else delete s.shorts[a]; trwSaveState(s); trwRender(); },
+  setMarket(a, v){ const s = trwLoad(); s.map = s.map || {}; const m = String(v || '').trim(); if(m) s.map[a] = m; else delete s.map[a]; trwSaveState(s); trwRender(); },
   setFollow(on){ const s = trwLoad(); s.follow = !!on; trwSaveState(s); trwRender(); }
 };
 window.TRW = TRW_API;
