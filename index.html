@@ -1302,6 +1302,7 @@
     <button class="nav-tab" onclick="showPage('holdings'); RSPS.hld.render();">Current Holdings</button>
     <button class="nav-tab" onclick="showPage('lists'); RSPS.lists.render();">Lists</button>
     <button class="nav-tab" onclick="showPage('sdca'); SDCA.show();">SDCA</button>
+    <button class="nav-tab" onclick="showPage('trw'); TRW.render();">TRW Portfolio</button>
     <button class="nav-tab" onclick="showPage('trend'); TM.show();">Trend</button>
     <button class="nav-tab" onclick="showPage('signals')">Signal Engine</button>
     <button class="nav-tab" onclick="showPage('pm'); PM.show();">Portfolio</button>
@@ -2344,6 +2345,9 @@
 <!-- ═══════════════════════════════════════════════ -->
 <!-- PAGE: TODAY (phone summary) -->
 <!-- PAGE: SDCA -->
+<div class="page" id="page-trw">
+  <div id="trw-root"><div class="sd-dim">Loading…</div></div>
+</div>
 <div class="page" id="page-sdca">
   <div class="card" style="margin-bottom:14px"><div class="card-title">SDCA — STRATEGIC DCA INTO BTC</div>
     <div class="sd-dim">Valuation-paced Bitcoin accumulation while the MTPI is negative. 9 checkonchain indicators → Bottom Score; buy daily when it is ≥ 0.75, sized by the multiplier. The MTPI turning positive is the LSI trigger: all capital rotates into the RSPS.</div></div>
@@ -11127,7 +11131,7 @@ function hldBook(){
   return {pos, inv, cashUsd, total, fx, byAsset, w: a => total > 0 && byAsset[a] ? byAsset[a].usd/total : 0};
 }
 // what the system wants now (same engine as the trade plan)
-function hldTargets(){
+function hldTargets(o){
   if(!LAST_RES) return null;
   hldEnsureExcl();
   const m = getMTPILatest(); if(!m && !isManualCash()) return null;
@@ -11139,7 +11143,9 @@ function hldTargets(){
   const keepSd = g.sleeve <= 0 || !!g.held;
   const sd = keepSd ? sdAll : {};
   for(const a in sd) t[a] = (t[a] || 0) + sd[a];
-  return {t, inv: Object.values(t).reduce((x,y)=>x+y,0), m, g, sd, sdAll, rotating: !keepSd && Object.keys(sdAll).length > 0};
+  const base = {t, inv: Object.values(t).reduce((x,y)=>x+y,0), m, g, sd, sdAll, rotating: !keepSd && Object.keys(sdAll).length > 0};
+  if(!(o && o.raw)) try{ if(trwOn()) return trwTargetsInto(base, hldBook()); }catch(e){}
+  return base;
 }
 // SDCA coins the target protects: the open campaign's units (buy log since the last hand-over) plus the hand-over parcel
 // (units the auto-close moved to the RSPS) until a rebalance in which the RSPS targets took over is marked done.
@@ -11159,7 +11165,7 @@ function hldSdcaPart(){
     let useP = false;
     if(p && !p.done){ const day = Math.floor((Date.parse(sdLocalDate()) - Date.parse(p.d)) / 864e5) + 1; useP = day <= HLD_HANDOVER_DAYS; HLD.handover = {d: p.d, day, of: HLD_HANDOVER_DAYS, expired: !useP}; }
     for(const [k, name] of SDCA_ASSETS){ let u = M.bk.u[k] || 0; if(useP) u += p.units[k] || 0; if(!(u > 0)) continue;
-      const pr = hldPrice({asset: name}).usd || (SD.px && SD.px[k]);
+      const pr = hldPrice({asset: name}).usd || (book.byAsset[name] && book.byAsset[name].price) || (SD.px && SD.px[k]);
       if(pr > 0) out[name] = u * pr / book.total; }
     return out;
   }catch(e){ return {}; } finally{ HLD_SD_GUARD = false; }
@@ -11396,8 +11402,9 @@ function hldPlanRows(book, tg, mode, td){
 }
 function hldRenderPlan(){
   const box = document.getElementById('hp-body'); if(!box) return;
-  const book = hldBook(); const tg = hldTargets(); const fx = hldAudPerUsd();
   const head = document.getElementById('hp-head');
+  try{ if(trwOn()){ head.innerHTML = ''; box.innerHTML = '<div class="hp-banner hold">YOUR RSPS BUCKET FOLLOWS THE TRW PORTFOLIO — this table is switched off so it does not flag your TRW positions as misallocated. Your trades are on the <a href="#" onclick="showPage(\'trw\');TRW.render();return false">TRW Portfolio page</a>. The RSPS model\'s own picks stay visible above (Current Model Portfolio) and in Live Rankings for reference. To use the RSPS model again, untick "My RSPS bucket follows this signal" on the TRW page.</div>'; return; } }catch(e){}
+  const book = hldBook(); const tg = hldTargets({raw: true}); const fx = hldAudPerUsd();
   if(!tg){ head.innerHTML = ''; box.innerHTML = '<div class="hp-empty">Waiting for the live RSPS rankings and MTPI…</div>'; return; }
   const empty = !(book.total > 0);
   const td0 = hldToday(book, tg);
@@ -12460,6 +12467,119 @@ function hldRenderRules(){
 { const _rs3 = renderSignals; renderSignals = function(r){ _rs3(r); try{ hldRenderRules(); }catch(e){ console.warn('rules', e); } }; }
 // audit fixes: helpers exposed for the node tests in tests/ (no UI use)
 window.RSPS_AUDIT = {ownerMetrics, omCapture, omMonthly, omAgg, omRecText, rfNow, lab: () => LAB, labStarts, labTrendRun, labRebalStudy, labExposureStudy, labProfileStudy, labHalves, labHealthCheck, robM, robMAvg, robSched, robOM, robBase, robBook, robMetR, robRets, robCBB, robDMse, robWalkForward, robWFRender, robTrials, robRng, robShiftMtpi, robWithHist, settingsHash, trendFlagOn, pickHB, liq90, GAP_FILL_MAX, spliceSpotPerp, fetchFunding, statsCfgOf, curStatsCfg, statsDiff, PROFILE_STATS_META, BT_UNIVERSE, deflatedSharpe, statPhi, statPhiInv, statMoments, statBootSharpe, statRandomSelection, statRunDSR, statRunBoot};
+/* ═════════ TRW Portfolio (owner 2026-12-29): an outside signal that runs the RSPS bucket ═════════
+   The owner follows a long/short signal from The Real World app. The signal is PASTED here (TRW is a private, sign-in app
+   with no feed), parsed into long and short weights and sized against the RSPS bucket (everything that is not SDCA, same
+   split as hldBuckets). With "follow" on, Holdings / Today targets use the TRW longs instead of the RSPS model, and the
+   RSPS page's table becomes reference only. Saved in this browser only (never in the public repository). Shorts are not
+   Holdings rows: the open short size per asset is entered here. */
+const TRW_KEY = 'trw_v1';
+function trwLoad(){ let s = null; try{ s = JSON.parse(localStorage.getItem(TRW_KEY) || 'null'); }catch(e){ s = null; } return Object.assign({follow: true, signal: null, shorts: {}, hist: [], draft: ''}, s || {}); }
+function trwSaveState(s){ try{ localStorage.setItem(TRW_KEY, JSON.stringify(s)); }catch(e){} }
+const trwName = s => String(s || '').replace(/[^\x20-\x7E]/g, ' ').replace(/[^A-Za-z0-9 .\/&+-]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+function trwParse(text){
+  const longs = [], shorts = []; let side = null, gl = null, gs = null;
+  for(const raw of String(text || '').split(/\r?\n/)){
+    const line = raw.trim(); if(!line) continue; const low = line.toLowerCase(); const hasPct = /\d\s*%/.test(line);
+    if(/gross|net exposure|total/.test(low)){ const g = line.match(/(\d+(?:\.\d+)?)\s*%/); if(g){ if(/short/.test(low)) gs = +g[1]; else if(/long/.test(low)) gl = +g[1]; } continue; }
+    if(!hasPct){ if(/\bshort\b/.test(low)) side = 'short'; else if(/\blong\b/.test(low)) side = 'long'; continue; }
+    let pct = null, name = null, m = line.match(/(-?\d+(?:\.\d+)?)\s*%\s*(.+)$/);
+    if(m && trwName(m[2])){ pct = +m[1]; name = trwName(m[2]); }
+    else { m = line.match(/([A-Za-z][A-Za-z0-9 .\/&+-]*?)\s*[:=\-–]?\s*(-?\d+(?:\.\d+)?)\s*%/); if(m){ name = trwName(m[1]); pct = +m[2]; } }
+    if(!name || !(isFinite(pct))) continue;
+    name = name.replace(/\b(LONG|SHORT)\b/g, '').replace(/\s+/g, ' ').trim(); if(!name) continue;
+    let sd = /\bshort\b/.test(low) ? 'short' : /\blong\b/.test(low) ? 'long' : side || 'long'; if(pct < 0){ sd = 'short'; pct = -pct; }
+    if(!(pct > 0)) continue;
+    (sd === 'short' ? shorts : longs).push({asset: name, pct: pct / 100});
+  }
+  const sum = a => a.reduce((x, y) => x + y.pct, 0);
+  return {longs, shorts, grossLong: sum(longs), grossShort: sum(shorts), statedLong: gl != null ? gl/100 : null, statedShort: gs != null ? gs/100 : null};
+}
+const trwOn = () => { const s = trwLoad(); return !!(s.follow && s.signal && (s.signal.longs.length || s.signal.shorts.length)); };
+function trwTicker(name){ try{ return hldTicker(name); }catch(e){ return name; } }
+function trwPx(name, book){ const k = trwTicker(name); if(book && book.byAsset[k] && book.byAsset[k].price > 0) return book.byAsset[k].price; try{ const p = hldPrice({asset: name}); return p && p.usd > 0 ? p.usd : null; }catch(e){ return null; } }
+// the TRW plan against the RSPS bucket
+function trwPlan(){
+  const s = trwLoad(); if(!s.signal) return null;
+  const book = hldBook(); if(!(book.total > 0)) return {s, book, empty: true};
+  let tg = null; try{ tg = hldTargets({raw: true}); }catch(e){ tg = null; }
+  const B = hldBuckets(book, tg), R = B.R, rows = [];
+  const inSig = new Set();
+  for(const L of s.signal.longs){ const k = trwTicker(L.asset); inSig.add(k); const held = B.rHold[k] || 0, tgt = L.pct * R, px = trwPx(L.asset, book);
+    rows.push({side: 'long', asset: L.asset, k, pct: L.pct, tgt, held, d: tgt - held, px}); }
+  for(const a in B.rHold) if(!inSig.has(a) && B.rHold[a] > 0.5) rows.push({side: 'long', asset: a, k: a, pct: 0, tgt: 0, held: B.rHold[a], d: -B.rHold[a], px: book.byAsset[a] ? book.byAsset[a].price : null, extra: true});
+  for(const S of s.signal.shorts){ const held = +(s.shorts[S.asset] || 0), tgt = S.pct * R; rows.push({side: 'short', asset: S.asset, pct: S.pct, tgt, held, d: tgt - held, px: null}); }
+  for(const a in s.shorts) if(s.shorts[a] > 0 && !s.signal.shorts.some(x => x.asset === a)) rows.push({side: 'short', asset: a, pct: 0, tgt: 0, held: +s.shorts[a], d: -s.shorts[a], px: null, extra: true});
+  const longT = rows.filter(r => r.side === 'long').reduce((x, r) => x + r.tgt, 0), shortT = rows.filter(r => r.side === 'short').reduce((x, r) => x + r.tgt, 0);
+  return {s, book, B, R, rows, longT, shortT, cashAfter: R - longT};
+}
+// Holdings / Today targets while following: SDCA part unchanged + TRW longs sized on the RSPS bucket
+function trwTargetsInto(base, book){
+  const s = trwLoad(); if(!(s.follow && s.signal)) return base;
+  const B = hldBuckets(book, base), T = book.total || 0; if(!(T > 0)) return base;
+  const t = {}; for(const a in (B.keep ? base.sd : {})) t[a] = base.sd[a];
+  for(const L of s.signal.longs){ const k = trwTicker(L.asset); t[k] = (t[k] || 0) + L.pct * B.R / T; }
+  return Object.assign({}, base, {t, inv: Object.values(t).reduce((x, y) => x + y, 0), trw: true});
+}
+function trwRender(){
+  const root = document.getElementById('trw-root'); if(!root) return;
+  const s = trwLoad(), P = s.signal ? trwPlan() : null, fx = hldAudPerUsd().r || 0;
+  const money = (x, cur) => { const v = Math.abs(x) < 0.005 ? 0 : x; return (v < 0 ? '−' : '') + (cur || 'US$') + Math.abs(v).toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+  const pc = x => (x * 100).toFixed(2) + '%';
+  let h = '<div class="card"><div class="hp-top"><div><div class="hd-title">TRW Portfolio <span>(outside signal · runs the RSPS bucket)</span></div><div class="hd-date">Paste the latest signal from The Real World app. It is read into longs and shorts and sized on your RSPS bucket (everything that is not SDCA). The SDCA bucket is never touched. Saved in this browser only.</div></div>'
+    + '<div class="hp-btns"><button class="rsps-btn ghost" onclick="showPage(\'holdings\');RSPS.hld.render()">Edit holdings</button></div></div>'
+    + '<label style="display:flex;gap:8px;align-items:center;margin:8px 0 12px;font-size:12.5px"><input type="checkbox" ' + (s.follow ? 'checked' : '') + ' onchange="TRW.setFollow(this.checked)"> My RSPS bucket follows this signal <span class="sd-dim">(Holdings and Today use these targets; the RSPS page table becomes the model\'s reference only)</span></label>';
+  // signal box
+  const sg = s.signal;
+  h += '<div class="trw-grid" style="display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:14px">'
+    + '<div><div class="card-title" style="margin-bottom:6px">PASTE A NEW SIGNAL</div><textarea id="trw-in" rows="9" style="width:100%;font-family:var(--font-mono);font-size:12px;background:var(--bg2,#0f172a);color:var(--text);border:1px solid var(--border2);border-radius:6px;padding:8px" placeholder="📈 RSPS Long Signal:\n6.0% BTC\n2.0% ETH\n\n📉 RSPS Short Signal:\n2.7% BRENT OIL">' + sdEsc(s.draft || '') + '</textarea>'
+    + '<div style="display:flex;gap:8px;margin-top:6px"><button class="rsps-btn" onclick="TRW.read()">Read signal</button><button class="rsps-btn ghost" onclick="TRW.save()">Save as current signal</button></div><div id="trw-preview" style="margin-top:8px"></div></div>'
+    + '<div><div class="card-title" style="margin-bottom:6px">CURRENT SIGNAL</div>' + (sg ? '<div class="sd-dim" style="margin-bottom:6px">Saved ' + sdEsc(new Date(sg.at).toLocaleString('en-AU')) + '</div>'
+      + '<div><b style="color:var(--green)">Long</b> ' + (sg.longs.map(x => sdEsc(x.asset) + ' ' + pc(x.pct)).join(' · ') || '—') + ' <span class="sd-dim">(gross ' + pc(sg.grossLong) + ')</span></div>'
+      + '<div style="margin-top:4px"><b style="color:var(--red)">Short</b> ' + (sg.shorts.map(x => sdEsc(x.asset) + ' ' + pc(x.pct)).join(' · ') || '—') + ' <span class="sd-dim">(gross ' + pc(sg.grossShort) + ')</span></div>'
+      : '<div class="sd-dim">No signal saved yet.</div>')
+    + (s.hist.length > 1 ? '<div class="card-title" style="margin:12px 0 4px">EARLIER SIGNALS</div>' + s.hist.slice(-8, -1).reverse().map(x => '<div class="sd-dim" style="font-size:11.5px">' + sdEsc(new Date(x.at).toLocaleDateString('en-AU')) + ' — L: ' + x.longs.map(y => y.asset + ' ' + (y.pct*100).toFixed(1) + '%').join(', ') + (x.shorts.length ? ' · S: ' + x.shorts.map(y => y.asset + ' ' + (y.pct*100).toFixed(1) + '%').join(', ') : '') + '</div>').join('') : '')
+    + '</div></div>';
+  // plan
+  if(P && P.empty) h += '<div class="sd-dim" style="margin-top:14px">Enter your coins and cash in Current Holdings to size the signal.</div>';
+  else if(P){
+    const B = P.B, T = B.T; let body = '';
+    for(const r of P.rows){ const act = Math.abs(r.d) < 1 ? '<span class="hp-dim">HOLD</span>' : r.side === 'long' ? (r.d > 0 ? '<span class="hp-buy">BUY</span>' : (r.tgt === 0 ? '<span class="hp-sell">SELL ALL</span>' : '<span class="hp-sell">SELL</span>')) : (r.d > 0 ? '<span class="hp-sell">OPEN / ADD SHORT</span>' : (r.tgt === 0 ? '<span class="hp-buy">CLOSE SHORT</span>' : '<span class="hp-buy">REDUCE SHORT</span>'));
+      const dcol = Math.abs(r.d) < 1 ? 'var(--text3)' : (r.side === 'long') === (r.d > 0) ? 'var(--green)' : 'var(--red)';
+      const units = r.px > 0 && Math.abs(r.d) >= 1 ? (r.d > 0 ? '+' : '−') + (Math.abs(r.d) / r.px).toLocaleString('en-AU', {maximumSignificantDigits: 6}) : '';
+      const heldCell = r.side === 'short' ? '<input type="number" step="any" value="' + (r.held || '') + '" placeholder="0" style="width:96px;background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:4px;padding:3px 6px;text-align:right;font-family:var(--font-mono)" onchange="TRW.setShort(\'' + sdEsc(r.asset).replace(/'/g, '') + '\', this.value)">' : money(r.held);
+      body += '<tr><td class="l"><b>' + sdEsc(r.asset) + '</b>' + (r.extra ? ' <span class="hp-dim">not in signal</span>' : '') + '</td><td style="color:' + (r.side === 'long' ? 'var(--green)' : 'var(--red)') + '">' + r.side.toUpperCase() + '</td>'
+        + '<td class="g2 strong">' + pc(r.pct) + '</td><td class="g2">' + money(r.tgt) + '</td><td class="g1">' + heldCell + '</td>'
+        + '<td class="g3" style="color:' + dcol + '">' + money(r.d) + '</td><td class="g3" style="color:' + dcol + '">' + money(r.d * fx, 'A$') + '</td><td>' + act + '</td><td>' + units + '</td><td>' + (r.px > 0 ? '$' + (+r.px.toPrecision(6)).toLocaleString('en-AU') : '') + '</td></tr>'; }
+    const cashNow = B.rCash;
+    body += '<tr class="hp-cashrow"><td class="l"><b>CASH (USDC)</b></td><td></td><td class="g2">' + pc(P.R > 0 ? P.cashAfter / P.R : 0) + '</td><td class="g2">' + money(P.cashAfter) + '</td><td class="g1">' + money(cashNow) + '</td><td class="g3">' + money(P.cashAfter - cashNow) + '</td><td class="g3"></td><td><span class="hp-dim">of which ' + money(P.shortT) + ' backs the shorts</span></td><td></td><td></td></tr>';
+    if(!B.on) h += '<div class="hp-banner act" style="margin-top:14px">NO SDCA LOG IN THIS BROWSER — the dashboard cannot tell which BTC / ETH / SOL belong to the SDCA, so the whole portfolio is treated as the RSPS bucket and the table would sell your SDCA coins. Do not trade from it here: open the dashboard on the device that holds your SDCA log, or import the log on the SDCA page first.</div>';
+    h += '<div class="hp-note hp-bucket" style="margin:14px 0 6px"><b>RSPS bucket ' + money(P.R) + ' (' + pc(T > 0 ? P.R / T : 0) + ' of the portfolio)</b>. The SDCA bucket (' + money(B.SDv) + ') stays as it is — see the <a href="#" onclick="showPage(\'sdca\');SDCA.show();return false">SDCA page</a>. Signal weights are applied to the RSPS bucket. Longs held = your Holdings minus the SDCA\'s own units; shorts held = what you enter below.</div>'
+      + '<div class="pm-tablewrap"><table class="pm-table hp-table"><thead><tr class="hp-grp"><th></th><th></th><th colspan="2" class="g2">TRW target</th><th class="g1">Held now</th><th colspan="2" class="g3">Trade</th><th colspan="3"></th></tr>'
+      + '<tr><th class="l">Asset</th><th>Side</th><th class="g2">% of bucket</th><th class="g2">US$</th><th class="g1">US$</th><th class="g3">US$</th><th class="g3">A$</th><th>Action</th><th>Units</th><th>Price</th></tr></thead><tbody>' + body + '</tbody></table></div>'
+      + '<div class="hp-kpis" style="margin-top:12px"><div><span>Gross long</span><b>' + money(P.longT) + '</b><i>' + pc(P.R > 0 ? P.longT / P.R : 0) + ' of the bucket</i></div><div><span>Gross short</span><b>' + money(P.shortT) + '</b><i>' + pc(P.R > 0 ? P.shortT / P.R : 0) + ' · position size</i></div><div><span>Cash after</span><b>' + money(P.cashAfter) + '</b><i>USDC, incl. short collateral</i></div><div><span>Net long</span><b>' + money(P.longT - P.shortT) + '</b><i>' + pc(P.R > 0 ? (P.longT - P.shortT) / P.R : 0) + '</i></div></div>'
+      + '<div class="sd-dim" style="margin-top:10px;font-size:11.5px">Shorts: enter the size of each open short (US$ position size) in "Held now". New BTC / ETH bought here sit in the same exchange balance as the SDCA coins: add them to the BTC / ETH quantity in Holdings; the SDCA keeps counting only its own logged units.</div>';
+  }
+  h += '</div>';
+  root.innerHTML = h;
+  if(s.draft) trwPreview(trwParse(s.draft));
+}
+function trwPreview(p){ const el = document.getElementById('trw-preview'); if(!el) return; const pc = x => (x * 100).toFixed(2) + '%';
+  if(!p.longs.length && !p.shorts.length){ el.innerHTML = '<div class="sd-dim">No "<number>% <asset>" lines found.</div>'; return; }
+  const chk = (st, g) => st != null && Math.abs(st - g) > 0.0015 ? ' <span style="color:var(--amber,#f59e0b)">(signal says ' + pc(st) + ' — check)</span>' : '';
+  el.innerHTML = '<div style="font-size:12px"><b style="color:var(--green)">Long</b> ' + (p.longs.map(x => sdEsc(x.asset) + ' ' + pc(x.pct)).join(' · ') || '—') + ' · gross ' + pc(p.grossLong) + chk(p.statedLong, p.grossLong) + '<br><b style="color:var(--red)">Short</b> ' + (p.shorts.map(x => sdEsc(x.asset) + ' ' + pc(x.pct)).join(' · ') || '—') + ' · gross ' + pc(p.grossShort) + chk(p.statedShort, p.grossShort) + '<br><span class="sd-dim">Press "Save as current signal" to use it.</span></div>'; }
+const TRW_API = {
+  render: trwRender, parse: trwParse, plan: trwPlan, on: trwOn, load: trwLoad,
+  read(){ const s = trwLoad(); s.draft = (document.getElementById('trw-in') || {}).value || ''; trwSaveState(s); trwPreview(trwParse(s.draft)); },
+  save(text){ const s = trwLoad(); const t = text != null ? text : ((document.getElementById('trw-in') || {}).value || s.draft || ''); const p = trwParse(t);
+    if(!p.longs.length && !p.shorts.length){ trwPreview(p); return false; }
+    s.signal = Object.assign({at: new Date().toISOString(), text: t}, p); s.hist = (s.hist || []).concat([{at: s.signal.at, longs: p.longs, shorts: p.shorts}]).slice(-30); s.draft = '';
+    trwSaveState(s); try{ hldRender && document.getElementById('page-holdings') && document.getElementById('page-holdings').classList.contains('active') && hldRender(); }catch(e){} trwRender(); return true; },
+  setShort(a, v){ const s = trwLoad(); const x = parseFloat(v); if(x > 0) s.shorts[a] = x; else delete s.shorts[a]; trwSaveState(s); trwRender(); },
+  setFollow(on){ const s = trwLoad(); s.follow = !!on; trwSaveState(s); trwRender(); }
+};
+window.TRW = TRW_API;
+
 return {lists: LISTS_API, univ: UNIV_API, rob: {dynSched: robDynSchedule, abs: robAbs, longAt: robLongAt, metR: robMetR, rets: robRets, absRender: robAbsRender, suite: robSuite, book: robBook, scan: robScan, base: robBase, curCfg: robCurCfg, render: robRender}, hld: HLD_API, invalidate, applyProfile, run, autorun, copyDiag, toggleLog, exportCSV, backtest: btRunUI, sweep: btSweepUI, quickTest: btQuickUI, detail: detailUI, tradePlan: tradePlanUI, renderPerf, CFG,
         applySettings: applySettingsUI, resetSettings: resetSettingsUI, pvChange, refreshRegime, setCashMode, setManualCash, setBaseCaps: ()=>setBaseCaps(), applyPreset: applyPresetUI,
         // read by the live-data block (window.LIVE / window.SDLAB): live tickers, the backtest engine and the dynamic-list rule
