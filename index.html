@@ -1304,6 +1304,7 @@
     <button class="nav-tab" onclick="showPage('lists'); RSPS.lists.render();">Lists</button>
     <button class="nav-tab" onclick="showPage('sdca'); SDCA.show();">SDCA</button>
     <button class="nav-tab" onclick="showPage('trw'); TRW.render();">TRW Portfolio</button>
+    <button class="nav-tab" onclick="showPage('trwcmp'); TRWCMP.render();">TRW vs RSPS</button>
     <button class="nav-tab" onclick="showPage('trend'); TM.show();">Trend</button>
     <button class="nav-tab" onclick="showPage('signals')">Signal Engine</button>
     <button class="nav-tab" onclick="showPage('pm'); PM.show();">Portfolio</button>
@@ -2346,6 +2347,9 @@
 <!-- ═══════════════════════════════════════════════ -->
 <!-- PAGE: TODAY (phone summary) -->
 <!-- PAGE: SDCA -->
+<div class="page" id="page-trwcmp">
+  <div id="trwc-root"><div class="sd-dim">Loading…</div></div>
+</div>
 <div class="page" id="page-trw">
   <div id="trw-root"><div class="sd-dim">Loading…</div></div>
 </div>
@@ -11446,7 +11450,7 @@ function hldPlanRows(book, tg, mode, td){
 function hldRenderPlan(){
   const box = document.getElementById('hp-body'); if(!box) return;
   const head = document.getElementById('hp-head');
-  try{ if(trwOn()){ head.innerHTML = ''; box.innerHTML = '<div class="hp-banner hold">YOUR RSPS BUCKET FOLLOWS THE TRW PORTFOLIO — this table is switched off so it does not flag your TRW positions as misallocated. Your trades are on the <a href="#" onclick="showPage(\'trw\');TRW.render();return false">TRW Portfolio page</a>. The RSPS model\'s own picks stay visible above (Current Model Portfolio) and in Live Rankings for reference. To use the RSPS model again, untick "My RSPS bucket follows this signal" on the TRW page.</div>'; return; } }catch(e){}
+  let trwRef = false; try{ trwRef = trwOn(); }catch(e){}
   const book = hldBook(); const tg = hldTargets({raw: true}); const fx = hldAudPerUsd();
   if(!tg){ head.innerHTML = ''; box.innerHTML = '<div class="hp-empty">Waiting for the live RSPS rankings and MTPI…</div>'; return; }
   const empty = !(book.total > 0);
@@ -11483,6 +11487,7 @@ function hldRenderPlan(){
   const T = rb.total || 0;
   const sdLink = '<a href="#" onclick="showPage(\'sdca\');SDCA.show();return false">SDCA page</a>';
   const sdList = o => Object.keys(o).map(a => a + ' ' + usd(o[a])).join(', ');
+  if(trwRef) head.innerHTML += '<div class="hp-banner hold" style="margin:6px 0 0">REFERENCE ONLY — your RSPS bucket is following the TRW signal. This table is the RSPS model\'s own recommendation on the same bucket, i.e. the trades you would make if you switched back to the RSPS. Your live trades are on the <a href="#" onclick="showPage(\'trw\');TRW.render();return false">TRW Portfolio page</a>; the two are compared on <a href="#" onclick="showPage(\'trwcmp\');TRWCMP.render();return false">TRW vs RSPS</a>.</div>';
   head.innerHTML += B.on ? (B.handUsd > 0
       ? '<div class="hp-note hp-bucket" style="margin:6px 0 0"><b>RSPS bucket = the whole portfolio, '+usd(T)+'</b>. It now includes the SDCA coins being handed over ('+sdList(B.hand)+' = '+usd(B.handUsd)+', marked "from SDCA"); the '+sdLink+' shows the same hand-over. The table trades only the net: SDCA coins the RSPS also wants are kept, the rest are sold.</div>'
       : '<div class="hp-note hp-bucket" style="margin:6px 0 0"><b>RSPS bucket '+usd(T)+' ('+P(B.T > 0 ? T/B.T : 0,1)+' of the portfolio)</b>. The SDCA bucket ('+usd(B.SDv)+(B.SDv > 0 ? ': '+sdList(B.sd)+(B.sdCash > 0.005 ? (Object.keys(B.sd).length ? ', ' : '')+'cash '+usd(B.sdCash) : '') : '')+') is left out here and managed on the '+sdLink+'. Percentages below are shares of the RSPS bucket.</div>')
@@ -12687,6 +12692,109 @@ const TRW_API = {
   setFollow(on){ const s = trwLoad(); s.follow = !!on; trwSaveState(s); trwRender(); }
 };
 window.TRW = TRW_API;
+
+/* ═════════ TRW vs RSPS (owner 2027-01-01): live comparison from the day the owner started following TRW ═════════
+   TRW: each saved signal (TRW page history) is applied to the RSPS bucket from the daily close before it was posted
+   (signals come ~10–15 min after the 00:00 UTC open), longs +, shorts −, the rest in cash; daily closes from Hyperliquid
+   (crypto perps and HIP-3 markets such as xyz:CL); 0.10% cost on each unit of turnover. RSPS: the dashboard's own backtest
+   engine (btRun, current settings, costs included) over the same days. Both start at 100 on the close before day 1.
+   Completed daily closes only. Funding on perps is not included. */
+const TRWC = {res: null, busy: false, at: 0, err: null};
+const dayUTC = ms => new Date(ms).toISOString().slice(0, 10);
+const addDay = (d, k) => dayUTC(Date.parse(d + 'T00:00:00Z') + k * 864e5);
+async function trwcCandles(coin, from){
+  const r = await hlPost({type: 'candleSnapshot', req: {coin, interval: '1d', startTime: Date.parse(from + 'T00:00:00Z') - 3*864e5, endTime: Date.now()}});
+  const o = {}; if(Array.isArray(r)) for(const c of r) o[dayUTC(c.t)] = +c.c; return o;
+}
+function trwcMetrics(v){ // v: equity index by day (first = 100 before day 1)
+  const r = []; for(let i = 1; i < v.length; i++) r.push(v[i] / v[i-1] - 1);
+  const n = r.length, mean = n ? r.reduce((a, b) => a + b, 0) / n : 0, sd = n > 1 ? Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : 0;
+  let pk = v[0], mdd = 0, ss = 0; for(const x of v){ pk = Math.max(pk, x); const d = x / pk - 1; mdd = Math.min(mdd, d); ss += (d * 100) ** 2; }
+  const tot = v[v.length - 1] / v[0] - 1, ulcer = Math.sqrt(ss / v.length), ann = n ? Math.pow(1 + tot, 365 / n) - 1 : 0;
+  return {tot, mdd, sharpe: sd > 0 ? mean / sd * Math.sqrt(365) : 0, vol: sd * Math.sqrt(365), ann, martin: ulcer > 0 ? ann * 100 / ulcer : null, days: n, best: n ? Math.max(...r) : 0, worst: n ? Math.min(...r) : 0};
+}
+async function trwcCompute(){
+  const s = trwLoad(); const hist = (s.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1);
+  if(!hist.length) return {err: 'No TRW signal saved yet — paste one on the TRW Portfolio page first.'};
+  const from = s.trackFrom || dayUTC(Date.parse(hist[0].at));
+  const today = dayUTC(Date.now()); const last = addDay(today, -1);          // completed closes only
+  if(from > last) return {err: 'Tracking starts ' + from + ' — the first completed daily close is tomorrow at 11:00 Melbourne time.'};
+  const days = []; for(let d = from; d <= last; d = addDay(d, 1)) days.push(d);
+  // signal in force on day D = last signal posted on or before D (posted just after D's open)
+  const sigOn = d => { let cur = null; for(const h of hist) if(dayUTC(Date.parse(h.at)) <= d) cur = h; return cur; };
+  const coinsSet = new Set(); for(const d of days){ const g = sigOn(d); if(g) for(const x of g.longs.concat(g.shorts)) coinsSet.add(x.asset); }
+  const mk = {}; for(const a of coinsSet){ mk[a] = hlKey(trwMarket(a)) || trwMarket(a); }
+  const px = {}; const miss = [];
+  await Promise.all([...coinsSet].map(async a => { try{ px[a] = await trwcCandles(mk[a], from); }catch(e){ px[a] = {}; miss.push(a); } }));
+  const trw = [100], rows = []; let prevW = {};
+  for(const d of days){
+    const g = sigOn(d), p0 = addDay(d, -1), w = {}; let r = 0, gl = 0, gs = 0;
+    if(g){ for(const x of g.longs){ w[x.asset] = (w[x.asset] || 0) + x.pct; gl += x.pct; } for(const x of g.shorts){ w[x.asset] = (w[x.asset] || 0) - x.pct; gs += x.pct; } }
+    for(const a in w){ const c1 = px[a] && px[a][d], c0 = px[a] && px[a][p0]; if(c1 > 0 && c0 > 0) r += w[a] * (c1 / c0 - 1); else if(!miss.includes(a)) miss.push(a); }
+    let turn = 0; for(const a of new Set(Object.keys(w).concat(Object.keys(prevW)))) turn += Math.abs((w[a] || 0) - (prevW[a] || 0));
+    r -= turn * 0.001; prevW = w;
+    trw.push(trw[trw.length - 1] * (1 + r));
+    rows.push({d, r, gl, gs, sig: g ? g.at : null, longs: g ? g.longs : [], shorts: g ? g.shorts : [], turn});
+  }
+  // RSPS model over the same days (dashboard engine)
+  let rsps = null, rspsInv = {}, rspsErr = null;
+  try{
+    if(!PRICES){ await run(); }
+    const mtpi = await getMtpiRows(); const {prep, pc} = btEnsureCtx(mtpi);
+    const res = btRun(prep, pc, Object.assign({startDate: addDay(from, -90), capital: 100, feeRate: (CFG.btFeeBps || 10) / 10000, rebalanceEvery: CFG.rebalDays || 1, caps: btReadCaps(), scoreCache: btCtx.scoreCache, detail: true}, btRealism()));
+    const byD = {}; res.eq.forEach((e, i) => { byD[e.time] = e.value; if(res.hist && res.hist.inv) rspsInv[e.time] = res.hist.inv[i]; });
+    const base = byD[addDay(from, -1)] || (res.eq[0] && res.eq[0].value);
+    rsps = [100]; let lastV = base;
+    for(const d of days){ if(byD[d] != null) lastV = byD[d]; rsps.push(100 * lastV / base); }
+    const lastR = res.eq.length ? res.eq[res.eq.length - 1].time : null; if(lastR && lastR < last) rspsErr = 'RSPS price data ends ' + lastR + ' (later days held flat until the next refresh).';
+  }catch(e){ rspsErr = 'RSPS backtest unavailable: ' + (e && e.message || e); }
+  return {from, last, days, trw, rsps, rows, rspsInv, miss, rspsErr, mk};
+}
+function trwcChart(days, a, b){
+  const W = 760, Hh = 220, pad = 36, all = a.concat(b || []), lo = Math.min(...all), hi = Math.max(...all), span = (hi - lo) || 1;
+  const X = i => pad + (W - pad - 10) * (i / Math.max(1, a.length - 1)), Y = v => 10 + (Hh - 40) * (1 - (v - lo) / span);
+  const line = (v, c) => '<polyline fill="none" stroke="' + c + '" stroke-width="2" points="' + v.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' ') + '"/>';
+  const lbl = [lo, (lo + hi) / 2, hi].map(v => '<text x="2" y="' + (Y(v) + 4).toFixed(1) + '" font-size="10" fill="currentColor" opacity=".6">' + v.toFixed(1) + '</text><line x1="' + pad + '" x2="' + (W - 10) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="currentColor" opacity=".12"/>').join('');
+  const xl = [0, Math.floor((a.length - 1) / 2), a.length - 1].map(i => '<text x="' + X(i).toFixed(1) + '" y="' + (Hh - 8) + '" font-size="10" text-anchor="middle" fill="currentColor" opacity=".6">' + (i === 0 ? 'start' : days[i - 1]) + '</text>').join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + Hh + '" style="width:100%;max-width:' + W + 'px;color:var(--text)">' + lbl + xl + (b ? line(b, '#6366f1') : '') + line(a, '#f59e0b') + '</svg>'
+    + '<div class="sd-dim" style="font-size:11.5px;display:flex;gap:14px"><span><b style="color:#f59e0b">■</b> TRW signal</span>' + (b ? '<span><b style="color:#6366f1">■</b> Our RSPS</span>' : '') + '<span>index, 100 = start</span></div>';
+}
+async function trwcRender(force){
+  const root = document.getElementById('trwc-root'); if(!root) return;
+  const s = trwLoad(); const first = s.hist && s.hist.length ? dayUTC(Date.parse(s.hist.slice().sort((a, b) => a.at < b.at ? -1 : 1)[0].at)) : '';
+  const head = '<div class="card"><div class="hp-top"><div><div class="hd-title">TRW vs RSPS <span>(live comparison on the RSPS bucket)</span></div><div class="hd-date">Return of the TRW signals you saved, from the day you started following them, against what our RSPS model would have done over the same days. Both are measured on the RSPS bucket and start at 100.</div></div>'
+    + '<div class="hp-btns"><label class="sd-dim" style="font-size:12px">Tracking from <input type="date" value="' + sdEsc(s.trackFrom || first) + '" onchange="TRWCMP.setFrom(this.value)" style="background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:4px;padding:3px 6px"></label><button class="rsps-btn ghost" onclick="TRWCMP.render(true)">Refresh</button></div></div>';
+  if(TRWC.busy){ root.innerHTML = head + '<div class="sd-dim">Calculating…</div></div>'; return; }
+  if(force || !TRWC.res || Date.now() - TRWC.at > 10*60e3){
+    TRWC.busy = true; root.innerHTML = head + '<div class="sd-dim">Fetching Hyperliquid prices and running the RSPS over the same days…</div></div>';
+    try{ TRWC.res = await trwcCompute(); }catch(e){ TRWC.res = {err: String(e && e.message || e)}; } TRWC.busy = false; TRWC.at = Date.now();
+  }
+  const R = TRWC.res; if(R.err){ root.innerHTML = head + '<div class="sd-dim" style="margin-top:8px">' + sdEsc(R.err) + '</div></div>'; return; }
+  const mT = trwcMetrics(R.trw), mR = R.rsps ? trwcMetrics(R.rsps) : null;
+  const pc = x => (x >= 0 ? '+' : '') + (x * 100).toFixed(2) + '%', P1 = x => (x * 100).toFixed(1) + '%';
+  const col = x => 'color:' + (x >= 0 ? 'var(--green)' : 'var(--red)');
+  const kpi = (lab, t, r, fmt, better) => { const w = r == null ? '' : (better === 'hi' ? (t > r ? ' ✓' : '') : (t < r ? ' ✓' : '')); const w2 = r == null ? '' : (better === 'hi' ? (r > t ? ' ✓' : '') : (r < t ? ' ✓' : ''));
+    return '<tr><td class="l">' + lab + '</td><td>' + fmt(t) + '<span style="color:var(--green)">' + w + '</span></td><td>' + (r == null ? '—' : fmt(r) + '<span style="color:var(--green)">' + w2 + '</span>') + '</td></tr>'; };
+  let h = head + trwcChart(R.days, R.trw, R.rsps)
+    + '<table class="pm-table" style="max-width:560px;margin-top:12px"><thead><tr><th class="l">' + R.days.length + ' days · ' + R.from + ' → ' + R.last + '</th><th>TRW signal</th><th>Our RSPS</th></tr></thead><tbody>'
+    + kpi('Total return', mT.tot, mR && mR.tot, pc, 'hi') + kpi('Max drawdown', -mT.mdd, mR && -mR.mdd, x => '−' + P1(x), 'lo')
+    + (mT.days >= 30 ? kpi('Sharpe (annualised)', mT.sharpe, mR && mR.sharpe, x => x.toFixed(2), 'hi') + kpi('Martin', mT.martin || 0, mR && (mR.martin || 0), x => x.toFixed(1), 'hi')
+    + kpi('Volatility (annualised)', mT.vol, mR && mR.vol, P1, 'lo') : '<tr><td class="l">Sharpe / Martin / volatility</td><td colspan="2" class="sd-dim">shown after 30 days (' + mT.days + ' so far)</td></tr>') + kpi('Best day', mT.best, mR && mR.best, pc, 'hi') + kpi('Worst day', -mT.worst, mR && -mR.worst, x => '−' + P1(x), 'lo')
+    + '</tbody></table>'
+    + '<div class="sd-dim" style="font-size:11.5px;margin-top:6px">Sharpe, Martin and volatility are annualised from daily returns and only become meaningful after a few months. Difference so far: <b style="' + col(mT.tot - (mR ? mR.tot : 0)) + '">' + (mR ? pc(mT.tot - mR.tot) : '—') + '</b> in favour of ' + (mR && mT.tot < mR.tot ? 'the RSPS' : 'TRW') + '.</div>';
+  if(R.rspsErr) h += '<div class="sd-dim" style="margin-top:4px">' + sdEsc(R.rspsErr) + '</div>';
+  if(R.miss.length) h += '<div class="sd-dim" style="margin-top:4px;color:var(--amber,#f59e0b)">No Hyperliquid price for: ' + sdEsc(R.miss.join(', ')) + ' — those legs count as 0% return. Set the market under the asset on the TRW Portfolio page.</div>';
+  // daily log
+  let body = ''; for(let i = R.rows.length - 1; i >= 0; i--){ const x = R.rows[i], rr = R.rsps ? R.rsps[i+1] / R.rsps[i] - 1 : null;
+    body += '<tr><td class="l">' + x.d + '</td><td style="' + col(x.r) + '">' + pc(x.r) + '</td><td>' + (rr == null ? '—' : '<span style="' + col(rr) + '">' + pc(rr) + '</span>') + '</td><td>' + (R.trw[i+1]).toFixed(2) + '</td><td>' + (R.rsps ? R.rsps[i+1].toFixed(2) : '—') + '</td>'
+      + '<td class="l" style="font-size:11.5px">' + x.longs.map(y => sdEsc(y.asset) + ' ' + (y.pct*100).toFixed(1) + '%').join(', ') + (x.shorts.length ? ' · <span style="color:var(--red)">short ' + x.shorts.map(y => sdEsc(y.asset) + ' ' + (y.pct*100).toFixed(1) + '%').join(', ') + '</span>' : '') + (x.turn > 0.0001 ? ' <span class="tag">changed</span>' : '') + '</td>'
+      + '<td>' + (R.rspsInv[x.d] != null ? P1(R.rspsInv[x.d]) : '—') + '</td></tr>'; }
+  h += '<div class="card-title" style="margin:16px 0 6px">DAILY LOG</div><div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Day (UTC close)</th><th>TRW</th><th>RSPS</th><th>TRW index</th><th>RSPS index</th><th class="l">TRW signal in force</th><th>RSPS invested</th></tr></thead><tbody>' + body + '</tbody></table></div>'
+    + '<div class="sd-dim" style="font-size:11.5px;margin-top:8px">How it is measured: a TRW signal counts from the daily close just before it was posted (they post ~10–15 min after the open). Weights are shares of the RSPS bucket; shorts gain when the price falls; the rest is cash at 0%. 0.10% is charged on each change of weight; perp funding is not included. The RSPS line is the dashboard\'s own backtest engine on the same days with your current settings and its usual costs. Signal history is whatever you saved on the TRW Portfolio page, so save every new signal there to keep this accurate.</div></div>';
+  root.innerHTML = h;
+}
+const TRWCMP_API = {render: trwcRender, compute: trwcCompute, metrics: trwcMetrics, setFrom(v){ const s = trwLoad(); if(v) s.trackFrom = v; else delete s.trackFrom; trwSaveState(s); TRWC.res = null; trwcRender(true); }};
+window.TRWCMP = TRWCMP_API;
 
 return {lists: LISTS_API, univ: UNIV_API, rob: {dynSched: robDynSchedule, abs: robAbs, longAt: robLongAt, metR: robMetR, rets: robRets, absRender: robAbsRender, suite: robSuite, book: robBook, scan: robScan, base: robBase, curCfg: robCurCfg, render: robRender}, hld: HLD_API, invalidate, applyProfile, run, autorun, copyDiag, toggleLog, exportCSV, backtest: btRunUI, sweep: btSweepUI, quickTest: btQuickUI, detail: detailUI, tradePlan: tradePlanUI, renderPerf, CFG,
         applySettings: applySettingsUI, resetSettings: resetSettingsUI, pvChange, refreshRegime, setCashMode, setManualCash, setBaseCaps: ()=>setBaseCaps(), applyPreset: applyPresetUI,
