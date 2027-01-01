@@ -23,7 +23,7 @@
   "minMembers": 15
  },
  "configHash": "ba6c887c",
- "built": "2026-10-01",
+ "built": "2027-01-01",
  "quarters": [
   {
    "q": "2018-01-01",
@@ -1720,6 +1720,53 @@
     "TON",
     "ASTER",
     "HBAR"
+   ]
+  },
+  {
+   "q": "2027-01-01",
+   "majors": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "PAXG"
+   ],
+   "alts": [
+    "ZEC",
+    "XRP",
+    "NEAR",
+    "BNB",
+    "HYPE",
+    "DOGE",
+    "PEPE"
+   ],
+   "highBeta": [
+    "ENA",
+    "UNI",
+    "TRX",
+    "SUI",
+    "LINK",
+    "WLD",
+    "LTC",
+    "ADA",
+    "TAO",
+    "AVAX",
+    "PUMP",
+    "AAVE",
+    "STRK",
+    "INJ",
+    "FET",
+    "ONDO",
+    "TRUMP",
+    "XLM",
+    "BCH"
+   ],
+   "entered": [
+    "STRK",
+    "INJ"
+   ],
+   "exited": [
+    "XPL",
+    "PENGU"
    ]
   }
  ]
