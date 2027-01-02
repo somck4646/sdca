@@ -77,7 +77,8 @@ const SEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'sdca_history.json'), 'u
 const n = SEED.dates.length, A = Object.fromEntries(SEED.dates.map((d, i) => [d, i]));
 ok(JSON.stringify(Object.keys(SEED).slice(0, 11)) === JSON.stringify(['v', 'built', 'asof', 'start', 'dates', 'ind', 'score9', 'px', 'pit', 'live', 'notes']) && SEED.v === 1, 'seed keys: v, built, asof, start, dates, ind, score9, px, pit, live, notes (+ sources, patched)');
 ok(H.validate(SEED, {pxTail: true}).length === 0, 'seed passes the job’s validation (continuous dates, aligned arrays, scores 0–1)');
-ok(SEED.asof === '2026-12-03' && SEED.start === '2010-07-17' && SEED.dates[0] === SEED.start && SEED.dates[n - 1] === SEED.asof, 'seed covers 2010-07-17..2026-12-03 (' + n + ' days)');
+// the daily job rebuilds the seed, so its end date moves forward: check the start, the shape and that it ends on asof
+ok(SEED.asof >= '2026-12-03' && SEED.start === '2010-07-17' && SEED.dates[0] === SEED.start && SEED.dates[n - 1] === SEED.asof, 'seed covers 2010-07-17..' + SEED.asof + ' (' + n + ' days)');
 ok(SEED.score9.every((v, i) => (v == null) === IDS.some(id => SEED.ind[id].score[i] == null)), 'score9 is null exactly where an indicator is missing (first full day ' + SEED.dates[SEED.score9.findIndex(v => v != null)] + ')');
 ok(SEED.px.ETH.findIndex(v => v != null) === A['2017-08-17'] && SEED.px.SOL.findIndex(v => v != null) === A['2020-08-11'] && SEED.px.BTC[0] != null, 'px: ETH from 2017-08-17, SOL from 2020-08-11, BTC from the start (checkonchain before Binance)');
 // history.jsonl grows every day on main (sdca.yml); the committed seed is a snapshot that the same job rebuilds after the

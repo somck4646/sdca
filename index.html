@@ -1306,6 +1306,7 @@
     <button class="nav-tab" onclick="showPage('trw'); TRW.render();">TRW Portfolio</button>
     <button class="nav-tab" onclick="showPage('trwcmp'); TRWCMP.render();">TRW vs RSPS</button>
     <button class="nav-tab" onclick="showPage('trend'); TM.show();">Trend</button>
+    <button class="nav-tab" onclick="showPage('grid'); GRIDP.show();">GRID</button>
     <button class="nav-tab" onclick="showPage('signals')">Signal Engine</button>
     <button class="nav-tab" onclick="showPage('pm'); PM.show();">Portfolio</button>
     <button class="nav-tab" onclick="showPage('settings')">Settings</button>
@@ -3038,6 +3039,109 @@
   </ul>
 </div>
 </div>
+
+<div class="page" id="page-grid">
+<style>
+  .grd { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  .grd-head { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .grd-title { font-size:20px; font-weight:700; } .grd-title span { color:var(--text2); font-weight:400; font-size:14px; }
+  .grd-asof { color:var(--text2); font-size:12px; }
+  .grd-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:12px; }
+  .grd-tile { background:var(--bg1); border:1px solid var(--border); border-radius:10px; padding:12px; }
+  .grd-tile .l { color:var(--text2); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  .grd-tile .v { font-size:22px; font-weight:700; margin-top:4px; } .grd-tile .s { color:var(--text2); font-size:12px; margin-top:4px; }
+  .grd-b { display:inline-block; padding:2px 8px; border-radius:6px; color:#fff; font-weight:700; font-size:12px; letter-spacing:.04em; }
+  .grd-b.big { font-size:18px; padding:4px 10px; }
+  .grd-bars .r { display:grid; grid-template-columns:120px 1fr 90px; align-items:center; gap:8px; margin:6px 0; font-size:13px; }
+  .grd-bars .t { height:12px; background:var(--bg2); border-radius:6px; overflow:hidden; } .grd-bars .t i { display:block; height:100%; }
+  .grd table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .grd th, .grd td { padding:5px 8px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
+  .grd th { color:var(--text2); font-weight:600; background:var(--bg2); position:sticky; top:0; }
+  .grd td.n, .grd th.n { text-align:right; font-family:var(--font-mono, monospace); }
+  .grd .st1 { color:var(--green); font-weight:700; } .grd .st-1 { color:var(--red); font-weight:700; } .grd .st0 { color:var(--gold); }
+  .grd .dir { color:var(--text3); } .grd .dir.u { color:var(--green); } .grd .dir.d { color:var(--red); } .grd .dir.v { outline:1px solid var(--text2); border-radius:3px; }
+  .grd .fc td { font-style:italic; color:var(--text2); }
+  .grd .note { color:var(--text2); font-size:12px; line-height:1.5; margin:8px 0; }
+  .grd .card { margin-bottom:12px; }
+  .grd-key { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--text2); margin:6px 0; } .grd-key i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+</style>
+<div class="grd">
+  <div class="grd-head">
+    <div><div class="grd-title">GRID <span>· free-data proxy of 42 Macro's regime process (context only — sets no signal)</span></div><div class="grd-asof" id="grd-asof">—</div></div>
+  </div>
+  <div id="grd-body"><div class="note">Loading…</div></div>
+</div>
+</div>
+<script>
+// GRID page: reads grid.json (written daily by scripts/grid.mjs / .github/workflows/grid.yml). Display only.
+const GRIDP = (() => {
+  let D = null;
+  const NM = {G: 'GOLDILOCKS', R: 'REFLATION', I: 'INFLATION', D: 'DEFLATION'};
+  const CL = {G: '#16a34a', R: '#65c466', I: '#dc2626', D: '#2563eb'};
+  const RG = ['G', 'R', 'I', 'D'];
+  const pct = (x, d = 0) => (x == null || !isFinite(x) ? '—' : (x * 100).toFixed(d) + '%');
+  const num = (x, d = 2) => (x == null || !isFinite(x) ? '—' : (+x).toFixed(d));
+  const badge = (r, big) => r ? `<span class="grd-b${big ? ' big' : ''}" style="background:${CL[r]}">${NM[r]}</span>` : '—';
+  const ON = r => r === 'G' || r === 'R';
+  function since() { const h = D.history, r = h.reg; let i = r.length - 1; while (i > 0 && r[i - 1] === r.at(-1)) i--; let j = r.length - 1; while (j > 0 && ON(r[j - 1]) === ON(r.at(-1))) j--; return {reg: h.d[i], side: h.d[j]}; }
+  function strip(n) {
+    const h = D.history, a = Math.max(0, h.d.length - n), W = 1000, H = 120, pad = 24, w = (W - 2 * pad) / (h.d.length - a);
+    let s = `<svg viewBox="0 0 ${W} ${H + 24}" style="width:100%;height:auto" role="img" aria-label="Market regime history">`;
+    for (let i = a; i < h.d.length; i++) s += `<rect x="${(pad + (i - a) * w).toFixed(1)}" y="${H - 22}" width="${(w + 0.6).toFixed(1)}" height="18" fill="${CL[h.reg[i]]}"/>`;
+    s += `<line x1="${pad}" x2="${W - pad}" y1="${8 + (H - 38) * 0.5}" y2="${8 + (H - 38) * 0.5}" stroke="#475569" stroke-dasharray="3 3"/>`;
+    let p = ''; for (let i = a; i < h.d.length; i++) p += (i === a ? 'M' : 'L') + (pad + (i - a + 0.5) * w).toFixed(1) + ' ' + (8 + (H - 38) * (1 - h.pOn[i] / 100)).toFixed(1);
+    s += `<path d="${p}" fill="none" stroke="#e2e8f0" stroke-width="1.4"/>`;
+    let lastM = ''; for (let i = a; i < h.d.length; i++) { const m = h.d[i].slice(0, 7); if (m !== lastM && (+m.slice(5) - 1) % 3 === 0) { s += `<text x="${(pad + (i - a) * w).toFixed(1)}" y="${H + 14}" fill="#94a3b8" font-size="11">${m}</text>`; } lastM = m; }
+    s += `<text x="${pad}" y="14" fill="#94a3b8" font-size="11">P(risk-on) — line; 50% dashed. Bar = Market Regime.</text></svg>`;
+    return s;
+  }
+  function metricsTable() {
+    const T = D.tests || {}; const keys = Object.keys(T); if (!keys.length) return '';
+    const rows = [['Annualised return', 'cagr', pct, 1], ['Annualised volatility', 'vol', pct, 1], ['Return ÷ volatility', 'retOverVol', num], ['Sharpe (rf 0)', 'sharpe', num], ['Calmar', 'calmar', num],
+      ['Max drawdown', 'maxDD', pct, 1], ['Days to recover max DD', 'daysToRecover', x => (x == null ? 'not yet' : x)], ['Upside capture vs benchmark', 'upCapture', num], ['Downside capture vs benchmark', 'downCapture', num]];
+    let h = '<table><tr><th>Metric</th>' + keys.map(k => `<th class="n">${T[k].label.split(':')[0].split(' vs ')[0]} strategy</th><th class="n">buy-and-hold</th>`).join('') + '</tr>';
+    for (const [lab, f, fm, d] of rows) h += `<tr><td>${lab}</td>` + keys.map(k => `<td class="n">${fm(T[k].strategy[f], d)}</td><td class="n">${fm(T[k].buyHold[f], d)}</td>`).join('') + '</tr>';
+    return h + '</table><div class="note">' + keys.map(k => `<b>${T[k].label}</b> (from ${T[k].from})`).join(' · ') + '. Signals lagged one day, no costs, cash earns 0%. Research context only: nothing here changes your MTPI, RSPS or SDCA.</div>';
+  }
+  function render() {
+    const t = D.today, bu = D.bottomUp, c = D.checks, sn = since(), lastBU = bu.table.filter(r => r.actual).at(-1), lastNow = bu.table.filter(r => r.nowcast).at(-1);
+    document.getElementById('grd-asof').textContent = `Market data to ${t.date} · built ${D.built.slice(0, 16).replace('T', ' ')} UTC`;
+    let h = '<div class="grd-tiles">';
+    h += `<div class="grd-tile"><div class="l">Market Regime (Risk Matrix)</div><div class="v">${badge(t.regime, 1)}</div><div class="s">since ${sn.reg} · ${ON(t.regime) ? 'risk-on' : 'risk-off'} since ${sn.side}</div></div>`;
+    h += `<div class="grd-tile"><div class="l">P(risk-on)</div><div class="v">${pct(t.pRiskOn)}</div><div class="s">(Goldilocks + Reflation votes) ÷ all votes</div></div>`;
+    h += `<div class="grd-tile"><div class="l">Signal strength</div><div class="v">${pct(t.strength)}</div><div class="s">percentile of the leading share since ${D.history.start.slice(0, 4)}</div></div>`;
+    h += `<div class="grd-tile"><div class="l">Bottom-Up (economy)</div><div class="v">${badge(lastBU && lastBU.actual)}</div><div class="s">${lastBU ? lastBU.m : ''} actual · nowcast ${lastNow ? badge(lastNow.nowcast) + ' ' + lastNow.m : '—'}</div></div>`;
+    h += `<div class="grd-tile"><div class="l">Projection</div><div class="v" style="font-size:14px">${bu.forecast.map(f => f.m.slice(2) + ' ' + badge(f.regime)).join(' ')}</div><div class="s">simple base-effect projection</div></div></div>`;
+    const tot = RG.reduce((a, r) => a + t.sums[r], 0);
+    h += '<div class="card"><div class="card-title">RISK MATRIX VOTES TODAY</div><div class="grd-bars">' + RG.map(r => `<div class="r"><div>${badge(r)}</div><div class="t"><i style="width:${tot ? t.sums[r] / tot * 100 : 0}%;background:${CL[r]}"></i></div><div class="n" style="text-align:right">${t.sums[r]} · ${pct(t.shares[r])}</div></div>`).join('') + `</div><div class="note">${t.live} markets live. Each market votes for every regime in which its trend (proxy VAMS) matches how it has historically traded; neutral markets don't vote.</div></div>`;
+    h += '<div class="card"><div class="card-title">MARKET REGIME HISTORY · LAST 2 YEARS</div><div class="grd-key">' + RG.map(r => `<span><i style="background:${CL[r]}"></i>${NM[r]}</span>`).join('') + '</div>' + strip(504) + `<div class="note">Risk-on/off flips: ${num(c.flipsPerYear, 1)} a year excluding flips reversed within 3 weeks (42 Macro reports 2.2–2.7), ${num(c.rawFlipsPerYear, 1)} including them. Time in regime since ${D.history.start.slice(0, 4)}: ` + RG.map(r => NM[r].toLowerCase() + ' ' + pct(c.timeInRegime[r])).join(', ') + '.</div></div>';
+    h += '<div class="card"><div class="card-title">BOTTOM-UP MACRO REGIME (US)</div><div style="overflow-x:auto"><table><tr><th>Month</th><th class="n">Real GDP YoY</th><th class="n">GDP YoY smoothed</th><th class="n">Core PCE YoY</th><th class="n">CPI YoY</th><th>Actual (PCE)</th><th>Nowcast</th><th>Actual (CPI)</th></tr>';
+    for (const r of bu.table.slice(-15)) h += `<tr><td>${r.m}</td><td class="n">${num(r.gdpYoY)}</td><td class="n">${num(r.gdpSmooth)}</td><td class="n">${num(r.inflYoY)}</td><td class="n">${num(r.cpiYoY)}</td><td>${badge(r.actual)}</td><td>${badge(r.nowcast)}</td><td>${badge(r.actualCPI)}</td></tr>`;
+    for (const f of bu.forecast) h += `<tr class="fc"><td>${f.m} (proj.)</td><td class="n">${num(f.gdpYoY)}</td><td class="n">—</td><td class="n">${num(f.inflYoY)}</td><td class="n">—</td><td>${badge(f.regime)}</td><td></td><td></td></tr>`;
+    h += `</table></div><div class="note">Rule: growth = sign of the 3-month change in real GDP YoY, inflation = sign of the 3-month change in core PCE YoY (CPI column = same rule on headline CPI). Actual uses published quarters (last: ${bu.lastGdpQuarter}${bu.nowcastQuarters.length ? ', then GDPNow for ' + bu.nowcastQuarters.join(', ') : ''}); nowcast uses a smoothed monthly GDP line (NY Fed Weekly Economic Index after the last quarter). Check vs 42 Macro's own US table (4 Dec 2026 report): <b>${c.slide53.match} of ${c.slide53.months}</b> months match (our data is today's revised vintage).</div></div>`;
+    const groups = [...new Set(t.markets.map(m => m.g))];
+    h += '<div class="card"><div class="card-title">RISK MATRIX · MARKETS</div><div style="overflow-x:auto"><table><tr><th>Market</th><th>Group</th><th>Proxy VAMS</th><th class="n">z</th><th>Last close</th>' + RG.map(r => `<th>${r}</th>`).join('') + '<th>Votes</th></tr>';
+    for (const g of groups) for (const m of t.markets.filter(x => x.g === g)) {
+      const st = m.state === 1 ? 'Bullish' : m.state === -1 ? 'Bearish' : 'Neutral';
+      h += `<tr><td>${m.name}</td><td>${m.g}</td><td class="st${m.state}">${st}</td><td class="n">${num(m.z)}</td><td>${m.last}</td>` + RG.map(r => { const d = m.dir[r]; const v = m.votes.includes(r); return `<td class="dir ${d > 0 ? 'u' : d < 0 ? 'd' : ''}${v ? ' v' : ''}" title="t = ${m.t[r] == null ? 'n/a' : m.t[r]}">${d > 0 ? '▲' : d < 0 ? '▼' : '·'}</td>`; }).join('') + `<td>${m.votes.map(r => badge(r)).join(' ')}</td></tr>`;
+    }
+    h += `</table></div><div class="note">▲/▼ = the direction the market has traded in that regime (monthly returns during past regimes, |t| &gt; 1, ≥ 24 months; re-estimated each January from data known by then). Boxed = voting today. Proxy VAMS = average of 21/63/126-day momentum ÷ 63-day volatility, bullish above ${D.calibration.kin} (held until below ${D.calibration.kout}), bearish mirror; tuned to change on ${pct(D.calibration.changeFreq, 1)} of days and trend ${pct(D.calibration.trending)} of the time (42 Macro's VAMS: ~3% and ~75%).</div></div>`;
+    const k = c.known && c.known[0];
+    if (k) h += `<div class="card"><div class="card-title">CHECK VS 42 MACRO'S PUBLISHED RISK MATRIX</div><div class="note">${k.d}: 42 Macro ${badge(k.regime)} with P(risk-on) ${pct(k.pRiskOn)} · proxy ${badge(k.ours)} with P(risk-on) ${pct(k.oursPRiskOn)} (votes G/R/I/D ${k.oursSums ? k.oursSums.join('/') : '—'}; 42 Macro 6/13/24/17). Source: ${k.src}.</div></div>`;
+    h += '<div class="card"><div class="card-title">DOES THE PROXY REGIME CARRY INFORMATION? (CONTEXT-ONLY BACKTESTS)</div><div style="overflow-x:auto">' + metricsTable() + '</div></div>';
+    if (D.log && D.log.length) h += `<details class="card"><summary>Data notes (${D.log.length})</summary><div class="note">${D.log.join('<br>')}</div></details>`;
+    h += '<div class="note">A reconstruction from free data of the method 42 Macro describes publicly and in its reports — not 42 Macro\'s model or outputs. Research input only, not financial advice.</div>';
+    document.getElementById('grd-body').innerHTML = h;
+  }
+  async function show() {
+    const el = document.getElementById('grd-body');
+    if (!D) { try { const r = await fetch('grid.json', {cache: 'no-cache'}); if (!r.ok) throw new Error('HTTP ' + r.status); D = await r.json(); }
+      catch (e) { el.innerHTML = '<div class="note">GRID data is not available yet (' + e.message + '). It is written by the daily "GRID proxy" job; run it once from the Actions tab.</div>'; return; } }
+    render();
+  }
+  return {show, _set: d => { D = d; }};
+})();
+</script>
 
 <div class="page" id="page-settings">
 

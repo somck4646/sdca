@@ -1,0 +1,47 @@
+name: GRID proxy
+
+# Rebuilds grid.json (the dashboard's GRID page) from free data — FRED (GDP, core PCE, CPI, GDPNow, Weekly Economic
+# Index, Treasury yields, breakevens, real yields, FX, VIX, Brent, credit spreads) and Yahoo (equity indices, MOVE, DXY,
+# gold, copper, commodity ETFs, Bitcoin). See scripts/grid.mjs. Context only: nothing here feeds the MTPI, RSPS or SDCA.
+# If a required series is missing or fewer than 15 markets are live, the job fails and grid.json stays as it was.
+
+on:
+  schedule:
+    - cron: '53 0 * * 2-6'    # Tue–Sat 00:53 UTC, after the US close and FRED's daily updates
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grid
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the model
+        run: node tests/grid/test_grid.mjs
+      - name: Build grid.json
+        run: node scripts/grid.mjs
+      - name: Save if changed
+        run: |
+          if [ -n "$(git status --porcelain -- grid.json)" ]; then
+            git config user.name "grid-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add grid.json
+            git commit -m "GRID proxy update"
+            for i in 1 2 3 4 5; do
+              git pull --rebase && git push && exit 0
+              echo "push failed (attempt $i), retrying"; sleep $((i * 10))
+            done
+            exit 1
+          else
+            echo "nothing new"
+          fi

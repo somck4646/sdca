@@ -764,3 +764,12 @@ Needs data / to watch on the first GitHub runs:
 | 8 | Labels say exactly what was run: in Dynamic mode the hybrid / RSPS "as you run it" rows are the Dynamic-list ones (the Static-list rows are marked "hindsight; not what you run"); Static mode's other rows are "reduced hindsight (lists re-rated monthly from today's coin pool)"; the SDCA pit score is "reduced-hindsight score"; tabs, tiles, verdict and method text follow. | `test_round2` |
 | 9 | `scripts/pm-data.mjs`: Binance already fills a day Coin Metrics lacks (now tested: only that day, 2% cross-check kept); a Yahoo bar of an unfinished session (`regularMarketTime < currentTradingPeriod.regular.end`) is dropped; the weekday run moved from 22:41 to 23:41 UTC. | `tests/livedata/test_pm_append.mjs`, `test_workflows.mjs` |
 | 10 | `pm_data.json` whose last date equals the embedded snapshot is not adopted; deep-dive selling phases end where the phase ends (score back at 0.50) and `c[6]` = % of the phase's starting holdings scheduled for sale, as in the snapshot. | `test_round2` |
+
+## GRID proxy (Jan 2027) — context only, feeds no signal
+
+| # | Change | Test |
+|---|---|---|
+| 1 | New GRID page + `grid.json`: free-data reconstruction of 42 Macro's GRID. Bottom-Up regime = signs of the 3-month change in real GDP YoY and core PCE YoY (CPI variant, smoothed nowcast, 3-month projection); proxy Risk Matrix of ~29 markets (volatility-scaled momentum "VAMS" calibrated to ~3% state changes / ~75% trending; per-regime directions re-estimated each January from data known then). | `tests/grid/test_grid.mjs`, `test_grid_page.mjs` |
+| 2 | `scripts/grid-fetch.mjs` + `scripts/grid.mjs`, daily job `.github/workflows/grid.yml` (Tue–Sat 00:53 UTC + manual run). Fails safe: missing GDP/PCE or < 15 live markets leaves `grid.json` unchanged. | — |
+| 3 | Self-checks vs 42 Macro's published numbers (US Bottom-Up row, 24 months; Risk Matrix 4 Dec 2026) and context-only backtests (BTC and S&P 500 100%/50% by risk-on/off, KISS replica) on upside/downside capture, Sharpe, Calmar, days to recover, return vs volatility. | — |
+| 4 | `test_sdca_history`: seed end date no longer hard-coded (the daily job moves it forward). | `test_sdca_history` |
