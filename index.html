@@ -12777,13 +12777,270 @@ function trwRender(){
       + '<div class="sd-dim" style="margin-top:10px;font-size:11.5px">"Held now" comes from Current Holdings: spot coins (minus the SDCA\'s own units) plus Hyperliquid long perps, and Hyperliquid short perps for the shorts. Under each signal asset is the market it maps to — change it if you trade it elsewhere (e.g. WTI → xyz:CL, Brent → xyz:BRENTOIL). Record each trade in Holdings (type Long / Short perp, size and entry) and this table updates.</div>';
   }
   h += '</div>';
-  root.innerHTML = h;
+  root.innerHTML = h + '<div class="card" id="pfb" style="margin-top:14px"></div>'; pfbRender();
   if(s.draft) trwPreview(trwParse(s.draft));
 }
 function trwPreview(p){ const el = document.getElementById('trw-preview'); if(!el) return; const pc = x => (x * 100).toFixed(2) + '%';
   if(!p.longs.length && !p.shorts.length){ el.innerHTML = '<div class="sd-dim">No "<number>% <asset>" lines found.</div>'; return; }
   const chk = (st, g) => st != null && Math.abs(st - g) > 0.0015 ? ' <span style="color:var(--amber,#f59e0b)">(signal says ' + pc(st) + ' — check)</span>' : '';
   el.innerHTML = '<div style="font-size:12px"><b style="color:var(--green)">Long</b> ' + (p.longs.map(x => sdEsc(x.asset) + ' ' + pc(x.pct)).join(' · ') || '—') + ' · gross ' + pc(p.grossLong) + chk(p.statedLong, p.grossLong) + '<br><b style="color:var(--red)">Short</b> ' + (p.shorts.map(x => sdEsc(x.asset) + ' ' + pc(x.pct)).join(' · ') || '—') + ' · gross ' + pc(p.grossShort) + chk(p.statedShort, p.grossShort) + '<br><span class="sd-dim">Press "Save as current signal" to use it.</span></div>'; }
+/* ═════════ Performance & risk board (owner 2027-01-02): TRACKING ONLY — reads Current Holdings, changes nothing ═════════
+   NAV = the Current Holdings total in A$ (spot + cash + perp P&L). It is recorded once a day automatically while the
+   dashboard is open (only when every price and the AUD rate are live; the latest reading of the day wins) or by hand.
+   Deposits / withdrawals are logged as flows so returns are time-weighted: money you add is not performance.
+   Baseline: the monthly goal (default 5.6%) compounded daily from the first record, plus the same flows. */
+const PFB_KEY = 'perf_v1';
+const PFB_DEF = {goalPct: 5.6, target: 200000, targetDate: '2027-10-31', save: 4000, sharpe: 1.5,
+  lim: {pos: 40, lev: 1.5, short: 30, var1: 6, util: 120}, tiers: [10, 15, 25, 30], nav: [], flows: [], signoff: {}};
+function pfbLoad(){ let s = null; try{ s = JSON.parse(localStorage.getItem(PFB_KEY) || 'null'); }catch(e){ s = null; }
+  const o = Object.assign(JSON.parse(JSON.stringify(PFB_DEF)), s || {}); o.lim = Object.assign({}, PFB_DEF.lim, (s && s.lim) || {}); return o; }
+function pfbSave(s){ try{ localStorage.setItem(PFB_KEY, JSON.stringify(s)); }catch(e){} }
+function pfbToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const pfbDay = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5);
+function pfbLive(){
+  const book = hldBook(); const fx = hldAudPerUsd();
+  if(!(book.total > 0)) return {ok: false, book, fx, why: 'Add your coins and cash in Current Holdings.'};
+  const miss = book.pos.filter(x => !x.blank && !(x.pr && x.pr.usd > 0)).map(x => x.a);
+  if(miss.length) return {ok: false, book, fx, nav: book.total * fx.r, why: 'waiting for prices: ' + miss.join(', ')};
+  if(fx.stale) return {ok: false, book, fx, nav: book.total * fx.r, why: 'AUD rate is not live'};
+  return {ok: true, book, fx, nav: book.total * fx.r};
+}
+function pfbAutoSnap(){
+  try{ const L = pfbLive(); if(!L.ok) return false; const s = pfbLoad(), d = pfbToday();
+    const i = s.nav.findIndex(x => x.d === d); if(i >= 0 && !s.nav[i].auto) return false;   // a value you typed wins
+    const e = {d, v: Math.round(L.nav * 100) / 100, auto: true};
+    if(i >= 0) s.nav[i] = e; else { s.nav.push(e); s.nav.sort((a, b) => a.d < b.d ? -1 : 1); }
+    pfbSave(s); return true; }catch(e){ return false; }
+}
+// daily goal rate from a monthly goal
+const pfbG = pct => Math.pow(1 + pct / 100, 12 / 365.25) - 1;
+function pfbSeries(s){
+  const nav = s.nav.filter(x => x.v > 0).sort((a, b) => a.d < b.d ? -1 : 1); if(!nav.length) return null;
+  const g = pfbG(s.goalPct);
+  const pts = [{d: nav[0].d, v: nav[0].v, f: 0, r: 0, idx: 1, bIdx: 1, base: nav[0].v, dd: 0, gap: 0}];
+  let idx = 1, base = nav[0].v, pk = 1;
+  for(let k = 1; k < nav.length; k++){
+    const p = nav[k-1], c = nav[k];
+    const F = s.flows.filter(f => f.d > p.d && f.d <= c.d).reduce((a, f) => a + (+f.v || 0), 0);
+    const r = (c.v - F) / p.v - 1, n = pfbDay(c.d) - pfbDay(p.d);
+    idx *= 1 + r; base = base * Math.pow(1 + g, n) + F; pk = Math.max(pk, idx);
+    pts.push({d: c.d, v: c.v, f: F, r, n, idx, bIdx: Math.pow(1 + g, pfbDay(c.d) - pfbDay(nav[0].d)), base, dd: idx / pk - 1});
+  }
+  return pts;
+}
+function pfbStats(P){
+  const L = P[P.length-1], days = pfbDay(L.d) - pfbDay(P[0].d);
+  let mdd = 0, pk = P[0], peakD = P[0].d; for(const x of P){ if(x.idx >= pk.idx){ pk = x; } mdd = Math.min(mdd, x.dd); }
+  peakD = pk.d;
+  const iv = P.slice(1), lr = iv.map(x => Math.log(1 + x.r)), T = iv.reduce((a, x) => a + x.n, 0);
+  let vol = NaN, sharpe = NaN, sortino = NaN, annRet = NaN;
+  if(iv.length >= 5 && T > 0){
+    const mu = lr.reduce((a, b) => a + b, 0) / T;
+    const v = iv.reduce((a, x, i) => a + Math.pow(lr[i] - mu * x.n, 2), 0) / T;
+    const dn = iv.reduce((a, x, i) => a + (lr[i] < 0 ? lr[i] * lr[i] : 0), 0) / T;
+    vol = Math.sqrt(v * 365); annRet = Math.exp(mu * 365) - 1;
+    sharpe = vol > 0 ? mu * 365 / vol : NaN; sortino = dn > 0 ? mu * 365 / Math.sqrt(dn * 365) : NaN;
+  }
+  const rs = iv.map(x => x.r);
+  return {days, tot: L.idx - 1, bTot: L.bIdx - 1, mdd, dd: L.dd, peakD, under: L.dd < -1e-9 ? pfbDay(L.d) - pfbDay(peakD) : 0,
+    vol, sharpe, sortino, annRet, calmar: days >= 90 && mdd < 0 ? annRet / -mdd : NaN,
+    best: rs.length ? Math.max(...rs) : NaN, worst: rs.length ? Math.min(...rs) : NaN,
+    up: rs.length ? rs.filter(r => r > 0).length / rs.length : NaN, n: iv.length, L};
+}
+function pfbMonths(s, P){
+  const out = []; const cm = pfbToday().slice(0, 7), g = pfbG(s.goalPct);
+  let cur = null;
+  P.forEach((x, i) => { const m = x.d.slice(0, 7); if(!cur || cur.m !== m){ cur = {m, a: Math.max(0, i - 1), b: i, first: i === 0}; out.push(cur); } else cur.b = i; });
+  for(const M of out){
+    const o = P[M.a], c = P[M.b]; let ret = 1, pk = o.idx, dd = 0;
+    for(let i = M.a + 1; i <= M.b; i++){ ret *= 1 + P[i].r; pk = Math.max(pk, P[i].idx); dd = Math.min(dd, P[i].idx / pk - 1); }
+    const flows = s.flows.filter(f => f.d.slice(0, 7) === M.m && f.d > P[0].d).reduce((a, f) => a + (+f.v || 0), 0);
+    const n = pfbDay(c.d) - pfbDay(o.d);
+    Object.assign(M, {open: o.v, close: c.v, flows, pnl: c.v - o.v - P.slice(M.a + 1, M.b + 1).reduce((a, x) => a + x.f, 0), ret: ret - 1, dd, n,
+      goal: Math.pow(1 + g, n) - 1, complete: M.m < cm});
+  }
+  return out;
+}
+// monthly rate needed from today's value to reach the target by the date with the monthly saving
+function pfbNeed(V, s){
+  const n = (pfbDay(s.targetDate) - pfbDay(pfbToday())) / 30.4375, S = +s.save || 0, T = +s.target || 0;
+  if(!(n > 0) || !(V > 0) || !(T > 0)) return {n, r: NaN};
+  const fv = r => r === 0 ? V + S * n : V * Math.pow(1 + r, n) + S * (Math.pow(1 + r, n) - 1) / r;
+  if(fv(0) >= T) return {n, r: 0};
+  let lo = 0, hi = 2; if(fv(hi) < T) return {n, r: Infinity};
+  for(let k = 0; k < 80; k++){ const m = (lo + hi) / 2; if(fv(m) >= T) hi = m; else lo = m; }
+  return {n, r: hi};
+}
+function pfbTier(dd, s){ const t = s.tiers, x = -dd * 100;
+  if(x >= t[3]) return {k: 4, lab: 'STOP', col: 'var(--red)', act: 'Stop the TRW trial and go back to our RSPS. Write down why before changing anything.'};
+  if(x >= t[2]) return {k: 3, lab: 'DE-RISK', col: 'var(--red)', act: 'Rule says halve the size that follows TRW (the rest in cash) until the drawdown is back inside −' + t[1] + '%.'};
+  if(x >= t[1]) return {k: 2, lab: 'REVIEW', col: 'var(--amber,#f59e0b)', act: 'Do a full review now: signals followed? costs and slippage normal? loss within what the backtest showed?'};
+  if(x >= t[0]) return {k: 1, lab: 'WATCH', col: 'var(--amber,#f59e0b)', act: 'No change. Check every signal was followed on time; no discretionary trades.'};
+  return {k: 0, lab: 'NORMAL', col: 'var(--green)', act: 'Within the normal range. Follow the process.'};
+}
+function pfbExposure(book){
+  const T = book.total; if(!(T > 0)) return null;
+  const pos = {}; for(const a in book.byAsset) pos[a] = (pos[a] || 0) + book.byAsset[a].usd;
+  for(const a in book.perpL) pos[a] = (pos[a] || 0) + book.perpL[a];
+  const sh = {}; for(const a in book.perpS) sh[a] = (sh[a] || 0) + book.perpS[a];
+  const top = Object.entries(pos).sort((a, b) => b[1] - a[1]);
+  return {gl: book.grossLong / T, gs: book.grossShort / T, net: (book.grossLong - book.grossShort) / T, lev: (book.grossLong + book.grossShort) / T,
+    cash: book.cashUsd / T, top, top1: top.length ? top[0][1] / T : 0, top3: top.slice(0, 3).reduce((a, x) => a + x[1], 0) / T, sh};
+}
+function pfbChart(P){
+  const W = 760, H1 = 190, H2 = 70, pad = 40;
+  const a = P.map(x => x.idx * 100), b = P.map(x => x.bIdx * 100), all = a.concat(b), lo = Math.min(...all), hi = Math.max(...all), span = (hi - lo) || 1;
+  const X = i => pad + (W - pad - 10) * (i / Math.max(1, P.length - 1)), Y = v => 10 + (H1 - 30) * (1 - (v - lo) / span);
+  const mdd = Math.min(-0.01, ...P.map(x => x.dd)), Yd = v => H1 + 6 + (H2 - 20) * (v / mdd);
+  const line = (v, c, dash) => '<polyline fill="none" stroke="' + c + '" stroke-width="2"' + (dash ? ' stroke-dasharray="5 4"' : '') + ' points="' + v.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' ') + '"/>';
+  const grid = [lo, (lo + hi) / 2, hi].map(v => '<text x="2" y="' + (Y(v) + 4).toFixed(1) + '" font-size="10" fill="currentColor" opacity=".6">' + v.toFixed(1) + '</text><line x1="' + pad + '" x2="' + (W - 10) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="currentColor" opacity=".08"/>').join('');
+  const area = '<polygon fill="rgba(239,68,68,.25)" stroke="#ef4444" stroke-width="1" points="' + X(0).toFixed(1) + ',' + Yd(0).toFixed(1) + ' ' + P.map((x, i) => X(i).toFixed(1) + ',' + Yd(x.dd).toFixed(1)).join(' ') + ' ' + X(P.length - 1).toFixed(1) + ',' + Yd(0).toFixed(1) + '"/>';
+  const dl = '<text x="2" y="' + (Yd(0) + 4).toFixed(1) + '" font-size="10" fill="currentColor" opacity=".6">0%</text><text x="2" y="' + (Yd(mdd) + 4).toFixed(1) + '" font-size="10" fill="currentColor" opacity=".6">' + (mdd * 100).toFixed(1) + '%</text>';
+  const xl = [0, Math.floor((P.length - 1) / 2), P.length - 1].filter((v, i, z) => z.indexOf(v) === i).map(i => '<text x="' + X(i).toFixed(1) + '" y="' + (H1 + H2 + 4) + '" font-size="10" text-anchor="middle" fill="currentColor" opacity=".6">' + P[i].d + '</text>').join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + (H1 + H2 + 10) + '" style="width:100%;max-width:' + W + 'px;color:var(--text)">' + grid + line(b, '#94a3b8', true) + line(a, '#f59e0b') + area + dl + xl + '</svg>'
+    + '<div class="sd-dim" style="font-size:11.5px;display:flex;gap:14px;flex-wrap:wrap"><span><b style="color:#f59e0b">■</b> Your portfolio (time-weighted, deposits removed)</span><span><b style="color:#94a3b8">■</b> Baseline ' + '(goal compounded)</span><span><b style="color:#ef4444">■</b> Drawdown from peak</span><span>index, 100 = first record</span></div>';
+}
+function pfbHtml(){
+  const s = pfbLoad(), L = pfbLive(), P = pfbSeries(s);
+  const esc = x => sdEsc(String(x == null ? '' : x));
+  const aud = x => isFinite(x) ? (x < 0 ? '−' : '') + 'A$' + Math.abs(Math.round(x)).toLocaleString('en-AU') : '—';
+  const pc = (x, d) => isFinite(x) ? (x * 100).toFixed(d == null ? 2 : d) + '%' : '—';
+  const sp = (x, d) => isFinite(x) ? (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(d == null ? 2 : d) + '%' : '—';
+  const col = x => !isFinite(x) || Math.abs(x) < 1e-9 ? 'var(--text3)' : x > 0 ? 'var(--green)' : 'var(--red)';
+  const num = x => isFinite(x) ? x.toFixed(2) : '—';
+  const inp = (k, v, w, step) => '<input type="number" step="' + (step || 'any') + '" value="' + esc(v) + '" onchange="PFB.set(\'' + k + '\', this.value)" style="width:' + (w || 80) + 'px">';
+  const gM = s.goalPct / 100, gY = Math.pow(1 + gM, 12) - 1;
+  let h = '<style>#pfb input[type=number],#pfb input[type=text],#pfb input[type=date]{background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:4px;padding:2px 5px;font:inherit;color-scheme:dark}</style>'
+    + '<div class="hp-top"><div><div class="hd-title">Performance &amp; risk board <span>(tracking only — never changes holdings, targets or either system)</span></div>'
+    + '<div class="hd-date">Run like a fund: returns are time-weighted (your savings are not counted as performance), measured against a ' + s.goalPct + '%/month baseline, with drawdown tiers and risk limits you set in advance. The baseline is a yardstick, not a quota: being behind it is never a reason to take more risk.</div></div></div>';
+  // live status
+  const navNow = L.nav;
+  h += '<div class="sd-dim" style="font-size:11.5px;margin:4px 0 10px">Today\'s value: <b>' + aud(navNow) + '</b> ' + (L.ok ? '· recorded automatically (latest reading of the day)' : '· not recorded yet — ' + esc(L.why || '')) + '</div>';
+  const S = P && P.length ? pfbStats(P) : null;
+  const jumps = (P || []).filter(x => x.n && Math.abs(x.r) > 0.2);
+  if(jumps.length) h += '<div class="hp-banner act" style="margin-bottom:10px">CHECK THE LOG — ' + jumps.map(x => esc(x.d) + ' ' + (x.r > 0 ? '+' : '') + (x.r * 100).toFixed(1) + '%').join(', ') + ' in a single step. If that was a deposit, a withdrawal or a holdings edit (not a market move), log it as a deposit or fix the value in the log, otherwise every return and ratio is wrong.</div>';
+  const need = pfbNeed(P && P.length ? (L.ok ? navNow : P[P.length-1].v) : navNow, s);
+  // ---- KPIs
+  const tier = S ? pfbTier(S.dd, s) : null;
+  const mths = P && P.length ? pfbMonths(s, P) : [];
+  const mtd = mths.length ? mths[mths.length - 1] : null;
+  h += '<div class="hp-kpis">'
+    + '<div><span>NAV (A$)</span><b>' + aud(S ? S.L.v : navNow) + '</b><i>' + (S ? 'last record ' + S.L.d : 'no record yet') + '</i></div>'
+    + '<div><span>Since start (time-weighted)</span><b style="color:' + col(S ? S.tot : NaN) + '">' + sp(S ? S.tot : NaN) + '</b><i>baseline ' + sp(S ? S.bTot : NaN) + (S ? ' · ' + S.days + ' days' : '') + '</i></div>'
+    + '<div><span>Vs baseline</span><b style="color:' + col(S ? S.L.v - S.L.base : NaN) + '">' + (S ? (S.L.v >= S.L.base ? '+' : '') + aud(S.L.v - S.L.base) : '—') + '</b><i>' + (S ? (S.L.v >= S.L.base ? 'ahead' : 'behind') + ' · ' + sp(S.tot - S.bTot) + ' pts' : '') + '</i></div>'
+    + '<div><span>Month to date</span><b style="color:' + col(mtd ? mtd.ret : NaN) + '">' + sp(mtd ? mtd.ret : NaN) + '</b><i>' + (mtd ? 'pro-rated goal ' + sp(mtd.goal) + ' · ' + mtd.n + 'd' : '') + '</i></div>'
+    + '<div><span>Drawdown from peak</span><b style="color:' + (tier ? tier.col : 'var(--text3)') + '">' + (S ? pc(S.dd) : '—') + '</b><i>' + (tier ? tier.lab + (S.under ? ' · ' + S.under + 'd under water' : ' · at a new high') : '') + '</i></div>'
+    + '<div><span>Needed to reach ' + aud(s.target) + '</span><b>' + (isFinite(need.r) ? pc(need.r) + '/mo' : need.r === Infinity ? 'out of reach' : '—') + '</b><i>by ' + esc(s.targetDate) + ' · saving ' + aud(s.save) + '/mo · ' + (isFinite(need.n) ? need.n.toFixed(1) + ' months left' : '') + '</i></div>'
+    + '</div>';
+  // ---- performance & risk-adjusted stats
+  const short = S && S.days < 90;
+  h += '<div class="card-title" style="margin:16px 0 6px">PERFORMANCE STATISTICS' + (S ? ' <span class="sd-dim" style="font-weight:400">(' + S.n + ' intervals' + (short ? ' — under 90 days, treat ratios as noise' : '') + ')</span>' : '') + '</div>';
+  if(!S || S.n < 1) h += '<div class="sd-dim">Statistics start after the second daily record. Leave the dashboard open once a day, or record values by hand below.</div>';
+  else h += '<div class="pm-tablewrap"><table class="rsps-table"><thead><tr><th class="l">Return</th><th>Realised vol (yr)</th><th>Sharpe</th><th>Sortino</th><th>Calmar</th><th>Max drawdown</th><th>Best day</th><th>Worst day</th><th>Up days</th><th>High-water mark</th></tr></thead><tbody><tr>'
+    + '<td class="l"><b style="color:' + col(S.tot) + '">' + sp(S.tot) + '</b>' + (isFinite(S.annRet) && !short ? ' <span class="sd-dim">(' + sp(S.annRet, 0) + '/yr)</span>' : '') + '</td><td>' + pc(S.vol, 1) + '</td><td>' + num(S.sharpe) + '</td><td>' + num(S.sortino) + '</td><td>' + num(S.calmar) + '</td>'
+    + '<td style="color:' + col(S.mdd) + '">' + pc(S.mdd) + '</td><td style="color:var(--green)">' + sp(S.best) + '</td><td style="color:var(--red)">' + sp(S.worst) + '</td><td>' + pc(S.up, 0) + '</td><td>' + esc(S.peakD) + '</td></tr></tbody></table></div>';
+  if(P && P.length >= 2) h += '<div style="margin-top:10px">' + pfbChart(P) + '</div>';
+  // ---- risk: ex-ante from current holdings
+  h += '<div class="card-title" style="margin:16px 0 6px">RISK NOW <span class="sd-dim" style="font-weight:400">(from today\'s holdings, forward-looking)</span></div>';
+  const book = L.book, E = book ? pfbExposure(book) : null, fxr = L.fx ? L.fx.r : 0;
+  let vol = NaN; try{ if(book && book.total > 0 && LAST_RES && LAST_RES.volAll) vol = hldVolCalc(book, CFG.pvWindow === '90D' ? '90D' : 'cur').yearly; }catch(e){}
+  const budget = gY / (+s.sharpe || 1.5), util = vol / budget, NAVa = book ? book.total * fxr : NaN;
+  const var1 = 1.645 * vol / Math.sqrt(365), m1 = vol * Math.sqrt(30.4375 / 365);
+  if(!E || /waiting for prices/.test(L.why || '')) h += '<div class="sd-dim">' + esc(L.why ? 'Not available yet: ' + L.why + '.' : 'No holdings yet.') + '</div>';
+  else {
+    const utilCol = !isFinite(util) ? 'var(--text3)' : util > s.lim.util / 100 ? 'var(--red)' : util > 0.8 ? 'var(--amber,#f59e0b)' : 'var(--green)';
+    h += '<div class="hp-kpis">'
+      + '<div><span>Expected vol (yr)</span><b>' + pc(vol, 1) + '</b><i>' + (isFinite(vol) ? 'a typical month: ±' + pc(m1, 1) + ' (' + aud(m1 * NAVa) + ')' : 'waiting for the RSPS price data') + '</i></div>'
+      + '<div><span>Risk budget</span><b>' + pc(budget, 0) + ' vol</b><i>' + pc(gY, 0) + '/yr goal ÷ Sharpe ' + (+s.sharpe).toFixed(2) + '</i></div>'
+      + '<div><span>Budget used</span><b style="color:' + utilCol + '">' + pc(util, 0) + '</b><i>' + (isFinite(util) ? (util > s.lim.util / 100 ? 'over your limit' : util > 0.8 ? 'near the budget' : 'inside the budget') : '') + '</i></div>'
+      + '<div><span>1-day VaR 95%</span><b>' + aud(var1 * NAVa) + '</b><i>' + pc(var1) + ' of NAV · 1 day in 20 should be worse</i></div>'
+      + '<div><span>Crypto −30% stress</span><b style="color:var(--red)">' + aud(-0.3 * E.net * NAVa) + '</b><i>net exposure ' + pc(E.net, 0) + ' × −30%</i></div>'
+      + '</div>';
+    h += '<div class="pm-tablewrap" style="margin-top:10px"><table class="rsps-table"><thead><tr><th class="l">Exposure</th><th>Gross long</th><th>Gross short</th><th>Net</th><th>Gross ÷ NAV</th><th>Cash</th><th>Largest position</th><th>Top 3</th></tr></thead><tbody><tr>'
+      + '<td class="l">% of NAV</td><td>' + pc(E.gl, 1) + '</td><td>' + pc(E.gs, 1) + '</td><td>' + pc(E.net, 1) + '</td><td>' + E.lev.toFixed(2) + '×</td><td>' + pc(E.cash, 1) + '</td><td>' + (E.top.length ? esc(E.top[0][0] === 'ZROL' ? 'ZRO' : E.top[0][0]) + ' ' + pc(E.top1, 1) : '—') + '</td><td>' + pc(E.top3, 1) + '</td></tr></tbody></table></div>';
+    // limits
+    const rows = [
+      ['Drawdown from peak', 'tiers at −' + s.tiers.join('% / −') + '%', S ? pc(S.dd, 1) : '—', tier ? tier.k === 0 : true, tier ? tier.lab : ''],
+      ['Largest single position', '≤ ' + inp('lim.pos', s.lim.pos, 56) + '% of NAV', pc(E.top1, 1), E.top1 * 100 <= s.lim.pos],
+      ['Gross exposure ÷ NAV', '≤ ' + inp('lim.lev', s.lim.lev, 56) + '×', E.lev.toFixed(2) + '×', E.lev <= s.lim.lev],
+      ['Gross short', '≤ ' + inp('lim.short', s.lim.short, 56) + '% of NAV', pc(E.gs, 1), E.gs * 100 <= s.lim.short],
+      ['1-day VaR 95%', '≤ ' + inp('lim.var1', s.lim.var1, 56) + '% of NAV', pc(var1), !isFinite(var1) || var1 * 100 <= s.lim.var1],
+      ['Risk budget used', '≤ ' + inp('lim.util', s.lim.util, 56) + '%', pc(util, 0), !isFinite(util) || util * 100 <= s.lim.util]];
+    h += '<div class="card-title" style="margin:14px 0 6px">RISK LIMITS <span class="sd-dim" style="font-weight:400">(set them while calm; a breach is flagged here, nothing is traded)</span></div>'
+      + '<div class="pm-tablewrap"><table class="rsps-table"><thead><tr><th class="l">Limit</th><th class="l">Your limit</th><th>Now</th><th>Status</th></tr></thead><tbody>'
+      + rows.map(r => '<tr><td class="l">' + r[0] + '</td><td class="l">' + r[1] + '</td><td>' + r[2] + '</td><td>' + (r[3] ? '<span style="color:var(--green)">within</span>' : '<span style="color:var(--red);font-weight:600">' + (r[4] || 'BREACH') + '</span>') + '</td></tr>').join('')
+      + '</tbody></table></div>';
+  }
+  // drawdown playbook
+  h += '<div class="card-title" style="margin:14px 0 6px">DRAWDOWN PLAYBOOK <span class="sd-dim" style="font-weight:400">(from the peak; a guide you agreed in advance — the dashboard does not act on it)</span></div><div class="pm-tablewrap"><table class="rsps-table"><thead><tr><th class="l">Tier</th><th class="l">Trigger</th><th class="l">What the rule says</th></tr></thead><tbody>';
+  [[0, 'above −' + s.tiers[0] + '%'], [1, '−' + s.tiers[0] + '%'], [2, '−' + s.tiers[1] + '%'], [3, '−' + s.tiers[2] + '%'], [4, '−' + s.tiers[3] + '%']].forEach(([k, trig]) => {
+    const t = pfbTier(k === 0 ? 0 : -(s.tiers[k - 1] + 0.001) / 100, s), on = tier && tier.k === k;
+    h += '<tr' + (on ? ' style="background:rgba(245,158,11,.08)"' : '') + '><td class="l"><b style="color:' + t.col + '">' + t.lab + '</b>' + (on ? ' <span class="tag">you are here</span>' : '') + '</td><td class="l">' + trig + '</td><td class="l" style="white-space:normal">' + t.act + '</td></tr>'; });
+  h += '</tbody></table></div><div class="sd-dim" style="font-size:11.5px;margin-top:4px">Also switch back to our RSPS if TRW trails it by more than 15 points over 6 months (see TRW vs RSPS). Tiers: ' + s.tiers.map((t, i) => inp('tier.' + i, t, 52)).join(' ') + ' % from peak.</div>';
+  // ---- monthly P&L and sign-off
+  h += '<div class="card-title" style="margin:16px 0 6px">MONTHLY P&amp;L AND SIGN-OFF</div>';
+  if(!mths.length) h += '<div class="sd-dim">Starts with the first record.</div>';
+  else {
+    let cg = 1, ca = 1;
+    h += '<div class="pm-tablewrap"><table class="rsps-table"><thead><tr><th class="l">Month</th><th>Opening</th><th>Deposits</th><th>Closing</th><th>P&amp;L</th><th>Return</th><th>Goal</th><th>Vs goal</th><th>Worst dip</th><th class="l">Process sign-off</th></tr></thead><tbody>';
+    for(const M of mths){ const so = s.signoff[M.m] || {}; cg *= 1 + M.goal; ca *= 1 + M.ret; const met = M.ret >= M.goal;
+      const ck = (k, lab) => '<label style="white-space:nowrap;margin-right:6px"><input type="checkbox" ' + (so[k] ? 'checked' : '') + ' onchange="PFB.sign(\'' + M.m + '\', \'' + k + '\', this.checked)"> ' + lab + '</label>';
+      h += '<tr><td class="l"><b>' + esc(trwcMonthName(M.m)) + '</b>' + (M.complete ? '' : ' <span class="tag">to date</span>') + '</td><td>' + aud(M.open) + '</td><td>' + (M.flows ? aud(M.flows) : '—') + '</td><td>' + aud(M.close) + '</td>'
+        + '<td style="color:' + col(M.pnl) + '">' + aud(M.pnl) + '</td><td style="color:' + col(M.ret) + '"><b>' + sp(M.ret) + '</b></td><td>' + sp(M.goal) + (M.n < 28 ? ' <span class="tag">' + M.n + 'd</span>' : '') + '</td>'
+        + '<td>' + (M.n ? '<span class="tag" style="color:' + (met ? 'var(--green)' : 'var(--red)') + '">' + (met ? 'ahead' : 'behind') + ' ' + sp(M.ret - M.goal) + '</span>' : '—') + '</td><td style="color:' + col(M.dd) + '">' + pc(M.dd, 1) + '</td>'
+        + '<td class="l" style="white-space:normal;min-width:260px">' + ck('f', 'signals followed') + ck('d', 'no off-system trades') + ck('l', 'within limits')
+        + '<input type="text" placeholder="note" value="' + esc(so.note || '') + '" onchange="PFB.sign(\'' + M.m + '\', \'note\', this.value)" style="width:100%;margin-top:3px"></td></tr>'; }
+    h += '<tr class="hp-total"><td class="l"><b>Since start</b></td><td></td><td></td><td></td><td></td><td style="color:' + col(ca - 1) + '"><b>' + sp(ca - 1) + '</b></td><td>' + sp(cg - 1) + '</td><td><span class="tag" style="color:' + (ca >= cg ? 'var(--green)' : 'var(--red)') + '">' + (ca >= cg ? 'ahead' : 'behind') + ' ' + sp(ca - cg) + '</span></td><td></td><td></td></tr></tbody></table></div>'
+      + '<div class="sd-dim" style="font-size:11.5px;margin-top:4px">A month is judged on process first: a losing month with every box ticked is a good month run well. P&amp;L = change in value minus deposits.</div>';
+  }
+  // ---- records, flows, settings
+  const today = pfbToday();
+  h += '<div class="card-title" style="margin:16px 0 6px">RECORDS, DEPOSITS AND SETTINGS</div>'
+    + '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;font-size:12.5px">'
+    + '<div><div class="sd-dim">Record a value (A$)</div><input type="date" id="pfb-vd" value="' + today + '"> <input type="number" id="pfb-vv" step="any" style="width:110px" value="' + (isFinite(navNow) ? Math.round(navNow) : '') + '"> <button class="rsps-btn ghost hl-sm" onclick="PFB.addNav()">Save value</button></div>'
+    + '<div><div class="sd-dim">Deposit (+) / withdrawal (−) in A$</div><input type="date" id="pfb-fd" value="' + today + '"> <input type="number" id="pfb-fv" step="any" style="width:100px" placeholder="4000"> <input type="text" id="pfb-fn" placeholder="note" style="width:110px"> <button class="rsps-btn ghost hl-sm" onclick="PFB.addFlow()">Log</button></div>'
+    + '</div><div class="sd-dim" style="font-size:11.5px;margin-top:4px">Log every deposit on the day the money lands in the portfolio, otherwise it shows up as a gain.</div>'
+    + '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;align-items:center">'
+    + '<span>Baseline ' + inp('goalPct', s.goalPct, 60) + ' %/month</span><span>Target ' + inp('target', s.target, 100) + ' A$</span>'
+    + '<span>by <input type="date" value="' + esc(s.targetDate) + '" onchange="PFB.set(\'targetDate\', this.value)"></span><span>Saving ' + inp('save', s.save, 80) + ' A$/month</span>'
+    + '<span>Expected Sharpe ' + inp('sharpe', s.sharpe, 56) + '</span></div>';
+  const recs = s.nav.slice().sort((a, b) => a.d < b.d ? 1 : -1), Pm = {}; (P || []).forEach(x => Pm[x.d] = x);
+  h += '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px">Log: ' + recs.length + ' values, ' + s.flows.length + ' deposits/withdrawals</summary>'
+    + '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"><div class="pm-tablewrap"><table class="rsps-table"><thead><tr><th class="l">Date</th><th>Value</th><th>Return</th><th>Source</th><th></th></tr></thead><tbody>'
+    + recs.map(x => '<tr><td class="l">' + esc(x.d) + '</td><td>' + aud(x.v) + '</td><td style="color:' + col(Pm[x.d] ? Pm[x.d].r : NaN) + '">' + (Pm[x.d] && Pm[x.d].n ? sp(Pm[x.d].r) : '—') + '</td><td>' + (x.auto ? 'auto' : 'manual') + '</td><td><button class="hl-x" onclick="PFB.delNav(\'' + esc(x.d) + '\')">✕</button></td></tr>').join('')
+    + '</tbody></table></div><div class="pm-tablewrap"><table class="rsps-table"><thead><tr><th class="l">Date</th><th>A$</th><th class="l">Note</th><th></th></tr></thead><tbody>'
+    + s.flows.map((f, i) => ({f, i})).sort((a, b) => a.f.d < b.f.d ? 1 : -1).map(({f, i}) => '<tr><td class="l">' + esc(f.d) + '</td><td style="color:' + col(f.v) + '">' + aud(f.v) + '</td><td class="l">' + esc(f.note || '') + '</td><td><button class="hl-x" onclick="PFB.delFlow(' + i + ')">✕</button></td></tr>').join('')
+    + '</tbody></table></div></div><div style="margin-top:6px"><button class="rsps-btn ghost hl-sm" onclick="PFB.exportCsv()">Download CSV backup</button> <span class="sd-dim" style="font-size:11.5px">The log lives only in this browser; download a backup now and then.</span></div></details>';
+  return h;
+}
+function pfbRender(){ const el = document.getElementById('pfb'); if(!el) return; try{ pfbAutoSnap(); el.innerHTML = pfbHtml(); }catch(e){ el.innerHTML = '<div class="sd-dim">Performance board error: ' + sdEsc(String(e && e.message || e)) + '</div>'; } }
+const PFB_API = {
+  render: pfbRender, load: pfbLoad, series: pfbSeries, stats: pfbStats, months: pfbMonths, need: pfbNeed, tier: pfbTier, snap: pfbAutoSnap, html: pfbHtml,
+  set(k, v){ const s = pfbLoad();
+    if(k.startsWith('lim.')){ const x = parseFloat(v); if(isFinite(x) && x > 0) s.lim[k.slice(4)] = x; }
+    else if(k.startsWith('tier.')){ const x = parseFloat(v), i = +k.slice(5); if(isFinite(x) && x > 0){ s.tiers[i] = x; s.tiers.sort((a, b) => a - b); } }
+    else if(k === 'targetDate'){ if(/^\d{4}-\d{2}-\d{2}$/.test(v)) s.targetDate = v; }
+    else { const x = parseFloat(v); if(isFinite(x) && x > 0) s[k] = x; }
+    pfbSave(s); pfbRender(); },
+  addNav(d, v){ d = d || (document.getElementById('pfb-vd') || {}).value; v = parseFloat(v != null ? v : (document.getElementById('pfb-vv') || {}).value);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || !(v > 0)) return false; const s = pfbLoad();
+    s.nav = s.nav.filter(x => x.d !== d).concat([{d, v, auto: false}]).sort((a, b) => a.d < b.d ? -1 : 1); pfbSave(s); pfbRender(); return true; },
+  delNav(d){ const s = pfbLoad(); s.nav = s.nav.filter(x => x.d !== d); pfbSave(s); pfbRender(); },
+  addFlow(d, v, note){ d = d || (document.getElementById('pfb-fd') || {}).value; v = parseFloat(v != null ? v : (document.getElementById('pfb-fv') || {}).value);
+    note = note != null ? note : (document.getElementById('pfb-fn') || {}).value || '';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || !isFinite(v) || v === 0) return false; const s = pfbLoad(); s.flows.push({d, v, note}); pfbSave(s); pfbRender(); return true; },
+  delFlow(i){ const s = pfbLoad(); s.flows.splice(i, 1); pfbSave(s); pfbRender(); },
+  sign(m, k, v){ const s = pfbLoad(); s.signoff[m] = Object.assign({}, s.signoff[m] || {}, {[k]: v}); pfbSave(s); },
+  exportCsv(){ const s = pfbLoad(), P = pfbSeries(s) || [];
+    const rows = [['date', 'value_aud', 'deposit_aud', 'return', 'index', 'baseline_index', 'drawdown', 'source']];
+    const src = {}; s.nav.forEach(x => src[x.d] = x.auto ? 'auto' : 'manual');
+    P.forEach(x => rows.push([x.d, x.v, x.f, x.r.toFixed(6), x.idx.toFixed(6), x.bIdx.toFixed(6), x.dd.toFixed(6), src[x.d]]));
+    s.flows.forEach(f => rows.push([f.d, '', f.v, '', '', '', '', 'flow: ' + String(f.note || '').replace(/[,\n]/g, ' ')]));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], {type: 'text/csv'}));
+    a.download = 'performance-log-' + pfbToday() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); }
+};
+window.PFB = PFB_API;
+try{ if(typeof document !== 'undefined' && !window.__PFB_IV){ window.__PFB_IV = setInterval(pfbAutoSnap, 10 * 60e3); setTimeout(pfbAutoSnap, 90e3); } }catch(e){}
 const TRW_API = {
   render: trwRender, parse: trwParse, plan: trwPlan, on: trwOn, load: trwLoad,
   read(){ const s = trwLoad(); s.draft = (document.getElementById('trw-in') || {}).value || ''; trwSaveState(s); trwPreview(trwParse(s.draft)); },
