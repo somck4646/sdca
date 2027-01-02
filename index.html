@@ -12686,7 +12686,7 @@ function trwPreview(p){ const el = document.getElementById('trw-preview'); if(!e
    Deposits / withdrawals are logged as flows so returns are time-weighted: money you add is not performance.
    Baseline: the monthly goal (default 5.6%) compounded daily from the first record, plus the same flows. */
 const PFB_KEY = 'perf_v1';
-const PFB_DEF = {goalPct: 5.6, target: 200000, targetDate: '2027-10-31', save: 4000, sharpe: 1.5,
+const PFB_DEF = {goalPct: 5.6, target: 200000, targetDate: '2027-10-31', save: 0, sharpe: 1.5,   // owner 2027-01-02: savings are kept outside the portfolio
   lim: {pos: 40, lev: 1.5, short: 30, var1: 6, util: 120}, tiers: [10, 15, 25, 30], nav: [], flows: [], signoff: {}};
 function pfbLoad(){ let s = null; try{ s = JSON.parse(localStorage.getItem(PFB_KEY) || 'null'); }catch(e){ s = null; }
   const o = Object.assign(JSON.parse(JSON.stringify(PFB_DEF)), s || {}); o.lim = Object.assign({}, PFB_DEF.lim, (s && s.lim) || {}); return o; }
@@ -12826,7 +12826,7 @@ function pfbHtml(){
     + '<div><span>Vs baseline</span><b style="color:' + col(S ? S.L.v - S.L.base : NaN) + '">' + (S ? (S.L.v >= S.L.base ? '+' : '') + aud(S.L.v - S.L.base) : '—') + '</b><i>' + (S ? (S.L.v >= S.L.base ? 'ahead' : 'behind') + ' · ' + sp(S.tot - S.bTot) + ' pts' : '') + '</i></div>'
     + '<div><span>Month to date</span><b style="color:' + col(mtd ? mtd.ret : NaN) + '">' + sp(mtd ? mtd.ret : NaN) + '</b><i>' + (mtd ? 'pro-rated goal ' + sp(mtd.goal) + ' · ' + mtd.n + 'd' : '') + '</i></div>'
     + '<div><span>Drawdown from peak</span><b style="color:' + (tier ? tier.col : 'var(--text3)') + '">' + (S ? pc(S.dd) : '—') + '</b><i>' + (tier ? tier.lab + (S.under ? ' · ' + S.under + 'd under water' : ' · at a new high') : '') + '</i></div>'
-    + '<div><span>Needed to reach ' + aud(s.target) + '</span><b>' + (isFinite(need.r) ? pc(need.r) + '/mo' : need.r === Infinity ? 'out of reach' : '—') + '</b><i>by ' + esc(s.targetDate) + ' · saving ' + aud(s.save) + '/mo · ' + (isFinite(need.n) ? need.n.toFixed(1) + ' months left' : '') + '</i></div>'
+    + '<div><span>Needed to reach ' + aud(s.target) + '</span><b>' + (isFinite(need.r) ? pc(need.r) + '/mo' : need.r === Infinity ? 'out of reach' : '—') + '</b><i>by ' + esc(s.targetDate) + (s.save > 0 ? ' · adding ' + aud(s.save) + '/mo' : ' · returns only, no top-ups') + ' · ' + (isFinite(need.n) ? need.n.toFixed(1) + ' months left' : '') + '</i></div>'
     + '</div>';
   // ---- performance & risk-adjusted stats
   const short = S && S.days < 90;
@@ -12894,11 +12894,11 @@ function pfbHtml(){
   h += '<div class="card-title" style="margin:16px 0 6px">RECORDS, DEPOSITS AND SETTINGS</div>'
     + '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;font-size:12.5px">'
     + '<div><div class="sd-dim">Record a value (A$)</div><input type="date" id="pfb-vd" value="' + today + '"> <input type="number" id="pfb-vv" step="any" style="width:110px" value="' + (isFinite(navNow) ? Math.round(navNow) : '') + '"> <button class="rsps-btn ghost hl-sm" onclick="PFB.addNav()">Save value</button></div>'
-    + '<div><div class="sd-dim">Deposit (+) / withdrawal (−) in A$</div><input type="date" id="pfb-fd" value="' + today + '"> <input type="number" id="pfb-fv" step="any" style="width:100px" placeholder="4000"> <input type="text" id="pfb-fn" placeholder="note" style="width:110px"> <button class="rsps-btn ghost hl-sm" onclick="PFB.addFlow()">Log</button></div>'
-    + '</div><div class="sd-dim" style="font-size:11.5px;margin-top:4px">Log every deposit on the day the money lands in the portfolio, otherwise it shows up as a gain.</div>'
+    + '<div><div class="sd-dim">Deposit (+) / withdrawal (−) in A$</div><input type="date" id="pfb-fd" value="' + today + '"> <input type="number" id="pfb-fv" step="any" style="width:100px" placeholder="e.g. 2000"> <input type="text" id="pfb-fn" placeholder="note" style="width:110px"> <button class="rsps-btn ghost hl-sm" onclick="PFB.addFlow()">Log</button></div>'
+    + '</div><div class="sd-dim" style="font-size:11.5px;margin-top:4px">Your savings stay outside the portfolio, so normally there is nothing to log here. Only if you ever move money in or out of the portfolio, log it on that day, otherwise it shows up as a gain or loss.</div>'
     + '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;align-items:center">'
     + '<span>Baseline ' + inp('goalPct', s.goalPct, 60) + ' %/month</span><span>Target ' + inp('target', s.target, 100) + ' A$</span>'
-    + '<span>by <input type="date" value="' + esc(s.targetDate) + '" onchange="PFB.set(\'targetDate\', this.value)"></span><span>Saving ' + inp('save', s.save, 80) + ' A$/month</span>'
+    + '<span>by <input type="date" value="' + esc(s.targetDate) + '" onchange="PFB.set(\'targetDate\', this.value)"></span><span>Monthly top-up into the portfolio ' + inp('save', s.save, 80) + ' A$ <span class="sd-dim">(0 = savings kept separate)</span></span>'
     + '<span>Expected Sharpe ' + inp('sharpe', s.sharpe, 56) + '</span></div>';
   const recs = s.nav.slice().sort((a, b) => a.d < b.d ? 1 : -1), Pm = {}; (P || []).forEach(x => Pm[x.d] = x);
   h += '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px">Log: ' + recs.length + ' values, ' + s.flows.length + ' deposits/withdrawals</summary>'
@@ -12916,7 +12916,7 @@ const PFB_API = {
     if(k.startsWith('lim.')){ const x = parseFloat(v); if(isFinite(x) && x > 0) s.lim[k.slice(4)] = x; }
     else if(k.startsWith('tier.')){ const x = parseFloat(v), i = +k.slice(5); if(isFinite(x) && x > 0){ s.tiers[i] = x; s.tiers.sort((a, b) => a - b); } }
     else if(k === 'targetDate'){ if(/^\d{4}-\d{2}-\d{2}$/.test(v)) s.targetDate = v; }
-    else { const x = parseFloat(v); if(isFinite(x) && x > 0) s[k] = x; }
+    else { const x = parseFloat(v); if(isFinite(x) && (x > 0 || (k === 'save' && x === 0))) s[k] = x; }
     pfbSave(s); pfbRender(); },
   addNav(d, v){ d = d || (document.getElementById('pfb-vd') || {}).value; v = parseFloat(v != null ? v : (document.getElementById('pfb-vv') || {}).value);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || !(v > 0)) return false; const s = pfbLoad();
