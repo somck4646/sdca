@@ -20,5 +20,14 @@ const F = require('./lib/fixture.js'), A = require('./lib/assert.js');
   if(!Array.isArray(R.rsps)) console.log('rspsErr', R.rspsErr);
   A.ok(Array.isArray(R.rsps) && R.rsps.length === R.trw.length && R.rsps[0] === 100, 'RSPS line over the same days, starting at 100');
   const m = T.get('trwcMetrics')([100, 110, 99, 120]); A.ok(Math.abs(m.mdd + 0.1) < 1e-9 && Math.abs(m.tot - 0.2) < 1e-9, 'metrics: total and max drawdown');
+  // monthly review: fake a two-month history
+  const R2 = {days: ['2026-12-30','2026-12-31','2027-01-01'], trw: [100, 101, 102, 101], rsps: [100, 100, 99, 100], rows: [{turn: 0.5}, {turn: 0}, {turn: 0.2}]};
+  const M = T.get('trwcMonths')(R2);
+  A.ok(M.length === 2 && M[0].m === '2026-12' && M[0].complete && !M[1].complete, 'months split, December complete, January to date');
+  A.ok(Math.abs(M[0].trw.ret - 0.02) < 1e-9 && Math.abs(M[1].trw.ret - (101/102 - 1)) < 1e-9 && Math.abs(M[0].rsps.ret + 0.01) < 1e-9, 'monthly returns chain from the month-end index');
+  A.ok(M[0].changes === 1 && M[1].changes === 1, 'signal changes counted per month');
+  const html = T.get('trwcReviewHtml')(R2); A.ok(/MONTHLY REVIEW DUE/.test(html) && /December 2026/.test(html), 'review banner for the finished month');
+  T.run("(() => { const s = JSON.parse(localStorage.getItem('trw_v1')); s.reviewed = '2026-12'; localStorage.setItem('trw_v1', JSON.stringify(s)); })()");
+  A.ok(!/MONTHLY REVIEW DUE/.test(T.get('trwcReviewHtml')(R2)), 'banner gone once reviewed');
   A.done('test_trw_compare');
 })().catch(e => { console.error(e); process.exit(1); });

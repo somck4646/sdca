@@ -12759,6 +12759,47 @@ function trwcChart(days, a, b){
   return '<svg viewBox="0 0 ' + W + ' ' + Hh + '" style="width:100%;max-width:' + W + 'px;color:var(--text)">' + lbl + xl + (b ? line(b, '#6366f1') : '') + line(a, '#f59e0b') + '</svg>'
     + '<div class="sd-dim" style="font-size:11.5px;display:flex;gap:14px"><span><b style="color:#f59e0b">■</b> TRW signal</span>' + (b ? '<span><b style="color:#6366f1">■</b> Our RSPS</span>' : '') + '<span>index, 100 = start</span></div>';
 }
+// monthly review (owner 2027-01-02): calendar-month returns for TRW and the RSPS, against the monthly goal
+function trwcMonths(R){
+  const out = []; let cur = null;
+  R.days.forEach((d, i) => { const m = d.slice(0, 7);
+    if(!cur || cur.m !== m){ cur = {m, i0: i, i1: i}; out.push(cur); } else cur.i1 = i; });
+  for(const x of out){
+    const a = x.i0, b = x.i1 + 1;                      // index positions in the equity arrays (0 = start at 100)
+    const seg = v => { if(!v) return null; const s = v.slice(a, b + 1); let pk = s[0], dd = 0; for(const y of s){ pk = Math.max(pk, y); dd = Math.min(dd, y / pk - 1); } return {ret: v[b] / v[a] - 1, dd}; };
+    x.trw = seg(R.trw); x.rsps = seg(R.rsps); x.days = b - a;
+    x.changes = R.rows.slice(x.i0, x.i1 + 1).filter(r => r.turn > 0.0001).length;
+    const last = R.days[x.i1], y = +last.slice(0, 4), mo = +last.slice(5, 7); x.complete = last === new Date(Date.UTC(y, mo, 0)).toISOString().slice(0, 10);
+  }
+  return out;
+}
+function trwcMonthName(m){ const [y, mo] = m.split('-'); return new Date(Date.UTC(+y, +mo - 1, 1)).toLocaleDateString('en-AU', {month: 'long', year: 'numeric', timeZone: 'UTC'}); }
+function trwcReviewHtml(R){
+  const s = trwLoad(), goal = (s.goalPct != null ? +s.goalPct : 5.61) / 100;
+  const M = trwcMonths(R); if(!M.length) return '';
+  const gFor = x => Math.pow(1 + goal, x.days / new Date(Date.UTC(+x.m.slice(0,4), +x.m.slice(5,7), 0)).getUTCDate()) - 1;   // pro-rated for part months
+  const pc = x => x == null ? '—' : (x >= 0 ? '+' : '') + (x * 100).toFixed(2) + '%';
+  const col = x => x == null ? '' : 'color:' + (x >= 0 ? 'var(--green)' : 'var(--red)');
+  // review signal: the latest finished month not yet marked reviewed
+  const done = M.filter(x => x.complete), due = done.length ? done[done.length - 1] : null;
+  let banner = '';
+  if(due && s.reviewed !== due.m){
+    const t = due.trw ? due.trw.ret : null, r = due.rsps ? due.rsps.ret : null;
+    const lead = r == null ? '' : (t >= r ? 'TRW beat the RSPS by ' + ((t - r) * 100).toFixed(2) + ' pts' : 'the RSPS beat TRW by ' + ((r - t) * 100).toFixed(2) + ' pts');
+    banner = '<div class="hp-banner act" style="margin:12px 0 4px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span>MONTHLY REVIEW DUE — <b>' + trwcMonthName(due.m) + '</b>: TRW <b style="' + col(t) + '">' + pc(t) + '</b> · RSPS <b style="' + col(r) + '">' + pc(r) + '</b> · goal ' + pc(gFor(due)) + (due.days < 28 ? ' (' + due.days + ' days tracked)' : '') + ' — ' + (t >= gFor(due) ? 'goal met' : 'goal missed by ' + ((gFor(due) - t) * 100).toFixed(2) + ' pts') + (lead ? '; ' + lead : '') + '.</span><button class="rsps-btn ghost" onclick="TRWCMP.markReviewed(\'' + due.m + '\')">Mark reviewed</button></div>';
+  }
+  let body = '', cT = 1, cR = 1, cG = 1;
+  for(const x of M){ const t = x.trw ? x.trw.ret : 0, r = x.rsps ? x.rsps.ret : null; cT *= 1 + t; if(r != null) cR *= 1 + r;
+    const g = gFor(x); cG *= 1 + g;
+    body += '<tr><td class="l">' + trwcMonthName(x.m) + (x.complete ? (x.days < 28 ? ' <span class="tag">' + x.days + ' days tracked</span>' : '') : ' <span class="tag">to date · ' + x.days + 'd</span>') + (s.reviewed === x.m ? ' <span class="tag">reviewed</span>' : '') + '</td>'
+      + '<td style="' + col(t) + '">' + pc(t) + '</td><td style="' + col(r) + '">' + pc(r) + '</td><td style="' + col(r == null ? null : t - r) + '">' + (r == null ? '—' : pc(t - r)) + '</td>'
+      + '<td>' + pc(g) + '</td><td>' + (t >= g ? '<span class="hl-b ok">met</span>' : '<span class="hl-b exit">missed</span>') + '</td>'
+      + '<td style="color:var(--red)">' + (x.trw ? (x.trw.dd * 100).toFixed(1) + '%' : '—') + '</td><td style="color:var(--red)">' + (x.rsps ? (x.rsps.dd * 100).toFixed(1) + '%' : '—') + '</td><td>' + x.changes + '</td></tr>'; }
+  body += '<tr class="hp-total"><td class="l"><b>Since start</b></td><td style="' + col(cT - 1) + '">' + pc(cT - 1) + '</td><td style="' + col(R.rsps ? cR - 1 : null) + '">' + (R.rsps ? pc(cR - 1) : '—') + '</td><td>' + (R.rsps ? pc(cT - cR) : '—') + '</td><td>' + pc(cG - 1) + '</td><td>' + (cT >= cG ? '<span class="hl-b ok">ahead</span>' : '<span class="hl-b exit">behind</span>') + '</td><td></td><td></td><td></td></tr>';
+  return banner + '<div class="card-title" style="margin:16px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>MONTHLY REVIEW</span><label class="sd-dim" style="font-size:12px;font-weight:400">Monthly goal <input type="number" step="0.01" value="' + (goal * 100).toFixed(2) + '" onchange="TRWCMP.setGoal(this.value)" style="width:70px;background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:4px;padding:2px 5px"> %</label></div>'
+    + '<div class="pm-tablewrap"><table class="pm-table"><thead><tr><th class="l">Month</th><th>TRW</th><th>RSPS</th><th>TRW − RSPS</th><th>Goal</th><th>TRW vs goal</th><th>TRW worst dip</th><th>RSPS worst dip</th><th>Signal changes</th></tr></thead><tbody>' + body + '</tbody></table></div>'
+    + '<div class="sd-dim" style="font-size:11.5px;margin-top:6px">Returns on the RSPS bucket, by calendar month (UTC daily closes). The goal defaults to 5.61% a month — the rate that reaches A$200k by October with A$4k saved monthly — and is pro-rated for a part month. A review banner appears after each month ends until you mark it reviewed.</div>';
+}
 async function trwcRender(force){
   const root = document.getElementById('trwc-root'); if(!root) return;
   const s = trwLoad(); const first = s.hist && s.hist.length ? dayUTC(Date.parse(s.hist.slice().sort((a, b) => a.at < b.at ? -1 : 1)[0].at)) : '';
@@ -12783,6 +12824,7 @@ async function trwcRender(force){
     + '</tbody></table>'
     + '<div class="sd-dim" style="font-size:11.5px;margin-top:6px">Sharpe, Martin and volatility are annualised from daily returns and only become meaningful after a few months. Difference so far: <b style="' + col(mT.tot - (mR ? mR.tot : 0)) + '">' + (mR ? pc(mT.tot - mR.tot) : '—') + '</b> in favour of ' + (mR && mT.tot < mR.tot ? 'the RSPS' : 'TRW') + '.</div>';
   if(R.rspsErr) h += '<div class="sd-dim" style="margin-top:4px">' + sdEsc(R.rspsErr) + '</div>';
+  try{ h += trwcReviewHtml(R); }catch(e){ console.warn('monthly review', e); }
   if(R.miss.length) h += '<div class="sd-dim" style="margin-top:4px;color:var(--amber,#f59e0b)">No Hyperliquid price for: ' + sdEsc(R.miss.join(', ')) + ' — those legs count as 0% return. Set the market under the asset on the TRW Portfolio page.</div>';
   // daily log
   let body = ''; for(let i = R.rows.length - 1; i >= 0; i--){ const x = R.rows[i], rr = R.rsps ? R.rsps[i+1] / R.rsps[i] - 1 : null;
@@ -12793,8 +12835,23 @@ async function trwcRender(force){
     + '<div class="sd-dim" style="font-size:11.5px;margin-top:8px">How it is measured: a TRW signal counts from the daily close just before it was posted (they post ~10–15 min after the open). Weights are shares of the RSPS bucket; shorts gain when the price falls; the rest is cash at 0%. 0.10% is charged on each change of weight; perp funding is not included. The RSPS line is the dashboard\'s own backtest engine on the same days with your current settings and its usual costs. Signal history is whatever you saved on the TRW Portfolio page, so save every new signal there to keep this accurate.</div></div>';
   root.innerHTML = h;
 }
-const TRWCMP_API = {render: trwcRender, compute: trwcCompute, metrics: trwcMetrics, setFrom(v){ const s = trwLoad(); if(v) s.trackFrom = v; else delete s.trackFrom; trwSaveState(s); TRWC.res = null; trwcRender(true); }};
+const TRWCMP_API = {render: trwcRender, compute: trwcCompute, metrics: trwcMetrics, months: trwcMonths,
+  setGoal(v){ const s = trwLoad(); const x = parseFloat(v); if(isFinite(x)) s.goalPct = x; trwSaveState(s); trwcRender(false); },
+  markReviewed(m){ const s = trwLoad(); s.reviewed = m; trwSaveState(s); trwcNavBadge(); trwcRender(false); },
+  setFrom(v){ const s = trwLoad(); if(v) s.trackFrom = v; else delete s.trackFrom; trwSaveState(s); TRWC.res = null; trwcRender(true); }};
 window.TRWCMP = TRWCMP_API;
+// review signal in the menu: a dot on "TRW vs RSPS" once a month with tracked days has ended and is not yet reviewed
+function trwcNavBadge(){
+  try{
+    const btn = [...document.querySelectorAll('.nav-tab')].find(b => /TRWCMP/.test(b.getAttribute('onclick') || '')); if(!btn) return;
+    const s = trwLoad(), hist = (s.hist || []).map(h => h.at).sort(); const now = new Date();
+    const prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0)).toISOString().slice(0, 10);   // last day of the previous month
+    const from = s.trackFrom || (hist[0] ? hist[0].slice(0, 10) : null);
+    const due = !!(from && from <= prev && s.reviewed !== prev.slice(0, 7));
+    btn.innerHTML = 'TRW vs RSPS' + (due ? ' <span title="Monthly review due" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#f59e0b;vertical-align:middle;margin-left:3px"></span>' : '');
+  }catch(e){}
+}
+setTimeout(trwcNavBadge, 0);
 
 return {lists: LISTS_API, univ: UNIV_API, rob: {dynSched: robDynSchedule, abs: robAbs, longAt: robLongAt, metR: robMetR, rets: robRets, absRender: robAbsRender, suite: robSuite, book: robBook, scan: robScan, base: robBase, curCfg: robCurCfg, render: robRender}, hld: HLD_API, invalidate, applyProfile, run, autorun, copyDiag, toggleLog, exportCSV, backtest: btRunUI, sweep: btSweepUI, quickTest: btQuickUI, detail: detailUI, tradePlan: tradePlanUI, renderPerf, CFG,
         applySettings: applySettingsUI, resetSettings: resetSettingsUI, pvChange, refreshRegime, setCashMode, setManualCash, setBaseCaps: ()=>setBaseCaps(), applyPreset: applyPresetUI,
